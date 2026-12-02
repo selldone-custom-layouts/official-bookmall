@@ -59,7 +59,7 @@ import LyEmpty from "../../ui/LyEmpty.vue";
 import { deliveryWays, money, payName, shopFacts, wayIconOf } from "../../ly";
 import { windowWord } from "../../buy/ly-cart";
 import { regionState } from "../../../region-switcher/region";
-import { wayNote } from "../ra";
+import { wayNote } from "../rr";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 
 export default {

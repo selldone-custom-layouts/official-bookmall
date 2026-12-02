@@ -234,7 +234,7 @@ import RrSellerOffers from "../room/RrSellerOffers.vue";
 import RrMoney from "../room/RrMoney.vue";
 import { catalogueRoute } from "../../kalio/kalio-catalog";
 import { saved, toggleSaved } from "../../bakini/bakini";
-import { fitsFor, inBoxOf, keySpecs, kitOf, skuOf } from "../room/ra";
+import { fitsFor, inBoxOf, keySpecs, kitOf, skuOf } from "../room/rr";
 import { catOf, catTitle, catTo, ly, money, priceView, unitOf } from "../ly";
 import { deliveryLines, galleryOf, isEnglish, plural } from "./pd";
 import { colourName, dealEnd, moneyOf, swatchBg, variantDimension } from "../../bakini/bakini";

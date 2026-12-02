@@ -43,7 +43,7 @@ import LyMap from "../../read/LyMap.vue";
 import { deliveryWays, money, pickupName } from "../../ly";
 import { windowWord } from "../../buy/ly-cart";
 import { regionState } from "../../../region-switcher/region";
-import { firstPickupPoint } from "../ra";
+import { firstPickupPoint } from "../rr";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 
 const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

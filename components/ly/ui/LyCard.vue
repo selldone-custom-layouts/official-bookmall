@@ -100,7 +100,7 @@ import { money, openQuick, priceView, productImage, productTo } from "../ly";
 import { catalogueRoute, dropSrcset, productSrcset } from "../../kalio/kalio-catalog";
 import { saved, toggleSaved } from "../../bakini/bakini";
 import { currentCurrency } from "../../region-switcher/region";
-import { kitOf, skuOf } from "../room/ra";
+import { kitOf, skuOf } from "../room/rr";
 import { t } from "../../kalio/i18n/kalio-i18n";
 
 export default {

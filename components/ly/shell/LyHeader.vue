@@ -294,7 +294,7 @@ import {
   wireLayers,
 } from "../ly";
 import { shownCount } from "../../kalio/kalio-basket";
-import { brands, byBrand, facetsOf, firstPickupPoint } from "../room/ra";
+import { brands, byBrand, facetsOf, firstPickupPoint } from "../room/rr";
 import { t } from "../../kalio/i18n/kalio-i18n";
 import { catIcon, kidsOf, loadDepts, loadVendors, market } from "../room/rr-market";
 

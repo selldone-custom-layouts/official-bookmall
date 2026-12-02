@@ -38,7 +38,7 @@ import LyIcon from "../../LyIcon.vue";
 import LyEmpty from "../../ui/LyEmpty.vue";
 import { bySells, catTitle, catTo as catRoute, loadDm, ly, productImage, productTo } from "../../ly";
 import { catalogueRoute } from "../../../kalio/kalio-catalog";
-import { brands, byBrand } from "../ra";
+import { brands, byBrand } from "../rr";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 
 export default {

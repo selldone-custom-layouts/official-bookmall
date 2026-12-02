@@ -7,7 +7,7 @@ import { bySells, catImage, catTitle, catTo, deliveryWays, inCat, isLocalWay, ly
 import { catalogueRoute, dealsRoute, dropSrcset, percentOff, productSrcset } from "../../../kalio/kalio-catalog";
 import { collectionPhoto, slotPhoto } from "../../ly-photos";
 import { currentCurrency, regionState } from "../../../region-switcher/region";
-import { brands, byBrand, firstPickupPoint, kitOf, newestOf, offersOf, shortTitle, wayNote } from "../ra";
+import { brands, byBrand, firstPickupPoint, kitOf, newestOf, offersOf, shortTitle, wayNote } from "../rr";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 import { catIcon, kidsOf, loadDepts, loadShelves, market, openSellers, vendorIcon, vendorInitials, vendorLine, vendorTo } from "../rr-market";
 

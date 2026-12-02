@@ -1,0 +1,57 @@
+/* Bookmall Reading Room: the mockup's tokens (bookmall-design/a/shell.css, part 1) mapped ONCE onto the base's
+   computed colour family (components/ly/ly-family-core.ts writes --ly-* on <html> for the palette, Custom colour and
+   mode on the page). So every rr- rule can keep the mockup's names (--f-50, --brand, --ink …) and still follow the
+   footer's theme row and dark mode. Never write a fixed colour in an rr- stylesheet. */
+:root {
+  --f-50: var(--ly-band);
+  --f-100: var(--ly-ph);
+  --f-200: var(--ly-tint2);
+  --f-300: var(--ly-ph-line);
+  --f-900: var(--ly-dark);
+  --ink: var(--ly-ink);
+  --muted: var(--ly-muted);
+  --brand: var(--ly-act);
+  --brand-2: var(--ly-act-deep);
+  --on-brand: var(--ly-act-on);
+  --accent: var(--ly-act-text);
+  --bg: var(--ly-bg);
+  --surface: var(--ly-paper);
+  --plate: var(--ly-band);
+  --line: var(--ly-line);
+  --scrim: var(--ly-scrim);
+  /* words on a photo: the same in light and dark */
+  --paper: var(--ly-on-photo);
+  --photo-ink: var(--ly-phd-ink-btn);
+  --photo-tint: var(--ly-on-photo-hover);
+  /* the footer: the family dark in both modes */
+  --foot-bg: var(--ly-dark);
+  --foot-ink: var(--ly-dark-ink);
+  --foot-muted: var(--ly-dark-muted);
+  --foot-line: var(--ly-dark-line);
+  --foot-field: var(--ly-dark-2);
+  /* one shape scale: circle 50% · pill · panel · inner */
+  --r-pill: 999px;
+  --r-panel: var(--ly-r-pn);
+  --r-inner: var(--ly-r-in);
+  --serif: var(--ly-serif);
+  --sans: var(--ly-sans);
+  /* layout */
+  --wrap: 1280px;
+  --wrap-wide: 1440px;
+  --gutter: 40px;
+  --gutter-wide: 24px;
+  --gap: 20px;
+  --sec-y: 72px;
+}
+.ly {
+  --wrap: 1280px;
+  --wrap-wide: 1440px;
+  --gutter: 40px;
+  --gutter-wide: 24px;
+  --gap: 20px;
+  --sec-y: 72px;
+}
+.ly .rr-sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

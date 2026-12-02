@@ -286,7 +286,7 @@ import { catIcon, loadDepts, market, vendorIcon, vendorInitials, vendorLine } fr
 
 /* one read brings this many products; "Show more products" reads the next ones */
 const PAGE = 120;
-import { brands as allBrands, facetsOf, kitOf, priceBands } from "../room/ra";
+import { brands as allBrands, facetsOf, kitOf, priceBands } from "../room/rr";
 import { catalogueRoute } from "../../kalio/kalio-catalog";
 
 /* A spec key whose every value reads like a paragraph is a note, not a filter. */

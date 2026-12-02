@@ -569,9 +569,17 @@ export default {
 <style lang="scss" src="./style/ly-sd.scss"></style>
 <style lang="scss" src="./style/ly-layout.scss"></style>
 <style src="./style/ly/variants.css"></style>
+<style src="./style/ly/rr-tokens.css"></style>
+<style src="./style/ly/rr-kit.css"></style>
 <style src="./style/ly/rr.css"></style>
-<style src="./style/ly/rr-pages.css"></style>
+<style src="./style/ly/rr-legacy-list.css"></style>
+<style src="./style/ly/rr-legacy-product.css"></style>
+<style src="./style/ly/rr-legacy-read.css"></style>
 <style src="./style/ly/rr-home.css"></style>
+<style src="./style/ly/rr-list.css"></style>
+<style src="./style/ly/rr-product.css"></style>
+<style src="./style/ly/rr-flow.css"></style>
+<style src="./style/ly/rr-read.css"></style>
 
 <style lang="scss">
 /*

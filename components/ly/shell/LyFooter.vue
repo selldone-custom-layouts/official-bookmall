@@ -102,7 +102,7 @@ import { loadDepts, market } from "../room/rr-market";
 import { catalogueRoute, dealsRoute } from "../../kalio/kalio-catalog";
 import { journalRoute } from "../../kalio/pages/kalio-journal";
 import { currencies, regionState } from "../../region-switcher/region";
-import { brands, firstPickupPoint, kitOf, wayNote } from "../room/ra";
+import { brands, firstPickupPoint, kitOf, wayNote } from "../room/rr";
 import { t } from "../../kalio/i18n/kalio-i18n";
 
 export default {

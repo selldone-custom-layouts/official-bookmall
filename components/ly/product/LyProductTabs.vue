@@ -85,7 +85,7 @@
 import LyIcon from "../LyIcon.vue";
 import LyEmpty from "../ui/LyEmpty.vue";
 import LyCard from "../ui/LyCard.vue";
-import { fitsFor, kitOf } from "../room/ra";
+import { fitsFor, kitOf } from "../room/rr";
 import { ly } from "../ly";
 import KalioReviews from "../../kalio/product/KalioReviews.vue";
 import { percentOff } from "../../kalio/kalio-catalog";
