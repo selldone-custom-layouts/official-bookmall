@@ -1,0 +1,29 @@
+{
+  "name": "Bookmall Reading Room",
+  "shop": "Bookmall",
+  "kind": "Marketplace · many sellers · books",
+  "summary": "A calm, literary bookshop for many sellers: books on soft plates, round category photos, sellers with their own pages, a buy box that compares each seller's price, Fraunces over Inter in one colour family, light and dark.",
+  "live": "https://bookmall.selldone.shop",
+  "cover": "docs/screenshots/cover.jpg",
+  "screenshots": [
+    "docs/screenshots/desktop-home.jpg",
+    "docs/screenshots/desktop-category.jpg",
+    "docs/screenshots/desktop-product.jpg",
+    "docs/screenshots/desktop-cart.jpg",
+    "docs/screenshots/phone-home.jpg",
+    "docs/screenshots/phone-category.jpg",
+    "docs/screenshots/phone-product.jpg",
+    "docs/screenshots/phone-cart.jpg"
+  ],
+  "tags": [
+    "marketplace",
+    "multi-vendor",
+    "books",
+    "bookshop",
+    "light",
+    "dark"
+  ],
+  "package": "bookmall-reading-room",
+  "base": "selldone/storefront",
+  "status": "draft"
+}
