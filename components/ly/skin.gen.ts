@@ -431,7 +431,8 @@ export const SKIN = {
       "rr.hdr.eachShips": "Independent booksellers, one basket",
       "rr.home.fPrintShip": "Sold by independent booksellers",
       "rr.sl.s2": "One basket for every seller",
-      "rr.sl.s2p": "Books from different sellers go in the same basket and through one checkout."
+      "rr.sl.s2p": "Books from different sellers go in the same basket and through one checkout.",
+      "rr.sl.buyingP": "Books from this seller go in the same basket as books from any other seller, and through one checkout."
     },
     "ar": {}
   }

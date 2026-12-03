@@ -267,3 +267,8 @@ html.ly-dark .ly, html.ly-dark.ly { --rr-plate: color-mix(in oklab, var(--ly-tin
 
 /* a little air between a horizontal card's name and its photo (a font swap could make them touch) */
 .ly .rr-hc-g { margin-top: 6px; }
+
+/* the page's ground under every page (Selldone paints the main area with the shop's theme colour, which showed as a
+   strip above the footer), and no gap under a page that ends on a tinted band */
+html .v-application:has(.ly-hdrwrap) .v-main { background: var(--ly-bg) !important; }
+html .v-application .nx-shop-page.ly-shop-page { padding-bottom: 0 !important; }

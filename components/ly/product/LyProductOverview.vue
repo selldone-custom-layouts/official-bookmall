@@ -100,7 +100,7 @@
             type="button"
             @click="current_variant = tl.v"
           >
-            <span class="rr-fopt-ic"><i v-if="tl.swatch" :style="{ background: tl.swatch }" aria-hidden="true" class="rr-fopt-sw"></i><rr-icon v-else name="book" /></span>
+            <span class="rr-fopt-ic"><i v-if="tl.swatch" :style="{ background: tl.swatch }" aria-hidden="true" class="rr-fopt-sw"></i><rr-icon v-else :size="18" name="book" /></span>
             <span
               ><b><bdi>{{ tl.label }}</bdi></b
               ><small v-if="tl.stock && tl.from !== null">{{ tl.many ? t("rr.pd.from", "From") + " " : "" }}<strong class="money">{{ money(tl.from) }}</strong></small

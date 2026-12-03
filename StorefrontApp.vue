@@ -580,6 +580,7 @@ export default {
 <style src="./style/ly/rr-product.css"></style>
 <style src="./style/ly/rr-flow.css"></style>
 <style src="./style/ly/rr-read.css"></style>
+<style src="./style/ly/rr-fix.css"></style>
 
 <style lang="scss">
 /*

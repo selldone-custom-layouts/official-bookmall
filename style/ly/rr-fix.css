@@ -1,0 +1,29 @@
+/* Bookmall Reading Room: fixes from the live check runs (loads last). Tokens only. */
+
+/* a seller's logo that has loaded shows the picture alone (its initials were still there in a transparent ink:
+   read as 1:1 text, and past the circle) */
+.ly .rr-seller-logo.rr-is-loaded, .ly .rr-sell-logo.rr-is-loaded, .ly .rr-s-logo.rr-is-loaded { font-size: 0 !important; }
+
+/* one shape scale: a plate on a tinted band keeps the inner radius; a scene photo is a panel of its own */
+.ly .rr-band-tint .rr-card-plate { border-radius: var(--r-inner); }
+.ly .rr-scene { border-radius: var(--r-panel); }
+
+/* a photo under words is a background: the picture itself sits under the frame's content */
+.ly .rr-hero-ph, .ly .rr-gift-ph { isolation: isolate; }
+.ly .rr-hero-ph img, .ly .rr-gift-ph img { position: absolute; inset: 0; z-index: -1; }
+
+/* words on a photo keep the family's dark ink in both modes; the small caption pill is the family dark */
+:root { --photo-ink: var(--ly-dark); }
+.ly .rr-ab-pic figcaption, .ly .rr-nf-pic figcaption, .ly .rr-spot-pic figcaption { background: var(--ly-dark); color: var(--ly-dark-ink); }
+
+/* a pressed quick chip is filled wherever it sits */
+.ly .rr-deal-quick .rr-chip[aria-pressed="true"], .ly .rr-shop-fmts .rr-chip[aria-pressed="true"], .ly .rr-pub-switch .rr-chip[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+
+/* dark mode: a book's cut-out stays on a light plate (a dark plate swallowed dark covers) */
+html.ly-dark .ly :is(.rr-card-plate, .rr-card-img, .rr-gal-main, .rr-gal-th, .rr-feat-plate, .rr-fmt-fan, .rr-sell-book, .rr-mini-plate, .rr-dr-img, .rr-sg-img, .rr-cmp-img, .rr-ck-img, .rr-osh-img) { background: var(--ly-on-photo-hover); }
+html.ly-dark .ly .rr-card:hover .rr-card-plate { background: var(--ly-on-photo); }
+
+/* the address sheet's map hint: the family dark with its own light ink in both modes */
+.k-addr .k-addr__bubble { background: var(--ly-dark) !important; color: var(--ly-dark-ink) !important; }
+
+html.ly-dark:root { --plate: var(--ly-on-photo-hover); }
