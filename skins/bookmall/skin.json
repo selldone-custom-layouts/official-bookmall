@@ -47,7 +47,8 @@
     "search": "lantern",
     "article": "/blog",
     "compare": "p745213_p745190_p745206",
-    "i18nIgnore": "Cash on delivery"
+    "i18nIgnore": "Cash on delivery",
+    "phoneMenu": 760
   },
   "palettes": {
     "brand": "ink-teal",
