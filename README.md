@@ -71,14 +71,14 @@ A section the shop has no data for hides itself; tint bands alternate with white
 | ![A product on desktop](docs/screenshots/desktop-product.jpg) | ![A product on a phone](docs/screenshots/phone-product.jpg) |
 | ![The basket on desktop](docs/screenshots/desktop-cart.jpg) | ![The basket on a phone](docs/screenshots/phone-cart.jpg) |
 
-Take them from the live shop once it is pinned: `node --use-system-ca scripts/doc-shots.cjs` (through `new-shop-kits/pw-lock.sh`).
+Taken from the live shop on 3 Dec 2026 (1.0.2): `node --use-system-ca scripts/doc-shots.cjs`.
 
 ## Tests
 
-Every check runs one browser at a time against the shop, at 1440px, 1024px and 390px, dark and light, every palette and the custom colours #ffff00, #00ffff and #111111, and Arabic (right to left). Each is delivered at **TOTAL 0**.
+Every check runs one browser at a time against the shop, at 1440px, 1024px and 390px, dark and light, every palette and the custom colours #ffff00, #00ffff and #111111, and Arabic (right to left). The target for each is **TOTAL 0**.
 
 <!-- TESTS:START -->
-Not released yet. Before the first upload: `scripts/release.sh` step 5b (the production bundle through the live shop's own HTML). After the pin: the full suite on the live domain (`scripts/run-checks.sh https://bookmall.selldone.shop <logs>`, or the fast runner with `scripts/fast-checks.config.mjs`) and the guest checkout walk (`scripts/checkout-walk.mjs`).
+3 Dec 2026, on bookmall.selldone.shop (1.0.1, the full fast-check suite at 1440, 1024, 820 and 390; light, dark, every palette, the custom colours, Arabic): ring, card-edge, corner, circle, cart and underline **TOTAL 0**; contrast, box, shape, text-col, variant and currency still had findings; 1.0.2 is the second round of fixes for them, and the suite has not been run again on 1.0.2 yet; i18n counts the Arabic run because the Layout's own words are English only. Production bundle check OK before each upload (296 files). A live guest order on 1.0.2 (cash on delivery) went through the basket, checkout and the order page. Details: [`LAYOUT.md`](LAYOUT.md).
 <!-- TESTS:END -->
 
 ## Photos
