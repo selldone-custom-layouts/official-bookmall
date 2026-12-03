@@ -126,7 +126,7 @@
             <template v-if="groups.length > 1">
               <p class="rr-eyebrow rr-by-seller">{{ t("rr.order.bySeller", "By seller") }}</p>
               <dl class="rr-receipt">
-                <div v-for="g in groups" :key="g.key" class="rr-grp">
+                <div v-for="g in groups" :key="g.key" class="rr-by-row">
                   <dt><bdi>{{ g.name }}</bdi></dt>
                   <dd>{{ amount(g.sum) }}</dd>
                 </div>
