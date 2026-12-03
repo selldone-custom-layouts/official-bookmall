@@ -10,7 +10,8 @@ mockups ("Reading Room", `../bookmall-design/a/`, ported as described in [`PORTI
 
 | Area | What is set |
 | --- | --- |
-| Repo | `bookmall-layout`, branch `main`; remote `upstream` (selldone/storefront, fetch only, push disabled); `origin` = `selldone-custom-layouts/official-bookmall` once published (`scripts/publish-github.sh`) |
+| Repo | `bookmall-layout`, branch `main`; remote `upstream` (selldone/storefront, fetch only, push disabled); `origin` = `selldone-custom-layouts/official-bookmall` (created 3 Dec 2026, public; the first push of main waits on GitHub push protection, which reads the storefront's public Mapbox `pk.` key in `StorefrontUserAddresses.vue` as a secret, the same line every earlier official repo carries) |
+| Official catalog | entry **26** `bookmall-reading-room` (Books & Media), draft with its cover and 20 photos (desktop and phone, captioned) from the live shop, linked to Layout 59; to be published with deploy 898 (1.0.2) once the repo is on GitHub. Media in `catalog-media/bookmall-reading-room/` of the kit workspace |
 | Names | `manifest.json` and `selldone-layout.json` from the skin (`package` is permanent after the first upload; the `description` was written before the first upload, Selldone keeps it) |
 | Dev server | port **9211**, shop `bookmall` (`.env`); `npm run serve` |
 | Skin | `skins/bookmall/skin.json`: Ink teal, Forest, Oxblood, Midnight, Ochre (brand `ink-teal`), light by default, Fraunces over Inter, basket word "basket" |
