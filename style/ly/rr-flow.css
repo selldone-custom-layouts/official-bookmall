@@ -1,1 +1,743 @@
-/* Bookmall Reading Room: rr-flow (see LAYOUT.md). Classes carry the rr- prefix; colours only from tokens. */
+/* Bookmall Reading Room: rr-flow — the buy flow and the shopper's own pages (basket and checkout, its sheets, the order
+   page, the account, the sign-in sheet). Loaded after the base sheets (pages.css, ly-layout.scss, ly-sd.scss, kalio-*.scss), so
+   it also re-dresses their markup where a page still uses it. Classes carry the rr- prefix; colours only from tokens. */
+
+/* ━━━━━━━━━━━━ 1. Basket and checkout (bookmall-design/a/cart.html) ━━━━━━━━━━━━ */
+/* ---------- Basket + checkout only ---------- */
+.ly .rr-ck-sec { padding: 20px 0 80px; }
+.ly .rr-ck-sec .rr-crumbs { margin-bottom: 18px; }
+.ly .rr-ck-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+.ly .rr-ck-title h1 { font: 560 40px/1.08 var(--serif); letter-spacing: -0.018em; }
+.ly .rr-ck-title p { margin-top: 8px; color: var(--muted); }
+.ly .rr-ck-steps { display: flex; gap: 6px; }
+.ly .rr-ck-steps a { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 6px; border-radius: var(--r-pill); background: var(--f-50); font: 600 13.5px/1 var(--sans); transition: background-color .15s; }
+.ly .rr-ck-steps a:hover { background: var(--f-100); }
+.ly .rr-ck-steps i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); font: 700 12px/1 var(--sans); font-style: normal; }
+
+.ly .rr-ck { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 32px; align-items: start; }
+.ly .rr-ck-main { display: grid; gap: 24px; min-width: 0; }
+.ly .rr-ck-aside { position: sticky; top: 16px; display: grid; gap: 12px; }
+.ly .rr-ck-h { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.ly .rr-ck-h .rr-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font: 700 13px/1 var(--sans); flex: none; }
+.ly .rr-ck-h h2 { font: 560 25px/1.2 var(--serif); letter-spacing: -0.01em; }
+.ly .rr-ck-h .rr-muted { margin-left: auto; font-size: 13.5px; }
+.ly .rr-ck-intro { color: var(--muted); font-size: 14.5px; margin: 0 0 18px 44px; }
+
+/* seller group */
+.ly .rr-grp { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.ly .rr-grp + .rr-grp { margin-top: 16px; }
+.ly .rr-grp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.ly .rr-grp-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.ly .rr-grp-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.ly .rr-grp-meta svg { width: 15px; height: 15px; color: var(--accent); }
+.ly .rr-grp-body { padding: 4px 20px; }
+.ly .rr-ln { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto 112px; gap: 18px; align-items: center; padding: 16px 0; }
+.ly .rr-ln + .rr-ln { border-top: 1px solid var(--line); }
+.ly .rr-ln .rr-mini-plate { width: 84px; }
+.ly .rr-ln-t { font: 560 16.5px/1.3 var(--serif); }
+.ly .rr-ln-t a:hover { color: var(--accent); }
+.ly .rr-ln-m { margin-top: 3px; font-size: 13px; color: var(--muted); }
+.ly .rr-ln-each { margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; color: var(--muted); }
+.ly .rr-ln-each .rr-tag { height: 22px; font-size: 11px; }
+.ly .rr-ln-each .rr-tag svg { width: 12px; height: 12px; margin-right: 5px; }
+.ly .rr-ln-rm { margin-top: 6px; margin-left: -10px; }
+.ly .rr-ln-p { text-align: right; font-variant-numeric: tabular-nums; }
+.ly .rr-ln-p b { display: block; font: 650 16px/1.3 var(--sans); }
+.ly .rr-ln-p s { font-size: 12.5px; color: var(--muted); }
+.ly .rr-ln-p em { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.ly .rr-grp-ship { padding: 18px 20px 20px; border-top: 1px solid var(--line); background: var(--f-50); }
+.ly .rr-grp-foot { padding: 0 20px 18px; background: var(--f-50); border-radius: 0 0 var(--r-panel) var(--r-panel); }
+.ly .rr-digi-note { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-inner); background: var(--surface); font-size: 14px; }
+.ly .rr-digi-note svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.ly .rr-grp-sub { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px 22px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ly .rr-grp-sub b { color: var(--ink); font-weight: 650; font-size: 15px; }
+.ly .rr-grp-sub span:last-child { color: var(--ink); }
+
+/* address */
+
+.ly .rr-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 14px; }
+.ly .rr-fields .rr-w2 { grid-column: span 2; } .ly .rr-fields .rr-w3 { grid-column: span 3; } .ly .rr-fields .rr-w4 { grid-column: span 4; } .ly .rr-fields .rr-w6 { grid-column: span 6; }
+.ly .rr-field-label i { font-style: normal; color: var(--muted); font-weight: 500; }
+.ly .rr-field.rr-is-bad .rr-input, .ly .rr-field.rr-is-bad .rr-select select { border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); background: var(--f-50); }
+.ly .rr-field-err { display: none; align-items: center; gap: 6px; font: 600 12.5px/1.35 var(--sans); color: var(--accent); }
+.ly .rr-field-err svg { width: 15px; height: 15px; flex: none; }
+.ly .rr-field.rr-is-bad .rr-field-err { display: flex; }
+.ly .rr-sub-lab { margin: 24px 0 12px; font: 600 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+/* billing halves and payment options */
+.ly .rr-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ly .rr-opt {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 12px; align-items: start; text-align: left;
+  padding: 16px 18px 16px 16px; border-radius: var(--r-inner); border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  transition: border-color .15s, background-color .15s; min-width: 0;
+}
+.ly .rr-opt:hover { border-color: var(--f-300); }
+.ly .rr-opt:has(input:checked) { border-color: transparent; background: var(--f-50); box-shadow: inset 0 0 0 2px var(--accent); }
+.ly .rr-opt:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--f-200); }
+.ly .rr-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ly .rr-radio { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--f-300); display: grid; place-items: center; background: var(--surface); margin-top: 1px; }
+.ly .rr-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+.ly .rr-opt:has(input:checked) .rr-radio { border-color: var(--brand); }
+.ly .rr-opt:has(input:checked) .rr-radio::after { background: var(--brand); }
+.ly .rr-opt b { font: 600 14.5px/1.35 var(--sans); }
+.ly .rr-opt small { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.ly .rr-opt .rr-opt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ly .rr-opt .rr-opt-top svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.ly .rr-bill-form { margin-top: 16px; }
+
+/* summary */
+.ly .rr-sum { padding: 24px; }
+.ly .rr-sum h2 { font: 560 22px/1.2 var(--serif); }
+.ly .rr-sum-sellers { margin-top: 16px; display: grid; gap: 10px; }
+.ly .rr-sum-s { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.ly .rr-sum-s .rr-seller-logo { width: 30px; height: 30px; }
+.ly .rr-sum-s small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ly .rr-sum-s b { font-weight: 600; }
+.ly .rr-sum-s .rr-amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ly .rr-sum .rr-receipt { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ly .rr-dcode { margin-top: 14px; }
+.ly .rr-miss { margin-top: 16px; padding: 14px 16px; border-radius: var(--r-inner); background: var(--f-50); }
+.ly .rr-miss p { display: flex; align-items: center; gap: 8px; font: 600 13.5px/1.35 var(--sans); }
+.ly .rr-miss p svg { width: 17px; height: 17px; color: var(--accent); flex: none; }
+.ly .rr-miss ul { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ly .rr-miss a { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--surface); font: 600 12.5px/1 var(--sans); color: var(--accent); transition: background-color .15s, color .15s; }
+.ly .rr-miss a:hover { background: var(--brand); color: var(--on-brand); }
+.ly .rr-miss.rr-is-ok p svg { color: var(--accent); }
+.ly .rr-place { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.ly .rr-place-t small { display: block; font-size: 12px; color: var(--muted); }
+.ly .rr-place-t b { font: 650 22px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.ly .rr-place .rr-btn { padding: 0 24px; }
+.ly .rr-sum-fine { margin-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.ly .rr-trust { display: grid; gap: 10px; padding: 18px 20px; border-radius: var(--r-panel); background: var(--f-50); font-size: 13px; }
+.ly .rr-trust p { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; }
+.ly .rr-trust svg { width: 18px; height: 18px; color: var(--accent); margin: 1px auto 0; }
+
+.ly .rr-ck-empty { grid-column: 1 / -1; }
+
+@media (max-width: 1100px) {
+  .ly .rr-ck { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
+  .ly .rr-ln { grid-template-columns: 72px minmax(0, 1fr) auto 96px; gap: 14px; }
+  .ly .rr-ln .rr-mini-plate { width: 72px; }
+}
+@media (max-width: 960px) {
+  .ly .rr-ck { grid-template-columns: 1fr; }
+  .ly .rr-ck-aside { position: static; }
+}
+@media (max-width: 760px) {
+  .ly .rr-ck-sec { padding: 12px 0 48px; }
+  .ly .rr-ck-title h1 { font-size: 30px; }
+  .ly .rr-ck-steps { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .ly .rr-ck-steps a { flex: none; }
+  .ly .rr-ck-h h2 { font-size: 22px; }
+  .ly .rr-ck-intro { margin-left: 0; }
+  .ly .rr-panel { padding: 18px 16px; }
+  .ly .rr-grp-head { padding: 14px 16px; }
+  .ly .rr-grp-body { padding: 0 16px; }
+  .ly .rr-ln { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "pic info info" "pic qty price"; gap: 10px 12px; }
+  .ly .rr-ln .rr-mini-plate { width: 64px; grid-area: pic; align-self: start; }
+  .ly .rr-ln-info { grid-area: info; }
+  .ly .rr-ln .rr-qty { grid-area: qty; justify-self: start; }
+  .ly .rr-ln-p { grid-area: price; }
+  .ly .rr-grp-ship { padding: 16px; }
+  .ly .rr-grp-foot { padding: 0 16px 16px; }
+  .ly .rr-fields { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .ly .rr-fields .rr-w2, .ly .rr-fields .rr-w3 { grid-column: span 1; }
+  .ly .rr-fields .rr-w4, .ly .rr-fields .rr-w6, .ly .rr-fields .rr-wf { grid-column: 1 / -1; }
+  .ly .rr-halves { grid-template-columns: 1fr 1fr; }
+  .ly .rr-opt { padding: 14px 12px; gap: 4px 10px; }
+  .ly .rr-sum { padding: 20px 18px; }
+}
+
+/* --- the Layout's own parts on this page --- */
+.ly.rr-ckpage { background: var(--bg); color: var(--ink); }
+.ly .rr-ck-title h1 { margin: 0; color: var(--ink); text-transform: none; }
+.ly .rr-ck-h h2, .ly .rr-sum h2 { margin: 0; color: var(--ink); text-transform: none; }
+.ly .rr-ck-title p { margin-bottom: 0; }
+.ly .rr-ck-main > section { scroll-margin-top: 96px; }
+.ly .rr-ck-main > .rr-panel > .rr-ck-intro { margin-bottom: 18px; }
+/* step pills: each its own pill; the current one wears the brand on its number only, never a long pill over its neighbours */
+.ly .rr-ck-steps { flex-wrap: wrap; }
+.ly .rr-ck-steps a { color: var(--ink); white-space: nowrap; }
+.ly .rr-ck-steps a.rr-is-cur i { background: var(--brand); color: var(--on-brand); }
+.ly .rr-ck-steps a.rr-is-next { color: var(--muted); }
+.ly .rr-ck-steps a:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* the two kinds of basket */
+.ly .rr-ck-kinds { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 24px; padding: 14px 16px 14px 18px; border-radius: var(--r-panel); background: var(--f-50); }
+.ly .rr-ck-kinds p { display: flex; align-items: flex-start; gap: 10px; margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.ly .rr-ck-kinds p svg { flex: none; margin-top: 1px; color: var(--accent); }
+.ly .rr-ck-kinds .rr-chip b { margin-left: 2px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); display: inline-grid; place-items: center; background: var(--f-100); color: var(--ink); font: 700 11px/1 var(--sans); }
+.ly .rr-ck-kinds .rr-chip.rr-is-on b { background: var(--surface); color: var(--accent); }
+
+/* a line */
+.ly .rr-ln .rr-mini-plate { align-self: start; }
+.ly .rr-ln-t, .ly .rr-ln-m, .ly .rr-ln-each { margin-bottom: 0; }
+.ly .rr-ln-t { margin-top: 0; overflow-wrap: anywhere; }
+.ly .rr-ln-t a { color: var(--ink); }
+.ly .rr-ln-p { white-space: nowrap; }
+.ly .rr-ln-p s { display: block; }
+.ly .rr-ln-each .rr-tag { display: inline-flex; align-items: center; }
+/* the − n + (LyLineQb's .qb) in the mockup's .qty shape */
+.ly .rr-ln .rr-ln-q.qb { display: inline-grid; grid-template-columns: 32px 34px 32px; align-items: center; min-height: 0; height: 36px; border: 1px solid var(--line); box-shadow: none; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); }
+.ly .rr-ln .rr-ln-q.qb button { width: 28px; height: 28px; margin: 0 2px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); transition: background-color .15s, color .15s; }
+.ly .rr-ln .rr-ln-q.qb button:hover { background: var(--brand); color: var(--on-brand); }
+.ly .rr-ln .rr-ln-q.qb button[aria-disabled="true"] { opacity: 1; color: var(--f-300); background: transparent; }
+.ly .rr-ln .rr-ln-q.qb .i { width: 14px; height: 14px; }
+.ly .rr-ln .rr-ln-q.qb .qn { min-width: 0; text-align: center; font: 600 14px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.ly .rr-grp-meta .rr-ic { width: 15px; height: 15px; }
+.ly .rr-grp-ship { border-radius: 0; }
+.ly .rr-grp-foot { padding-top: 0; background: transparent; }
+.ly .rr-grp-ship + .rr-grp-foot { background: var(--f-50); }
+.ly .rr-grp-sub { margin: 0; padding: 14px 0 0; justify-content: space-between; }
+.ly .rr-grp-body + .rr-grp-foot .rr-grp-sub { border-top: 1px solid var(--line); }
+.ly .rr-grp-ship + .rr-grp-foot .rr-grp-sub { border-top: 0; padding-top: 0; }
+.ly .rr-digi-note { margin: 0; }
+.ly .rr-seller-chip bdi { overflow: hidden; text-overflow: ellipsis; }
+
+/* fields */
+.ly .rr-fields .rr-w3 { grid-column: span 3; }
+.ly .rr-field-err.rr-is-on { display: flex; margin: 10px 0 0; }
+.ly .rr-field-err { margin: 0; }
+.ly .rr-field.rr-is-bad .rr-input { border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); background: var(--f-50); }
+.rr-ckpage:is(.ly, .ly *) .rr-input:disabled { background: var(--f-50); color: var(--muted); }
+.ly .rr-ck-signin { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+.ly .rr-ck-signin a { font-weight: 600; }
+.ly .rr-ck-cmp { margin-left: auto; }
+.ly .rr-ck-h .rr-ck-cmp + .rr-muted { margin-left: 0; }
+.rr-ckpage:is(.ly, .ly *) .rr-textarea { display: block; width: 100%; min-height: 96px; }
+
+/* the address card */
+.ly .rr-addr { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 14px 16px; border-radius: var(--r-inner); border: 1px solid var(--line); background: var(--surface); text-align: left; color: var(--ink); }
+.ly .rr-addr-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--f-100); color: var(--accent); }
+.ly .rr-addr-ic svg { width: 18px; height: 18px; }
+.ly .rr-addr-tx { min-width: 0; display: grid; gap: 2px; }
+.ly .rr-addr-tx b { font: 600 14.5px/1.35 var(--sans); overflow-wrap: anywhere; }
+.ly .rr-addr-tx p, .ly .rr-addr-tx small { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.ly button.rr-addr-add { cursor: pointer; transition: border-color .15s, background-color .15s; }
+.ly button.rr-addr-add:hover { border-color: var(--f-300); background: var(--f-50); }
+.ly button.rr-addr-add:focus-visible { outline: 0; border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.ly button.rr-addr-add > svg { width: 18px; height: 18px; color: var(--accent); }
+
+/* billing halves */
+.ly .rr-opt { position: relative; color: var(--ink); margin: 0; }
+.ly .rr-opt b { min-width: 0; overflow-wrap: anywhere; }
+.ly .rr-bill-form { margin-top: 16px; }
+
+/* Selldone's delivery ways (SCartShippingOptions: .mcs > .mc) in the mockup's .ship card */
+.ly .rr-ck-dlv .ly-ship { display: grid; gap: 12px; }
+.ly .rr-ck-dlv .mcs { gap: 8px; }
+.ly .rr-ck-dlv .mc { padding: 12px 14px 12px 12px; border-radius: var(--r-inner); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border: 0; }
+.ly .rr-ck-dlv .mc:hover { box-shadow: inset 0 0 0 1px var(--f-300); }
+.ly .rr-ck-dlv .mc.on, .ly .rr-ck-dlv .mc:has(.rdo:checked) { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.ly .rr-ck-dlv .mc .mc-ic { width: 36px; height: 36px; background: var(--f-100); color: var(--accent); }
+.ly .rr-ck-dlv .mc .mc-t { font: 600 13.5px/1.3 var(--sans); color: var(--ink); }
+.ly .rr-ck-dlv .mc .mc-f { font: 600 13.5px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.ly .rr-ck-dlv .mc .mc-n { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.ly .rr-ck-dlv .ly-ship-none, .ly .rr-ck-dlv .cdlv-n { margin: 0; padding: 14px 16px; border-radius: var(--r-inner); background: var(--f-50); font-size: 14px; }
+
+/* the summary */
+.ly .rr-sum.rr-is-busy .rr-receipt, .ly .rr-sum.rr-is-busy .rr-place-t { opacity: .55; transition: opacity .15s; }
+.ly .rr-sum-n { min-width: 0; }
+.ly .rr-sum-s b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ly .rr-sum .rr-receipt { margin-bottom: 0; }
+.ly .rr-sum .rr-receipt dt small { display: block; font-size: 12px; color: var(--muted); }
+.ly .rr-sum .rr-receipt dd { margin: 0; text-align: right; }
+.ly .rr-sum-fine { margin-bottom: 0; }
+.ly .rr-sum-fine svg { vertical-align: -3px; margin-right: 6px; color: var(--accent); }
+.ly .rr-miss p { margin: 0; }
+.ly .rr-miss ul { list-style: none; padding: 0; margin-bottom: 0; }
+.ly .rr-miss .rr-miss-p { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.ly .rr-miss > .rr-miss-a { margin-top: 10px; }
+.ly .rr-miss.rr-is-tried { box-shadow: inset 0 0 0 2px var(--accent); }
+.ly .rr-place { flex-wrap: wrap; }
+.ly .rr-place .rr-btn { flex: 1 1 auto; white-space: nowrap; color: var(--on-brand); }
+.ly .rr-place .rr-btn:disabled { opacity: .6; }
+.ly .rr-spin { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; mask: conic-gradient(transparent 0 25%, currentColor 0); -webkit-mask: conic-gradient(transparent 0 25%, currentColor 0); animation: ly-spin .8s linear infinite; }
+.ly .rr-trust p { margin: 0; }
+.ly .rr-dcode { margin-top: 14px; }
+
+/* the empty basket */
+.ly .rr-ck-empty { padding: 48px 32px; }
+.ly .rr-ck-empty .rr-empty-title { margin-bottom: 0; color: var(--ink); text-transform: none; }
+.ly .rr-ck-empty .rr-empty-text { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .ly .rr-ln .rr-ln-q { grid-area: qty; justify-self: start; align-self: end; }
+  .ly .rr-ln-p { justify-self: end; align-self: end; text-align: right; }
+  .ly .rr-fields .rr-w3 { grid-column: 1 / -1; }
+  .ly .rr-addr { grid-template-columns: 40px minmax(0, 1fr); }
+  .ly .rr-addr > .rr-btn { grid-column: 2; justify-self: start; }
+  .ly button.rr-addr-add { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .ly .rr-ck-empty { padding: 32px 20px; }
+  .ly .rr-ck-kinds { padding: 14px 16px; }
+  .ly .rr-ck-main > section { scroll-margin-top: 76px; }
+}
+@media (max-width: 420px) {
+  .ly .rr-halves { grid-template-columns: 1fr; }
+}
+
+/* ━━━━━━━━━━━━ 2. The sign-in sheet (bookmall-design/a/login.html; components/kalio/shell/KalioSignIn.vue) ━━━━━━━━━━━━ */
+.ly .rr-sheet {
+  position: relative; background: var(--surface); border-radius: var(--r-panel); padding: 28px 32px 30px;
+  transition: box-shadow .15s;
+}
+.ly .rr-sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px -10px 22px 0; }
+.ly .rr-sheet-top .rr-logo-word { font-size: 21px; }
+.ly .rr-sheet-top .rr-logo-mark { width: 32px; height: 32px; }
+.ly .rr-sheet-top .rr-logo-mark svg { width: 18px; height: 18px; }
+.ly .rr-sheet-top .rr-l { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.ly .rr-sheet h2 { font: 560 27px/1.15 var(--serif); letter-spacing: -0.012em; }
+.ly .rr-sheet .rr-intro { margin-top: 8px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.ly .rr-sheet .rr-field { margin-top: 22px; }
+.ly .rr-sheet .rr-btn-block { margin-top: 14px; }
+.ly .rr-or { margin: 22px 0 18px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12.5px; }
+.ly .rr-or::before, .ly .rr-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.ly .rr-guest { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 16px; border-radius: var(--r-inner); background: var(--f-50); }
+.ly .rr-guest .rr-icd { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.ly .rr-guest .rr-icd svg { width: 19px; height: 19px; }
+.ly .rr-guest b { display: block; font-size: 14.5px; }
+.ly .rr-guest p { margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ly .rr-guest .rr-link-arrow { margin: 6px 0 0 -14px; }
+.ly .rr-legal { margin-top: 20px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.ly .rr-legal a { color: var(--accent); font-weight: 600; }
+.ly .rr-legal a:hover { color: var(--ink); }
+
+.ly .rr-to { margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: var(--r-pill); background: var(--f-50); font-size: 14px; }
+.ly .rr-to .rr-icd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); flex: none; }
+.ly .rr-to .rr-icd svg { width: 16px; height: 16px; }
+.ly .rr-to b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ly .rr-to .rr-text-btn { margin-left: auto; flex: none; }
+.ly .rr-code { margin-top: 22px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.ly .rr-code input {
+  width: 100%; height: 58px; border-radius: var(--r-inner); border: 1px solid var(--line); background: var(--surface);
+  text-align: center; font: 600 24px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); padding: 0;
+  transition: border-color .15s, background-color .15s;
+}
+.ly .rr-code input:hover { border-color: var(--f-300); }
+.ly .rr-code input:focus { border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.ly .rr-code input.rr-is-filled { background: var(--f-50); border-color: var(--f-200); }
+.ly .rr-code-help { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.ly .rr-resend { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.ly .rr-resend b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+.ly .rr-safe { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
+.ly .rr-safe span { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.ly .rr-safe svg { width: 18px; height: 18px; color: var(--accent); }
+@media (max-width: 760px) {
+  .ly .rr-sheet { padding: 22px 20px 24px; }
+  .ly .rr-sheet h2 { font-size: 24px; }
+  .ly .rr-code { gap: 6px; }
+  .ly .rr-code input { height: 52px; font-size: 21px; }
+}
+
+.ly.rr-auth .loginm .md-card.rr-sheet { display: block; width: min(440px, 100%); max-height: min(860px, calc(100dvh - 48px)); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border-radius: var(--r-panel); padding: 28px 32px 30px; outline: 0; }
+.ly .rr-sheet-top .rr-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.ly .rr-sheet-l { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ly .rr-sheet-l > .rr-icon-btn { margin-left: -10px; }
+.ly .rr-sheet h2 { margin: 0; color: var(--ink); text-transform: none; }
+.ly .rr-sheet-intro { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.ly .rr-sheet .rr-field-err { display: none; align-items: center; gap: 6px; margin: 0; font: 600 12.5px/1.35 var(--sans); color: var(--accent); }
+.ly .rr-sheet .rr-field.rr-is-bad .rr-field-err, .ly .rr-sheet .rr-field-err.rr-is-on { display: flex; }
+.ly .rr-sheet .rr-field-err.rr-is-on { margin-top: 10px; }
+.ly .rr-sheet .rr-btn-block { width: 100%; }
+.ly .rr-sheet .rr-btn-primary { color: var(--on-brand); }
+.ly .rr-sheet .rr-btn[aria-disabled="true"] { opacity: .65; cursor: default; }
+.ly .rr-provs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ly .rr-provs .rr-btn { margin-top: 0; }
+.ly .rr-provs .rr-btn .i { width: 18px; height: 18px; }
+.ly .rr-or { margin-bottom: 18px; }
+.ly .rr-guest p, .ly .rr-legal, .ly .rr-code-help { margin-bottom: 0; }
+.ly .rr-guest .rr-link-arrow { cursor: pointer; }
+.ly .rr-code-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ly .rr-code input:focus-visible { outline: 0; }
+.ly .rr-resend .rr-text-btn { margin-right: -10px; }
+.ly .rr-resend span .rr-text-btn { margin: 0 0 0 -4px; color: var(--accent); font-weight: 600; }
+.ly .rr-auth-done { display: grid; justify-items: center; text-align: center; gap: 0; }
+.ly .rr-auth-done h2 { margin-top: 14px; }
+.ly .rr-auth-done .rr-btn-block { margin-top: 14px; }
+.ly .rr-auth-done .rr-btn-lg { margin-top: 22px; }
+/* Selldone's phone (SMS) login, when the shop uses it, in the sheet's own dress */
+.ly .rr-sheet .ly-lg-sms { margin-top: 18px; }
+@media (max-width: 760px) {
+  .ly.rr-auth .loginm { padding: 12px; place-items: center; align-items: center; }
+  .ly.rr-auth .loginm .md-card.rr-sheet { width: 100%; max-height: calc(100dvh - 24px); border-radius: var(--r-panel); padding: 22px 20px 24px; }
+}
+
+/* the discount code opener (Selldone's SDiscountCodeInput) as a quiet text button */
+.ly .rr-dcode.ly-code .discount-code-row > .v-btn:not(.v-btn--icon) { margin-left: -10px; padding: 0 10px !important; min-height: 30px; border-radius: var(--r-pill) !important; color: var(--muted) !important; font: 500 12.5px/1 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; }
+.ly .rr-dcode.ly-code .discount-code-row > .v-btn:not(.v-btn--icon):hover { background: var(--f-100) !important; color: var(--ink) !important; }
+.ly .rr-dcode.ly-code .discount-code-row > .v-btn:not(.v-btn--icon) .v-icon { display: none; }
+.ly .rr-dcode.ly-code .v-field { border-radius: var(--r-pill) !important; }
+
+/* ━━━━━━━━━━━━ 3. The order page (bookmall-design/a/order.html) ━━━━━━━━━━━━ */
+.ly .rr-ord-head { margin-top: 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.ly .rr-ord-head h1 { margin-top: 10px; }
+.ly .rr-ord-meta { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); font-size: 14px; }
+.ly .rr-ord-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.ly .rr-ord-meta svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.ly .rr-ord-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.ly .rr-ord-grid { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+.ly .rr-ord-main { display: grid; gap: 20px; min-width: 0; }
+.ly .rr-ord-side { display: grid; gap: 20px; position: sticky; top: 20px; }
+.ly .rr-ship { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); padding: 24px; }
+.ly .rr-ship-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ly .rr-ship-head-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.ly .rr-ship-no { font-size: 13px; color: var(--muted); }
+.ly .rr-ship-state { margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+.ly .rr-ship-state h2 { font: 560 23px/1.2 var(--serif); letter-spacing: -0.01em; }
+.ly .rr-ship-state p { color: var(--muted); font-size: 14px; }
+.ly .rr-steps { margin: 22px 0 4px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ly .rr-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; min-width: 0; padding: 0 4px; }
+.ly .rr-step::before {
+  content: ""; position: absolute; top: 19px; right: 50%; width: 100%; height: 2px; background: var(--line); z-index: 0;
+}
+.ly .rr-step:first-child::before { display: none; }
+.ly .rr-step.rr-is-done::before, .ly .rr-step.rr-is-now::before { background: var(--brand); }
+.ly .rr-step-dot {
+  position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--f-100); color: var(--muted); flex: none;
+}
+.ly .rr-step-dot svg { width: 18px; height: 18px; }
+.ly .rr-is-done .rr-step-dot { background: var(--brand); color: var(--on-brand); }
+.ly .rr-is-now .rr-step-dot { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--brand); }
+.ly .rr-step-tx { display: grid; gap: 2px; min-width: 0; }
+.ly .rr-step-tx b { font: 600 13px/1.3 var(--sans); }
+.ly .rr-step-tx small { font-size: 12px; color: var(--muted); }
+.ly .rr-step:not(.rr-is-done):not(.rr-is-now) .rr-step-tx b { color: var(--muted); font-weight: 500; }
+
+.ly .rr-ship-items { margin-top: 20px; border-top: 1px solid var(--line); }
+.ly .rr-it { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; }
+.ly .rr-it + .rr-it { border-top: 1px solid var(--line); }
+.ly .rr-it .rr-mini-plate { width: 64px; }
+.ly .rr-it-t { font: 560 16px/1.3 var(--serif); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ly .rr-it-t a:hover { color: var(--accent); }
+.ly .rr-it-m { margin-top: 3px; font-size: 13px; color: var(--muted); }
+.ly .rr-it-p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ly .rr-it-p b { display: block; font: 650 15px/22px var(--sans); }
+.ly .rr-it-p s { font-size: 12.5px; color: var(--muted); }
+.ly .rr-ship-foot { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ly .rr-ship-track { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); min-width: 0; }
+.ly .rr-ship-track svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.ly .rr-side-card { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); padding: 24px; }
+.ly .rr-side-card h2 { font: 560 21px/1.2 var(--serif); margin-bottom: 16px; }
+.ly .rr-side-card .rr-receipt { font-size: 14px; }
+.ly .rr-receipt .rr-grp dt { color: var(--ink); font-weight: 600; }
+.ly .rr-receipt .rr-sub dt { padding-left: 12px; }
+.ly .rr-side-help { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.ly .rr-side-help a { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .ly .rr-ord-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
+}
+@media (max-width: 960px) {
+  .ly .rr-ord-grid { grid-template-columns: 1fr; }
+  .ly .rr-ord-side { position: static; grid-template-columns: 1fr 1fr; }
+  .ly .rr-ord-side > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .ly .rr-ord-head h1 { font-size: 30px; }
+  .ly .rr-ord-acts { width: 100%; }
+  .ly .rr-ord-acts .rr-btn { flex: 1; }
+  .ly .rr-ship, .ly .rr-side-card { padding: 18px; }
+  .ly .rr-ord-side { grid-template-columns: 1fr; }
+  .ly .rr-steps { grid-template-columns: 1fr; margin-top: 18px; }
+  .ly .rr-step { flex-direction: row; text-align: left; gap: 14px; padding: 6px 0; }
+  .ly .rr-step::before { top: auto; bottom: 50%; right: auto; left: 19px; width: 2px; height: 100%; }
+  .ly .rr-step-tx { grid-auto-flow: column; justify-content: space-between; align-items: baseline; flex: 1; gap: 10px; }
+  .ly .rr-it { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 14px; }
+  .ly .rr-it .rr-mini-plate { grid-row: span 2; align-self: start; }
+  .ly .rr-it .rr-mini-plate { width: 56px; }
+  .ly .rr-it-p { grid-column: 2; text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .ly .rr-ship-foot .rr-btn { width: 100%; }
+}
+
+.ly.ly-order { background: var(--bg); color: var(--ink); }
+.ly .rr-ord-top { padding-top: 20px; }
+.ly .rr-ord-head { margin-top: 18px; }
+.ly .rr-ord-head h1 { margin-bottom: 0; color: var(--ink); text-transform: none; }
+.ly .rr-ord-head .rr-eyebrow, .ly .rr-ord-meta { margin-bottom: 0; }
+.ly .rr-ord-sec { padding: 0 0 72px; }
+.ly .rr-ord-main > .ly-od-sd:empty { display: none; }
+.ly .rr-ship-no { display: inline-flex; align-items: center; gap: 8px; }
+.ly .rr-ship-no .i { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.ly .rr-ship-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ly .rr-ship-state h2, .ly .rr-side-card h2, .ly .rr-ord-h { margin-top: 0; color: var(--ink); text-transform: none; }
+.ly .rr-ord-h { font: 560 21px/1.2 var(--serif); margin-bottom: 16px; }
+.ly .rr-ship-state p { margin: 0; }
+.ly .rr-ship-off { display: grid; }
+/* the progress: as many marks as the order has steps, each with its name under it */
+.ly .rr-steps { list-style: none; padding: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ly .rr-step-dot .i { width: 18px; height: 18px; }
+.ly .rr-step-tx b { color: var(--ink); overflow-wrap: anywhere; }
+.ly .rr-ship-seller { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0 4px; }
+.ly .rr-it-b { min-width: 0; }
+.ly .rr-it-t, .ly .rr-it-m, .ly .rr-it-p { margin-bottom: 0; }
+.ly .rr-it-t { margin-top: 0; }
+.ly .rr-it-t a { color: var(--ink); }
+.ly .rr-it-p s { display: block; }
+.ly .rr-side-card .rr-receipt { margin: 0; }
+.ly .rr-side-card .rr-receipt dd { margin: 0; text-align: right; }
+.ly .rr-side-card .rr-receipt dt small { display: block; font-size: 12px; color: var(--muted); }
+.ly .rr-by-seller { margin: 20px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ly .rr-receipt .rr-grp dt { color: var(--ink); font-weight: 600; }
+
+/* how it is paid (LyOrderPay) inside the receipt card, as the mockup's tinted block */
+.ly .rr-side-card .rr-side-pay.od-c { margin-top: 18px; padding: 14px; border-radius: var(--r-inner); background: var(--f-50); }
+.ly .rr-side-card .rr-side-pay .co-h { font: 600 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.ly .rr-side-card .rr-side-pay .pay-big { padding: 0; margin-bottom: 12px; background: transparent; color: var(--ink); font: 600 14.5px/1.35 var(--sans); }
+.ly .rr-side-card .rr-side-pay .pay-big b { font: 650 16px/1.3 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ly .rr-side-card .rr-side-pay .il-ic { color: var(--accent); }
+.ly .rr-side-card .rr-side-pay .ly-od-acts .btn { border-radius: var(--r-pill); background: var(--brand); color: var(--on-brand); }
+/* who receives it (LyOrderReceiver) as a side card */
+.ly .rr-ord-side .rr-side-rcv.od-c { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); padding: 24px; }
+.ly .rr-ord-side .rr-side-rcv .co-h { font: 560 21px/1.2 var(--serif); margin-bottom: 16px; color: var(--ink); }
+.ly .rr-ord-side .rr-side-rcv .il-ic { color: var(--accent); }
+.ly .rr-ord-side .rr-side-rcv .il-ic .i { width: 20px; height: 20px; }
+.ly .rr-ord-side .od-c .btn { border-radius: var(--r-pill); }
+.ly .rr-ord-side .od-c .btn:not(.quiet) { background: var(--brand); color: var(--on-brand); }
+.ly .rr-ord-side .od-c .qlink { font: 600 13px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--accent); }
+/* Selldone's own blocks under the shipment */
+.ly .rr-ord-main .rr-ship.ly-od-sd { overflow-x: auto; }
+
+/* the messages (LyOrderChat) as the mockup's chat panel in the main column */
+.ly .rr-ord-main .chat.rr-chat { position: static; min-height: 0; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); padding: 24px; overflow: visible; }
+.ly .rr-chat .chat-hd { padding: 0 0 16px; border: 0; }
+.ly .rr-chat .chat-hd b { font: 560 21px/1.2 var(--serif); color: var(--ink); }
+.ly .rr-chat .chat-hd small { font-size: 13.5px; color: var(--muted); }
+.ly .rr-chat .msgs { list-style: none; margin: 0; padding: 18px; max-height: 380px; border-radius: var(--r-inner); background: var(--f-50); }
+.ly .rr-chat .msg p { margin: 0; border-radius: var(--r-inner); }
+.ly .rr-chat .msg.them p { background: var(--surface); color: var(--ink); border-radius: var(--r-inner); }
+.ly .rr-chat .msg.me p { background: var(--brand); color: var(--on-brand); border-radius: var(--r-inner); }
+.ly .rr-chat .msg.sys span { background: transparent; letter-spacing: .04em; text-transform: none; font: 500 12px/1.4 var(--sans); color: var(--muted); }
+.ly .rr-chat .ly-chat-st { padding: 14px 0 0; }
+.ly .rr-chat .ly-chat-st .chip { border-radius: var(--r-pill); border: 1px solid var(--line); box-shadow: none; background: var(--surface); color: var(--ink); font: 500 13px/1.2 var(--sans); padding: 8px 14px; }
+.ly .rr-chat .ly-chat-st .chip:hover { background: var(--f-50); border-color: var(--f-300); }
+.ly .rr-chat .chat-f { padding: 14px 0 0; border: 0; gap: 10px; }
+.ly .rr-chat .chat-f .inp { flex: 1; min-width: 0; height: 48px; min-height: 48px; padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--line); box-shadow: none; background: var(--surface); color: var(--ink); font: 400 15px/1 var(--sans); }
+.ly .rr-chat .chat-f .inp:hover { border-color: var(--f-300); }
+.ly .rr-chat .chat-f .inp:focus, .ly .rr-chat .chat-f .inp:focus-visible { outline: 0; border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.ly .rr-chat .chat-f .btn { flex: none; height: 48px; min-height: 48px; padding: 0 22px; border-radius: var(--r-pill); background: var(--brand); color: var(--on-brand); font: 600 14.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.ly .rr-chat .chat-f .btn:hover { background: var(--brand-2); }
+/* an order that cannot be opened, or still loading */
+.ly.ly-order .empty.boxed { border-radius: var(--r-panel); background: var(--f-50); }
+.ly.ly-order .empty .em-t { font: 560 22px/1.25 var(--serif); text-transform: none; }
+
+@media (max-width: 960px) {
+  .ly .rr-ord-side > :first-child { grid-column: auto; }
+  .ly .rr-ord-side { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .ly .rr-steps { grid-auto-flow: row; grid-auto-columns: auto; }
+  .ly .rr-ord-main .chat.rr-chat, .ly .rr-ord-side .rr-side-rcv.od-c { padding: 18px; }
+  .ly .rr-ord-sec { padding-bottom: 48px; }
+  .ly .rr-ship-tools { width: 100%; }
+}
+
+/* ━━━━━━━━━━━━ 4. The account (bookmall-design/a/account.html; components/kalio/account, pages/user) ━━━━━━━━━━━━ */
+.ly.rr-acct { background: var(--bg); color: var(--ink); }
+.ly .rr-acct-top { padding-top: 20px; }
+.ly .rr-acct-head { margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; }
+.ly .rr-acct-head h1 { margin: 10px 0 0; color: var(--ink); text-transform: none; }
+.ly .rr-acct-head .rr-eyebrow { margin-bottom: 0; }
+.ly .rr-acct-head .rr-lead { margin: 10px 0 0; font-size: 16px; }
+.ly .rr-acct-guest { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; max-width: 520px; padding: 14px 16px; border-radius: var(--r-panel); background: var(--f-50); }
+.ly .rr-acct-guest .rr-icd { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.ly .rr-acct-guest .rr-icd svg { width: 19px; height: 19px; }
+.ly .rr-acct-guest b { display: block; font: 600 14.5px/1.35 var(--sans); }
+.ly .rr-acct-guest p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.ly .rr-acct-guest .rr-btn { color: var(--on-brand); }
+.ly .rr-acct-sec { padding: 28px 0 72px; }
+.rr-acct:is(.ly, .ly *) .acc { grid-template-columns: 264px minmax(0, 1fr); gap: 32px; }
+/* the side menu (desk design A): a panel, the shopper, the sections as pills with an icon disc */
+.rr-acct:is(.ly, .ly *) .acc-nav { top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.rr-acct:is(.ly, .ly *) .acc-me { padding: 10px 10px 18px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.rr-acct:is(.ly, .ly *) .acc-me b { font: 560 18px/1.25 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.rr-acct:is(.ly, .ly *) .acc-me small { font-size: 12.5px; color: var(--muted); }
+.rr-acct:is(.ly, .ly *) .acc-nav ul { list-style: none; margin: 0; padding: 0; gap: 2px; }
+.rr-acct:is(.ly, .ly *) .an { width: 100%; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 6px 12px 6px 6px; border-radius: var(--r-pill); color: var(--ink); font: 500 15px/1.3 var(--sans); text-align: left; box-shadow: none; transition: background-color .15s, color .15s; }
+.rr-acct:is(.ly, .ly *) .an .il-ic { width: 34px; height: 34px; border-radius: 50%; background: var(--f-50); color: var(--accent); }
+.rr-acct:is(.ly, .ly *) .an .il-ic .i { width: 17px; height: 17px; }
+.rr-acct:is(.ly, .ly *) .an:hover { background: var(--f-50); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .an.on { background: var(--f-100); color: var(--ink); font-weight: 600; box-shadow: none; }
+.rr-acct:is(.ly, .ly *) .an.on .il-ic { background: var(--brand); color: var(--on-brand); }
+.rr-acct:is(.ly, .ly *) .an:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--accent); }
+.rr-acct:is(.ly, .ly *) .ly-acc-more { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* the open section */
+.rr-acct:is(.ly, .ly *) .acc-main { gap: 20px; }
+.rr-acct:is(.ly, .ly *) .acc-p > .h3x, .rr-acct:is(.ly, .ly *) .ly-ahome > .co-p { display: none; } /* the greeting is the page head's */
+.rr-acct:is(.ly, .ly *) .h3x, .rr-acct:is(.ly, .ly *) .acc-main h2 { font-family: var(--serif); font-weight: 560; text-transform: none; color: var(--ink); letter-spacing: -0.01em; }
+.rr-acct:is(.ly, .ly *) .eyebrow { font: 600 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+/* buttons of the base inside the account, in the Layout's pill */
+.rr-acct:is(.ly, .ly *) .acc-main .btn, .ly.ly-order .empty .btn { min-height: 44px; padding: 0 22px; border-radius: var(--r-pill); background: var(--brand); color: var(--on-brand); font: 600 14.5px/1 var(--sans); letter-spacing: 0; text-transform: none; box-shadow: none; }
+.rr-acct:is(.ly, .ly *) .acc-main .btn:hover { background: var(--brand-2); color: var(--on-brand); }
+.rr-acct:is(.ly, .ly *) .acc-main .btn.sm { min-height: 36px; padding: 0 16px; font-size: 13.5px; }
+.rr-acct:is(.ly, .ly *) .acc-main .btn.quiet, .rr-acct:is(.ly, .ly *) .acc-main .btn.soft { background: var(--f-100); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .acc-main .btn.quiet:hover, .rr-acct:is(.ly, .ly *) .acc-main .btn.soft:hover { background: var(--f-200); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .acc-main .qlink { min-height: 30px; padding: 0 10px; border-radius: var(--r-pill); font: 600 13px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--accent); }
+.rr-acct:is(.ly, .ly *) .acc-main .qlink:hover { background: var(--f-100); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .empty.boxed { border-radius: var(--r-panel); background: var(--f-50); padding: 40px 32px; }
+.rr-acct:is(.ly, .ly *) .empty .em-ic { background: var(--f-100); color: var(--accent); }
+.rr-acct:is(.ly, .ly *) .empty .em-t { font: 560 22px/1.25 var(--serif); text-transform: none; color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .empty .em-p { color: var(--muted); }
+/* the last order card: named steps, nothing empty */
+.rr-acct:is(.ly, .ly *) .oc { gap: 18px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.rr-acct:is(.ly, .ly *) .oc-t { margin: 0; font: 560 23px/1.2 var(--serif); letter-spacing: -0.01em; color: var(--ink); text-transform: none; }
+.rr-acct:is(.ly, .ly *) .oc-tot b { font: 650 22px/1.2 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .oc-th { list-style: none; margin: 0; padding: 0; }
+.rr-acct:is(.ly, .ly *) .oc-th .rc-th { width: 56px; height: 56px; flex: none; border-radius: var(--r-inner); background: var(--plate); display: grid; place-items: center; overflow: hidden; }
+.rr-acct:is(.ly, .ly *) .oc-th .rc-th img { width: 88%; height: 88%; object-fit: contain; }
+.rr-acct:is(.ly, .ly *) .oc-th .rc-th:empty { display: none; }
+.rr-acct:is(.ly, .ly *) .tl4 { list-style: none; margin: 0; padding: 18px 12px 14px; border: 0; border-radius: var(--r-inner); background: var(--f-50); }
+.rr-acct:is(.ly, .ly *) .tl4 .t + .t::before { top: 17px; inset-inline-end: 50%; width: 100%; background: var(--line); z-index: 0; border-radius: 0; }
+.rr-acct:is(.ly, .ly *) .tl4 .t.done + .t::before { background: var(--brand); }
+.rr-acct:is(.ly, .ly *) .tl4 .t-ic { position: relative; z-index: 1; width: 36px; height: 36px; background: var(--f-100); color: var(--muted); box-shadow: none; }
+.rr-acct:is(.ly, .ly *) .tl4 .t.done .t-ic { background: var(--brand); color: var(--on-brand); }
+.rr-acct:is(.ly, .ly *) .tl4 .t.cur .t-ic { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--brand); }
+.rr-acct:is(.ly, .ly *) .tl4 .t-l { font: 500 13px/1.3 var(--sans); color: var(--muted); }
+.rr-acct:is(.ly, .ly *) .tl4 .t.done .t-l, .rr-acct:is(.ly, .ly *) .tl4 .t.cur .t-l { font-weight: 600; color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .tiles { gap: 14px; }
+.rr-acct:is(.ly, .ly *) .tile { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 18px; border-radius: var(--r-panel); background: var(--f-50); transition: background-color .15s; }
+.rr-acct:is(.ly, .ly *) .tile:hover { background: var(--f-100); }
+.rr-acct:is(.ly, .ly *) .tile .il-ic { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); color: var(--accent); }
+.rr-acct:is(.ly, .ly *) .tile .il-ic .i { width: 19px; height: 19px; }
+.rr-acct:is(.ly, .ly *) .tile b { font: 560 18px/1.25 var(--serif); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .tile:hover b { color: var(--ink); }
+/* the wishlist: the Layout's own cards */
+.rr-acct:is(.ly, .ly *) .ly-saved-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+@media (max-width: 1100px) { .rr-acct:is(.ly, .ly *) .ly-saved-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+@media (max-width: 960px) {
+  .rr-acct:is(.ly, .ly *) .acc { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rr-acct:is(.ly, .ly *) .acc-nav { position: static; padding: 8px; border-radius: var(--r-panel); }
+  .rr-acct:is(.ly, .ly *) .acc-me { display: none; }
+  .rr-acct:is(.ly, .ly *) .acc-nav ul { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .rr-acct:is(.ly, .ly *) .acc-nav ul::-webkit-scrollbar { display: none; }
+  .rr-acct:is(.ly, .ly *) .acc-nav li { flex: none; }
+  .rr-acct:is(.ly, .ly *) .an { white-space: nowrap; }
+  .rr-acct:is(.ly, .ly *) .ly-acc-more { margin-top: 6px; padding-top: 6px; }
+}
+@media (max-width: 760px) {
+  .ly .rr-acct-sec { padding: 20px 0 48px; }
+  .ly .rr-acct-guest { grid-template-columns: 40px minmax(0, 1fr); width: 100%; max-width: none; }
+  .ly .rr-acct-guest .rr-btn { grid-column: 1 / -1; }
+  .rr-acct:is(.ly, .ly *) .oc { padding: 18px; }
+  .rr-acct:is(.ly, .ly *) .tiles { grid-template-columns: minmax(0, 1fr); }
+  .rr-acct:is(.ly, .ly *) .ly-saved-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rr-acct:is(.ly, .ly *) .tl4 { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 14px 4px 10px; }
+  .rr-acct:is(.ly, .ly *) .tl4 .t-l { font-size: 11.5px; overflow-wrap: anywhere; }
+}
+
+/* ━━━━━━━━━━━━ 5. The sheets: the address sheet (KalioAddressSheet), the delivery sheet, Selldone's payment window ━━━━━━━━━━━━
+   They are teleported out of .ly, so these rules name them directly (as style/ly-sd.scss does). Same panel radius,
+   the Layout's pills and fonts, one inset focus ring; no Selldone purple, blue or black default button. */
+.k-sheet.k-addr { border-radius: var(--r-panel); box-shadow: none; }
+.k-sheet.k-addr .k-sheet__head h2 { font: 560 25px/1.2 var(--serif) !important; letter-spacing: -0.01em !important; }
+.k-sheet.k-addr .k-addr__eyebrow { font: 500 13.5px/1.4 var(--sans) !important; letter-spacing: 0; text-transform: none; color: var(--muted) !important; }
+.k-sheet.k-addr .k-sheet__x { border-radius: 50%; }
+.k-sheet.k-addr .k-sheet__x:hover { background: var(--f-100) !important; color: var(--ink) !important; }
+.k-sheet.k-addr .k-addr__field input, .k-sheet.k-addr .k-addr__field select, .k-sheet.k-addr .k-addr__search { border-radius: var(--r-pill) !important; background-color: var(--surface) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+.k-sheet.k-addr .k-addr__field textarea { border-radius: var(--r-inner) !important; background: var(--surface) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+.k-sheet.k-addr .k-addr__field input:focus, .k-sheet.k-addr .k-addr__field select:focus, .k-sheet.k-addr .k-addr__field textarea:focus, .k-sheet.k-addr .k-addr__search:focus-within { outline: none !important; box-shadow: inset 0 0 0 2px var(--accent) !important; }
+.k-sheet.k-addr .k-addr__field.-error input { box-shadow: inset 0 0 0 2px var(--accent) !important; background-color: var(--f-50) !important; }
+.k-sheet.k-addr .k-sheet__go { min-height: 48px; padding: 0 26px !important; border-radius: var(--r-pill) !important; background: var(--brand) !important; color: var(--on-brand) !important; font: 600 15px/1 var(--sans) !important; letter-spacing: 0 !important; text-transform: none; text-indent: 0; text-box: normal; }
+.k-sheet.k-addr .k-sheet__go:hover { background: var(--brand-2) !important; }
+.k-sheet.k-addr .k-sheet__ghost { min-height: 48px; border-radius: var(--r-pill) !important; background: var(--f-100) !important; box-shadow: none !important; color: var(--ink) !important; font: 600 14.5px/1 var(--sans); }
+.k-sheet.k-addr .k-sheet__ghost:hover { background: var(--f-200) !important; color: var(--ink) !important; }
+.k-sheet.k-addr .k-addr__locate { border-radius: var(--r-pill) !important; }
+.k-sheet.k-addr .k-addr__zoom button { border-radius: 50% !important; }
+.k-sheet.k-addr .k-addr__found { border-radius: var(--r-inner); background: var(--f-50); }
+.k-sheet.k-addr .k-addr__results { border-radius: var(--r-inner); }
+/* the pin: the brand, a paper eye, no yellow */
+.k-sheet.k-addr .k-addr__pin svg path { fill: var(--brand) !important; }
+.k-sheet.k-addr .k-addr__pin svg circle { fill: var(--surface); }
+.k-sheet.k-addr .k-addr__pin svg circle + circle { fill: var(--brand); }
+.k-sheet.k-addr :is(button, a, [tabindex]):focus-visible { outline: none !important; box-shadow: inset 0 0 0 2px var(--accent) !important; }
+
+/* the delivery sheet (LyModal #dlvm): rows as inner cards, time windows as pills */
+.ly #dlvm .md-card { border-radius: var(--r-panel); background: var(--surface); }
+.ly #dlvm .md-t { font: 560 25px/1.2 var(--serif); letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.ly #dlvm .ibtn.x { border-radius: 50%; }
+.ly #dlvm .dl { border-radius: var(--r-inner); }
+.ly #dlvm .wchip { border-radius: var(--r-pill); }
+.ly #dlvm .md-ft .rr-btn { color: var(--on-brand); }
+@media (max-width: 760px) { .ly #dlvm .md-card { border-radius: var(--r-panel) var(--r-panel) 0 0; } }
+.ly .rr-ck-dlv .wchip { border-radius: var(--r-pill); }
+
+/* Selldone's payment window */
+html.ly-dark .s--storefront-master-payment-dialog .body-title, .s--storefront-master-payment-dialog .body-title { font: 560 25px/1.2 var(--serif) !important; letter-spacing: -0.01em !important; }
+.s--storefront-master-payment-dialog .v-card-text > div > .text-start:first-child { background: var(--f-50) !important; color: var(--ink) !important; border-radius: var(--r-inner) !important; }
+.s--storefront-master-payment-dialog .v-card-text > div > .text-start:first-child > small { font: 600 12px/1.2 var(--sans) !important; letter-spacing: .1em !important; color: var(--muted) !important; }
+.s--storefront-master-payment-dialog .v-card-text > div > .text-start:first-child .u--price { font: 650 30px/1.1 var(--sans) !important; font-variant-numeric: tabular-nums; }
+.s--storefront-master-payment-dialog .container-btn.container-btn { border-radius: var(--r-inner) !important; background: var(--surface) !important; }
+.s--storefront-master-payment-dialog .container-btn.container-btn:hover, .s--storefront-master-payment-dialog .container-btn.container-btn:focus-visible { background: var(--f-50) !important; box-shadow: inset 0 0 0 2px var(--accent) !important; outline: none !important; }
+.s--storefront-master-payment-dialog .v-btn:not(.v-btn--icon) { border-radius: var(--r-pill) !important; letter-spacing: 0 !important; text-transform: none !important; font-family: var(--sans) !important; box-shadow: none !important; }
+.s--storefront-master-payment-dialog .v-btn.bg-primary, .s--storefront-master-payment-dialog .v-btn.bg-black, .s--storefront-master-payment-dialog .v-btn.bg-success, .s--storefront-master-payment-dialog .v-btn.v-btn--variant-elevated:not(.v-btn--icon), .s--storefront-master-payment-dialog .v-btn.v-btn--variant-flat:not(.v-btn--icon) { background: var(--brand) !important; color: var(--on-brand) !important; }
+.s--storefront-master-payment-dialog .v-btn.text-primary, .s--storefront-master-payment-dialog .text-primary { color: var(--accent) !important; }
+.s--storefront-master-payment-dialog .v-chip { border-radius: var(--r-pill) !important; background: var(--f-100) !important; color: var(--ink) !important; }
+.s--storefront-master-payment-dialog .v-field { border-radius: var(--r-pill) !important; }
+.s--storefront-master-payment-dialog :is(.v-btn, button, a, input):focus-visible { outline: none !important; }
+
+/* the account: the orders list, its filters, the address book */
+.rr-acct:is(.ly, .ly *) .chips-r .chip { min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line); box-shadow: none; background: var(--surface); color: var(--ink); font: 500 13.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.rr-acct:is(.ly, .ly *) .chips-r .chip:hover { background: var(--f-50); border-color: var(--f-300); color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .chips-r .chip.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
+.rr-acct:is(.ly, .ly *) .ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rr-acct:is(.ly, .ly *) .ol-a { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); box-shadow: none; transition: border-color .15s, background-color .15s; }
+.rr-acct:is(.ly, .ly *) .ol-a:hover { border-color: var(--f-300); background: var(--f-50); }
+.rr-acct:is(.ly, .ly *) .ol-a:hover .ol-tx b { color: var(--ink); }
+.rr-acct:is(.ly, .ly *) .ol-a:focus-visible { outline: 0; border-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.rr-acct:is(.ly, .ly *) .ol-th .rc-th { width: 48px; height: 48px; border-radius: var(--r-inner); background: var(--plate); display: grid; place-items: center; overflow: hidden; }
+.rr-acct:is(.ly, .ly *) .ol-th .rc-th img { width: 88%; height: 88%; object-fit: contain; }
+.rr-acct:is(.ly, .ly *) .ol-tx b { font: 560 17px/1.3 var(--serif); }
+.rr-acct:is(.ly, .ly *) .ol-v { font: 650 15px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.rr-acct:is(.ly, .ly *) .tagx { padding: 3px 10px; border-radius: var(--r-pill); background: var(--f-100); color: var(--ink); font: 600 11.5px/1.3 var(--sans); letter-spacing: 0; text-transform: none; }
+.rr-acct:is(.ly, .ly *) .abl { list-style: none; margin: 0; padding: 0; }
+.rr-acct:is(.ly, .ly *) .ab { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.rr-acct:is(.ly, .ly *) .ab .mc-ic { background: var(--f-100); color: var(--accent); }
+.rr-acct:is(.ly, .ly *) .ab-form { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.rr-acct:is(.ly, .ly *) .ab-empty .empty { background: var(--f-50); border-radius: var(--r-panel); }
+.rr-acct:is(.ly, .ly *) .acc-main .qlink.ly-danger { color: var(--muted); }
+/* Selldone's own account sections (profile, wallet, gift cards, returns, reviews) keep their logic: the Layout's shape */
+.rr-acct:is(.ly, .ly *) .acc-main .v-btn:not(.v-btn--icon) { border-radius: var(--r-pill) !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
+.rr-acct:is(.ly, .ly *) .acc-main .v-btn.bg-primary, .rr-acct:is(.ly, .ly *) .acc-main .v-btn.bg-black { background: var(--brand) !important; color: var(--on-brand) !important; }
+.rr-acct:is(.ly, .ly *) .acc-main .v-btn.text-primary { color: var(--accent) !important; }
+.rr-acct:is(.ly, .ly *) .acc-main .v-card, .rr-acct:is(.ly, .ly *) .acc-main .v-sheet { border-radius: var(--r-panel) !important; box-shadow: none !important; }
+@media (max-width: 760px) {
+  .rr-acct:is(.ly, .ly *) .ol-a { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; }
+  .rr-acct:is(.ly, .ly *) .ol-a .ol-th { grid-column: 1 / -1; }
+  .rr-acct:is(.ly, .ly *) .ol-a .chev { display: none; }
+}
+
+/* the sign-in sheet: no ring on the sheet itself (it takes the focus only so Tab and Esc work at once) */
+.ly.rr-auth .loginm .md-card.rr-sheet, .ly.rr-auth .loginm .md-card.rr-sheet:focus, .ly.rr-auth .loginm .md-card.rr-sheet:focus-visible { outline: 0 !important; box-shadow: none !important; border: 0; }
+.ly .rr-guest .rr-link-arrow { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-pill); font: 600 14px/1 var(--sans); color: var(--accent); background: transparent; }
+.ly .rr-guest .rr-link-arrow:hover { background: var(--surface); }
+.ly .rr-guest .rr-link-arrow svg { width: 16px; height: 16px; background: transparent; }
+.k-sheet.k-addr { background: var(--surface) !important; }
+.k-sheet.k-addr .k-sheet__foot { background: var(--surface); }
+.ly .rr-miss ul + ul, .ly .rr-miss .rr-miss-p + ul { margin-top: 10px; }
+/* Selldone's "Share order" button beside the invoice: the Layout's quiet pill */
+.ly .rr-ship-tools .ly-od-share .v-btn { height: 36px !important; min-height: 36px; padding: 0 16px !important; border-radius: var(--r-pill) !important; background: transparent !important; color: var(--ink) !important; font: 600 13.5px/1 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
+.ly .rr-ship-tools .ly-od-share .v-btn:hover { background: var(--f-100) !important; color: var(--ink) !important; }
+/* a delivery way: radio, icon, name and fee on one line, its note under the name (one card or three) */
+.ly .rr-ck-dlv .mc { grid-template-columns: 20px 36px minmax(0, 1fr) auto; grid-template-areas: "r ic t f" "r ic n n"; gap: 2px 12px; align-items: center; }
+.ly .rr-ck-dlv .mc .mc-n { margin: 0; }
+.ly .rr-ck-dlv .mc:not(:has(.mc-n)) { grid-template-areas: "r ic t f"; }
+/* Selldone's payment window on the Layout's paper, a whole panel on a wide screen */
+html.ly-dark .s--storefront-master-payment-dialog > .v-card, html .s--storefront-master-payment-dialog > .v-card { background: var(--surface) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.ly-dark .s--storefront-master-payment-dialog .container-btn.container-btn, html .s--storefront-master-payment-dialog .container-btn.container-btn { background: var(--surface) !important; border-radius: var(--r-inner) !important; }
+html.ly-dark .s--storefront-master-payment-dialog .container-btn.container-btn:hover, html .s--storefront-master-payment-dialog .container-btn.container-btn:hover { background: var(--f-50) !important; }
+@media (min-width: 761px) {
+  html.ly-dark .s--storefront-master-payment-dialog, html .s--storefront-master-payment-dialog, html.ly-dark .s--storefront-master-payment-dialog > .v-card, html .s--storefront-master-payment-dialog > .v-card { border-radius: var(--r-panel) !important; }
+}
+html.ly-dark .s--storefront-master-payment-dialog .v-card, html .s--storefront-master-payment-dialog .v-card, html.ly-dark .s--storefront-master-payment-dialog .v-card-text, html .s--storefront-master-payment-dialog .v-card-text, html .s--storefront-master-payment-dialog .v-toolbar { background-color: var(--surface) !important; }
+.rr-acct:is(.ly, .ly *) .ly-or-hd .h3x { display: none; }
+.ly .rr-provs .rr-btn { box-shadow: inset 0 0 0 1px var(--line); }
+@media (max-width: 760px) {
+  .ly .rr-ck-dlv .rr-ck-h { flex-wrap: wrap; }
+  .ly .rr-ck-dlv .rr-ck-h h2 { flex: 1 1 60%; }
+  .ly .rr-ck-dlv .rr-ck-cmp { margin-left: 34px; }
+}
+/* the window itself carries no ground: its card does, so the card corners stay round */
+html.ly-dark .s--storefront-master-payment-dialog, html .s--storefront-master-payment-dialog { background: transparent !important; box-shadow: none !important; overflow: hidden; }

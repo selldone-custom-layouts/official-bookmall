@@ -116,83 +116,90 @@
       "hero-sq"
     ],
     "variants": {
-      "arcade": "Regent: the arcade's entrance: the wide photo panel with the kicker, headline, line, the two doors (departments, sellers) and the live counts."
+      "reading": "Reading Room: the hero photo in a rounded frame, the headline on its calm left side, 'Search by mood' chips (the shop's real tags), Browse all books and Meet the sellers."
     }
   },
-  "rr-deals": {
-    "tone": false,
-    "band": false,
-    "photos": [],
-    "variants": {
-      "tiles": "Regent: today's offers as tiles in the family colours, only with live offers."
-    }
-  },
-  "rr-trust": {
-    "tone": false,
-    "band": false,
-    "photos": [],
-    "variants": {
-      "band": "Regent: the service band: the shop's ways, many sellers one checkout, cash on delivery, compare sellers."
-    }
-  },
-  "rr-depts": {
-    "tone": false,
+  "rr-cats": {
+    "tone": true,
     "band": false,
     "photos": [
       "col-*"
     ],
     "variants": {
-      "arches": "Regent: the departments that hold goods as arched windows in one sideways row."
+      "discs": "Reading Room: the live categories as round photos in full rows of five, names under them."
     }
   },
-  "rr-brands": {
-    "tone": false,
+  "rr-tagrow": {
+    "tone": true,
     "band": false,
     "photos": [],
     "variants": {
-      "wall": "Regent: every brand of the products as a tile, then All brands."
+      "new-release": "Reading Room: a sideways row of the books tagged 'new release'.",
+      "book-club": "Reading Room: a sideways row of the books tagged 'book club'.",
+      "debut": "A plain row of the books tagged 'debut'.",
+      "illustrated": "A plain row of the books tagged 'illustrated'.",
+      "quick-read": "A plain row of the books tagged 'quick read'. (The variant is the tag written with dashes: add a line here for any other tag.)"
     }
   },
-  "rr-explore": {
-    "tone": false,
+  "rr-deals": {
+    "tone": true,
     "band": false,
     "photos": [],
     "variants": {
-      "tabs": "Regent: In the spotlight on the family-dark band: best sellers, new in, top rated (real ratings only)."
+      "bento": "Reading Room: one tall feature book (the biggest live saving) beside a 4 x 2 grid of cards; only real discounts on books in stock."
     }
   },
-  "rr-why": {
-    "tone": false,
-    "band": false,
-    "photos": [],
-    "variants": {
-      "five": "Regent: shopping here: independent sellers, one checkout, the shop's own delivery and payment."
-    }
-  },
-  "rr-story": {
-    "tone": false,
+  "rr-formats": {
+    "tone": true,
     "band": true,
-    "photos": [
-      "about"
-    ],
-    "variants": {
-      "photo": "Regent: the shop's About page (or description) beside the about photo, on the tint band."
-    }
-  },
-  "rr-journal": {
-    "tone": false,
-    "band": false,
     "photos": [],
     "variants": {
-      "cards": "Regent: the four newest posts."
+      "panels": "Reading Room: 'Read it your way': one panel per format the shop sells (print, ebooks, audiobooks), each opening the listing filtered by that format."
     }
   },
   "rr-sellers": {
-    "tone": false,
+    "tone": true,
     "band": false,
     "photos": [],
     "variants": {
-      "fronts": "Regent: the sellers with goods as shopfronts (arched window with three of their goods, the sign, name, line); the last row always full."
+      "wide": "Reading Room: the sellers with books on sale as wide cards (logo, name, their own description, four of their books)."
+    }
+  },
+  "rr-spot": {
+    "tone": true,
+    "band": false,
+    "photos": [
+      "spot"
+    ],
+    "variants": {
+      "category": "Reading Room: a spotlight on one category (HOME.spot in rr-home.ts): the spot photo, the category's own title and description, four of its books."
+    }
+  },
+  "rr-pubs": {
+    "tone": true,
+    "band": false,
+    "photos": [],
+    "variants": {
+      "wordmarks": "Reading Room: the publishers (the products' brand) as wordmarks drawn in type, one row."
+    }
+  },
+  "rr-gift": {
+    "tone": true,
+    "band": false,
+    "photos": [
+      "gift",
+      "gift-sq"
+    ],
+    "variants": {
+      "band": "Reading Room: the gift photo band and a row of the books tagged 'gift idea'."
+    }
+  },
+  "rr-journal": {
+    "tone": true,
+    "band": true,
+    "photos": [],
+    "variants": {
+      "cards": "Reading Room: the three newest posts of the shop's own, last on the page; nothing at all without posts."
     }
   }
 }

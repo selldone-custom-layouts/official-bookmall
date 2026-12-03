@@ -1,43 +1,38 @@
 <!--
-  Page not found (design/404-b.html, pages-shop.js "404"):
-  inside the Layout, with the header and footer (router: BakiniNotFound).
-  Two faint drawings, the outlined 404, "This page is not on the counter"
-  and why, a search (Selldone's own catalogue search), "Back to the home
-  page" and "See the deals"; then "A few pastries to try instead": six
-  best sellers, one collection after another, as cards.
+  Reading Room: Page not found (bookmall-design/a/404.html, its first section), inside the Layout with the header
+  and the footer (router: BakiniNotFound). "Error 404 · Page not found", one honest line, a search (Selldone's own
+  catalogue search), the shop's live categories as a row of chips, "Back to the home page" and "All books"; beside
+  it the skin's "empty" photo (without the file: the scene's calm tint).
 -->
 <template>
-  <div class="ly ly-404">
-    <section aria-labelledby="nf-h" class="nf">
-      <ly-art name="cake" wrap="nf-a1" /><ly-art name="whisk" wrap="nf-a2" />
-      <div class="wrap nf-in">
-        <svg aria-hidden="true" class="nf-num" focusable="false" viewBox="0 0 360 150"><text text-anchor="middle" x="180" y="128">404</text></svg>
-        <h1 id="nf-h" class="nf-h">{{ t("ly.nf.h", "This page is not on the counter") }}</h1>
-        <p class="nf-p">{{ t("ly.nf.p", "The link may be old, or the page has moved. Search for a pastry, or start again from the home page.") }}</p>
-        <form class="nf-srch" role="search" @submit.prevent="go">
-          <label class="sr" for="nfq">{{ t("ly.nf.search", "Search the bakery") }}</label><ly-icon name="search" /><input
-            id="nfq"
-            v-model="q"
-            :placeholder="placeholder"
-            autocomplete="off"
-            enterkeyhint="search"
-            type="search"
-          /><button class="btn sm" type="submit">{{ t("ly.nf.go", "Search") }}</button>
-        </form>
-        <div class="nf-acts">
-          <router-link :to="{ path: '/' }" class="btn alt">{{ t("ly.nf.home", "Back to the home page") }}</router-link>
-          <router-link :to="dealsTo" class="qlink">{{ t("ly.nf.deals", "See the deals") }}</router-link>
-        </div>
-      </div>
-    </section>
-    <section v-if="picks.length" aria-labelledby="nft-h" class="sec-s nf-try">
-      <div class="wrap">
-        <header class="sec-hd sm">
-          <p class="eyebrow">{{ t("ly.nf.whileHere", "While you are here") }}</p>
-          <h2 id="nft-h" class="h2">{{ t("ly.nf.tryH", "A few pastries to try instead") }}</h2>
-        </header>
-        <div class="grid six">
-          <ly-card v-for="p in picks" :key="p.id" :product="p" />
+  <div class="ly rr-rd rr-nfp">
+    <section aria-labelledby="nf-h" class="rr-sec rr-nf-top">
+      <div class="rr-wrap">
+        <div class="rr-nf">
+          <div>
+            <p class="rr-nf-code">{{ t("rr.read.nfCode", "Error 404 · Page not found") }}</p>
+            <h1 id="nf-h">{{ t("rr.read.nfH1", "This page is not") }} <em>{{ t("rr.read.nfH2", "on the shelf") }}</em>.</h1>
+            <p class="rr-lead">{{ t("rr.read.nfP", "The link may be old, or the book may have moved. Try a search, or pick a shelf below.") }}</p>
+            <form class="rr-nf-search" role="search" @submit.prevent="go">
+              <label class="rr-sr-only" for="nfq">{{ t("rr.read.nfSearch", "Search books") }}</label>
+              <input id="nfq" v-model="q" :placeholder="t('rr.read.nfPh', 'Title, author or publisher')" autocomplete="off" enterkeyhint="search" type="search" />
+              <button class="rr-btn rr-btn-primary" type="submit"><rr-icon name="search" :size="18" />{{ t("rr.read.nfGo", "Search") }}</button>
+            </form>
+            <div v-if="ly.cats.length" class="rr-nf-cats">
+              <p class="rr-eyebrow">{{ t("rr.read.nfBrowse", "Or browse a category") }}</p>
+              <div class="rr-chip-row">
+                <router-link v-for="c in ly.cats" :key="c.id" :to="catTo(c)" class="rr-chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
+              </div>
+            </div>
+            <div class="rr-nf-acts">
+              <router-link :to="{ path: '/' }" class="rr-btn rr-btn-quiet"><rr-icon name="arrowLeft" :size="18" />{{ t("rr.read.nfHome", "Back to the home page") }}</router-link>
+              <router-link :to="allTo" class="rr-btn rr-btn-ghost">{{ t("rr.read.allBooks", "All books") }}</router-link>
+            </div>
+          </div>
+          <figure class="rr-nf-pic">
+            <span class="rr-scene"><img v-if="photo" :alt="t('rr.read.nfAlt', 'An empty reading chair beside a half-empty bookshelf')" :src="photo" decoding="async" /></span>
+            <figcaption><rr-icon name="book" :size="15" />{{ t("rr.read.nfCap", "Nothing here yet") }}</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -46,37 +41,32 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import LyIcon from "../../../components/ly/LyIcon.vue";
-import LyArt from "../../../components/ly/LyArt.vue";
-import LyCard from "../../../components/ly/ui/LyCard.vue";
-import { bySells, catTitle, ly, loadDm, mixed } from "../../../components/ly/ly";
-import { catalogueRoute, dealsRoute } from "../../../components/kalio/kalio-catalog";
+import RrIcon from "../../../components/ly/room/shell/RrIcon.vue";
+import { catTitle, catTo, ly, loadDm } from "../../../components/ly/ly";
+import { slotPhoto } from "../../../components/ly/ly-photos";
+import { catalogueRoute } from "../../../components/kalio/kalio-catalog";
 import { t } from "../../../components/kalio/i18n/kalio-i18n";
 
 export default defineComponent({
   name: "StorefrontPageError404",
-  components: { LyIcon, LyArt, LyCard },
+  components: { RrIcon },
   data: () => ({ q: "", ly }),
   computed: {
-    /* Six best sellers in stock, one collection after another. */
-    picks(): any[] {
-      return mixed(bySells(this.ly.products.filter((x: any) => x.quantity > 0))).slice(0, 6);
+    photo(): string | null {
+      return slotPhoto("empty");
     },
-    /* "Search croissants, tarts…" from the shop's own collections. */
-    placeholder(): string {
-      const names = this.ly.cats.slice(0, 2).map((c: any) => catTitle(c).toLowerCase());
-      return names.length ? t("ly.nf.ph", "Search {names}…", { names: names.join(", ") }) : t("ly.nf.search", "Search the bakery");
-    },
-    dealsTo(): any {
-      return dealsRoute();
+    allTo(): any {
+      return catalogueRoute({});
     },
   },
   created() {
     loadDm();
-    (this as any).setPageTitle?.(t("ly.nf.title", "Page not found"));
+    (this as any).setPageTitle?.(t("rr.read.nfTitle", "Page not found"));
   },
   methods: {
     t,
+    catTo,
+    catTitle,
     go() {
       const text = this.q.trim();
       const r = (window as any).$storefront.routes;

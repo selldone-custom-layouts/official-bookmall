@@ -4,9 +4,9 @@
   tap shows at once; quick taps are never lost); "−" at 1 takes the line out.
 -->
 <template>
-  <div :aria-label="t('ly.add.inBag', '{name} in bag', { name })" class="qb" role="group">
+  <div :aria-label="t('rr.flow.inBasket', '{name} in the basket', { name })" class="qb" role="group">
     <button
-      :aria-label="n > 1 ? t('ly.add.less', 'Remove one {name}', { name }) : t('ly.add.remove', 'Remove {name} from the bag', { name })"
+      :aria-label="n > 1 ? t('ly.add.less', 'Remove one {name}', { name }) : t('rr.flow.removeOf', 'Remove {name} from the basket', { name })"
       type="button"
       @click.prevent.stop="step(-1)"
     >

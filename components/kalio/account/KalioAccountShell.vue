@@ -10,10 +10,31 @@
   in. The data is Kalio's (kalio-account.ts).
 -->
 <template>
-  <div class="ly ly-acct">
-    <ly-pt :crumbs="crumbs" :lead="summary" :title="heading" art="cookie" art2="croissant" cls="compact" />
-    <section :aria-label="heading" class="sec-s">
-      <div class="wrap acc">
+  <div class="ly ly-acct rr-acct">
+    <!-- Reading Room (bookmall-design/a/account.html): the crumbs, "Your account", the open section and one line on
+         where the orders stand; a guest is asked to sign in -->
+    <section class="rr-acct-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="crumbs" />
+        <div class="rr-acct-head">
+          <div>
+            <p class="rr-eyebrow">{{ t("rr.acct.eyebrow", "Your account") }}</p>
+            <h1 class="rr-h1">{{ !section && user ? t("rr.acct.hello", "Hello, {name}", { name: firstName }) : heading }}</h1>
+            <p v-if="!section || $route.matched.some((m) => m.name === window.$storefront.routes.ORDERS_PAGE)" class="rr-lead">{{ summary }}</p>
+          </div>
+          <div v-if="!user && !pending" class="rr-acct-guest">
+            <span class="rr-icd"><rr-icon name="user" /></span>
+            <div>
+              <b>{{ t("rr.acct.guestT", "Shopping as a guest") }}</b>
+              <p>{{ t("rr.acct.guestP", "Sign in to see your orders, addresses and wishlist on any device.") }}</p>
+            </div>
+            <button class="rr-btn rr-btn-primary rr-btn-sm" type="button" @click="signIn">{{ t("rr.acct.signIn", "Sign in") }}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section :aria-label="heading" class="rr-acct-sec">
+      <div class="rr-wrap acc">
         <nav :aria-label="t('ly.acc.nav', 'Account')" class="acc-nav">
           <div class="acc-me">
             <ly-mark :word="user?.name || ''" />
@@ -61,11 +82,13 @@ import { t } from "../i18n/kalio-i18n";
 import LyIcon from "../../ly/LyIcon.vue";
 import LyMark from "../../ly/ui/LyMark.vue";
 import LyPt from "../../ly/ui/LyPt.vue";
+import RrIcon from "../../ly/room/shell/RrIcon.vue";
+import RdCrumbs from "../../ly/read/RdCrumbs.vue";
 import { ACCOUNT_HOME, ACCOUNT_STYLE, account, greeting, loadAddresses, loadOrders, sections, standing } from "./kalio-account";
 
 export default {
   name: "KalioAccountShell",
-  components: { LyIcon, LyMark, LyPt },
+  components: { LyIcon, LyMark, LyPt, RrIcon, RdCrumbs },
   inject: ["$shop"],
 
   data() {
@@ -108,6 +131,7 @@ export default {
       items.push({ key: "orders", word: t("ly.acc.orders", "Orders"), icon: "box", route: { name: r.HISTORY_ORDERS_PHYSICAL } });
       if (this.user) {
         items.push({ key: "addresses", word: t("ly.acc.addresses", "Addresses"), icon: "pin", route: { name: r.USER_ADDRESSES_PAGE } });
+        items.push({ key: "saved", word: t("rr.acct.wishlist", "Wishlist"), icon: "heart", route: { name: r.USER_FAVORITES_PAGE } });
         items.push({ key: "profile", word: t("ly.acc.profile", "Profile"), icon: "user", route: { name: r.USER_PROFILE_PAGE } });
       }
       return items;
@@ -117,7 +141,6 @@ export default {
       if (!this.user) return [];
       const r = window.$storefront.routes;
       return [
-        { key: "saved", word: t("ly.acc.saved", "Saved"), icon: "heart", route: { name: r.USER_FAVORITES_PAGE } },
         { key: "wallet", word: t("ly.acc.wallet", "Wallet"), icon: "cash", route: { name: r.USER_WALLETS_PAGE } },
         { key: "gift", word: t("ly.acc.gift", "Gift cards"), icon: "gift", route: { name: r.USER_GIFTCARDS_PAGE } },
         { key: "returns", word: t("ly.acc.returns", "Returns"), icon: "back", route: { name: r.USER_RETURN_REQUESTS } },
@@ -142,7 +165,7 @@ export default {
     },
     crumbs() {
       const home = this.user ? { name: ACCOUNT_HOME } : { name: window.$storefront.routes.HISTORY_ORDERS_PHYSICAL };
-      if (!this.section) return [{ label: t("ly.acc.account", "Account") }];
+      if (!this.section) return [{ label: t("rr.acct.eyebrow", "Your account") }];
       return [{ label: t("ly.acc.account", "Account"), to: home }, { label: this.section }];
     },
     shown() {

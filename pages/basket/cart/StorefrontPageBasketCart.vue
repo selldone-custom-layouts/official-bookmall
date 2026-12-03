@@ -14,347 +14,282 @@
 
 
 <!--
-  The bag and the checkout (design/cart-b.html,
-  checkout-b.html, delivery-b.html, map-b.html, payment-b.html;
-  src/pages-buy.js). One Selldone basket page in two stages (ly-cart.ts):
+  Reading Room: the basket and the checkout on one page (bookmall-design/a/cart.html): the title with the step pills,
+  then 1 "Your basket" (the lines grouped by the seller who sells them, each group a panel with the seller's chip),
+  the contact, the delivery method, the delivery address, billing and a note as numbered panels, and the order
+  summary beside them (the sellers, the receipt in Selldone's own sums, what is still missing by name, Place order).
 
-  - the bag: the title band; a row per line (the pastry on its plate, the
-    collection, the name, the price per unit and the stock, − n +, the line
-    total with the was-price, ✕); "How it reaches you" (the shop's ways as
-    cards, chosen now or at checkout; "Compare the options" opens the
-    delivery sheet); the receipt (items at full price, savings, delivery,
-    total) with Checkout; "Often added". Empty: a calm card, "Continue
-    shopping" and the collections.
-  - the checkout (?step=checkout): the step pills in the title band (Bag,
-    Details, Delivery, Payment, each its own pill), then numbered cards —
-    Contact, Delivery (the ways and their windows), the delivery address or
-    the pickup counter, Billing, a note — and the receipt beside them with
-    "Place order · pay $X on delivery", what is still missing named in a
-    banner above the cards.
+  One Selldone basket per kind of product: print books (PHYSICAL) and downloads (FILE: ebooks, audiobooks) are two
+  baskets, two orders and two payments. The page says so and links the other basket when both hold something.
 
-  Everything that works is Selldone's and stays as it was in the script
-  below: the bill, the basket config (receiver, delivery, billing, the
-  shop's checkout questions, the guest's email), coupons and prizes, the
-  shipping options, the address sheet (map on or off), the payment window
-  and the service order.
+  Everything that works is Selldone's and stays as it was in the script below: the bill, the basket config
+  (receiver, delivery, billing, the shop's checkout questions, the guest's email), coupons and prizes, the shipping
+  options, the address sheet (map on or off), the settle-before-pay guard, the payment window and the service order.
+  ?step=checkout (the drawer's Checkout) opens the same page at the details.
 -->
 <template>
-  <div class="ly ly-cartpage">
-    <!-- ▆▆▆▆ Empty ▆▆▆▆ -->
-    <template v-if="!(basket && basket.items && basket.items.length)">
-      <ly-pt :crumbs="[{ label: t('ly.co.yourBag', 'Your bag') }]" :title="t('ly.co.yourBag', 'Your bag')" art="cupcake" art2="croissant" cls="compact" />
-      <section :aria-label="t('ly.co.bagAria', 'Bag')" class="sec-s">
-        <div class="wrap">
-          <ly-empty :text="t('ly.co.emptyP', 'Pastries are sold one by one, so add exactly the pieces you want — a single piece is an order.')" :title="t('ly.co.emptyT', 'Your bag is empty')" cls="boxed" icon="bag">
-            <template #acts>
-              <router-link :to="shopTo" class="btn">{{ t("ly.co.continue", "Continue shopping") }}</router-link>
-            </template>
-            <template v-if="ly.cats.length" #extra>
-              <p class="em-k">{{ t("ly.co.orStart", "Or start with a collection") }}</p>
-              <ul class="cat-sc">
-                <li v-for="c in ly.cats" :key="c.id">
-                  <router-link :to="catTo(c)" class="chip th"
-                    ><span class="cs-pl"><img v-if="catTop(c)" :src="catTop(c)" alt="" loading="lazy" /></span><bdi>{{ c.title || c.name }}</bdi></router-link
-                  >
-                </li>
-              </ul>
-            </template>
-          </ly-empty>
+  <div class="ly ly-cartpage rr-ckpage">
+    <section :aria-label="t('rr.flow.title', 'Basket and checkout')" class="rr-ck-sec">
+      <div class="rr-wrap">
+        <rd-crumbs :items="[{ label: t('rr.flow.title', 'Basket and checkout') }]" />
+        <div class="rr-ck-title">
+          <div>
+            <h1>{{ t("rr.flow.title", "Basket and checkout") }}</h1>
+            <p v-if="!rr_empty">{{ isFile ? t("rr.flow.leadFile", "Ebooks and audiobooks are downloaded from your order page.") : t("rr.flow.lead", "One payment for every seller in this basket.") }}</p>
+          </div>
+          <nav v-if="!rr_empty" :aria-label="t('rr.flow.steps', 'Checkout steps')" class="rr-ck-steps">
+            <a v-for="(s, i) in rr_steps" :key="s.key" :aria-current="s.state === 'cur' ? 'step' : undefined" :class="'rr-is-' + s.state" :href="'#' + rrAnchor(s)" @click.prevent="nx_scroll_to(rrAnchor(s))"
+              ><i><rr-icon v-if="s.state === 'done'" :size="14" name="check" /><template v-else>{{ i + 1 }}</template></i>{{ rrStepLabel(s) }}</a
+            >
+          </nav>
         </div>
-      </section>
-    </template>
 
-    <!-- ▆▆▆▆ Bag ▆▆▆▆ -->
-    <template v-else-if="nx_stage === 'bag'">
-      <ly-pt
-        :crumbs="[{ label: t('ly.co.yourBag', 'Your bag') }]"
-        :lead="t('ly.co.bagLead', 'Pastries are sold one by one. Change the pieces here, then choose how they reach you.')"
-        :title="t('ly.co.yourBag', 'Your bag')"
-        art="cupcake"
-        art2="croissant"
-        cls="compact"
-      />
-      <section :aria-label="t('ly.co.bagAria', 'Bag')" class="sec-s">
-        <div class="wrap cart">
-          <div class="cart-main">
-            <ul class="crl">
-              <li v-for="it in nx_lines" :key="it.id" class="cr">
-                <router-link :to="productTo({ id: it.product_id })" aria-hidden="true" class="cr-pl" tabindex="-1"><img :src="nx_img(it)" alt="" /></router-link>
-                <div class="cr-tx">
-                  <span v-if="nx_cat(it)" class="pc-c"><bdi>{{ nx_cat(it) }}</bdi></span>
-                  <router-link :to="productTo({ id: it.product_id })" class="cr-n">{{ it.product?.title }}</router-link>
-                  <span class="cr-u"
-                    >{{ t("ly.co.perUnit", "{price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) }} · <span :class="{ low: dmLow(it) }">{{ dmStock(it) }}</span></span
+        <!-- Two kinds of basket: two orders, two payments -->
+        <div v-if="rr_kinds.length > 1" class="rr-ck-kinds">
+          <p><rr-icon :size="18" name="info" /><span>{{ t("rr.flow.kindsNote", "Print books and downloads are two separate orders, each with its own payment. Check out one, then the other.") }}</span></p>
+          <div class="rr-chip-row">
+            <router-link v-for="k in rr_kinds" :key="k.code" :aria-current="k.code === type ? 'page' : undefined" :class="['rr-chip', { 'rr-is-on': k.code === type }]" :to="{ params: { type: k.code }, query: {} }"
+              ><rr-icon :name="k.icon" :size="16" />{{ k.label }}<b>{{ k.count }}</b></router-link
+            >
+          </div>
+        </div>
+
+        <!-- ▆▆▆▆ Empty ▆▆▆▆ -->
+        <div v-if="rr_empty" class="rr-empty rr-ck-empty">
+          <span class="rr-scene rr-empty-art"><img v-if="rr_empty_photo" :src="rr_empty_photo" alt="" decoding="async" /></span>
+          <h2 class="rr-empty-title">{{ t("rr.flow.emptyT", "Your basket is empty") }}</h2>
+          <p class="rr-empty-text">{{ t("rr.flow.emptyP", "Books you add from any seller wait here until you check out.") }}</p>
+          <div class="rr-empty-act">
+            <router-link :to="shopTo" class="rr-btn rr-btn-primary">{{ t("rr.flow.browse", "Browse all books") }}</router-link>
+          </div>
+        </div>
+
+        <div v-else class="rr-ck">
+          <div class="rr-ck-main">
+            <!-- 1. The basket, grouped by seller -->
+            <section id="co-basket" aria-labelledby="co0">
+              <div class="rr-ck-h">
+                <span class="rr-n">1</span>
+                <h2 id="co0">{{ t("rr.flow.yourBasket", "Your basket") }}</h2>
+                <span class="rr-muted">{{ t("rr.flow.books", { one: "{n} book", other: "{n} books" }, { n: units }) }}</span>
+              </div>
+              <p class="rr-ck-intro">{{ t("rr.flow.grouped", "Books are grouped by the seller who sells them.") }}</p>
+              <article v-for="g in rr_groups" :key="g.key" :aria-label="t('rr.flow.from', 'From {seller}', { seller: g.name })" class="rr-grp">
+                <div class="rr-grp-head">
+                  <component :is="g.to ? 'router-link' : 'span'" :to="g.to || undefined" class="rr-seller-chip"
+                    ><span class="rr-seller-logo">{{ g.initials }}<img v-if="g.logo" :src="g.logo" alt="" height="26" width="26" @error="$event.target.remove()" @load="$event.target.parentNode.classList.add('rr-is-loaded')" /></span
+                    ><bdi>{{ g.name }}</bdi></component
                   >
+                  <div class="rr-grp-meta">
+                    <span v-if="isFile"><rr-icon name="download" />{{ t("rr.flow.byDownload", "Delivered by download") }}</span>
+                    <span v-else><rr-icon name="truck" />{{ t("rr.flow.shipBelow", "Delivery is chosen below") }}</span>
+                  </div>
                 </div>
-                <div class="cr-q"><ly-line-qb :item="it" /></div>
-                <p class="cr-lt">
-                  <span class="now money">{{ nx_money(it.price * nx_shown(it)) }}</span><s v-if="it.dis > 0" class="was money">{{ nx_money((it.price + it.dis) * nx_shown(it)) }}</s>
-                </p>
-                <button :aria-label="t('ly.co.removeOf', 'Remove {name} from the bag', { name: it.product?.title || '' })" class="cr-rm" type="button" @click="nx_remove(it)"><ly-icon name="trash" /></button>
-              </li>
-            </ul>
+                <div class="rr-grp-body">
+                  <div v-for="it in g.lines" :key="it.id" class="rr-ln">
+                    <router-link :to="productTo({ id: it.product_id })" aria-hidden="true" class="rr-mini-plate" tabindex="-1"><img :src="nx_img(it)" alt="" /></router-link>
+                    <div class="rr-ln-info">
+                      <p class="rr-ln-t"><router-link :to="productTo({ id: it.product_id })">{{ it.product?.title }}</router-link></p>
+                      <p v-if="rrLineMeta(it)" class="rr-ln-m"><bdi>{{ rrLineMeta(it) }}</bdi></p>
+                      <p class="rr-ln-each">
+                        <span>{{ t("rr.flow.each", "{price} each", { price: nx_money(it.price) }) }}</span
+                        ><span v-if="rrDigital(it)" class="rr-tag"><rr-icon name="download" />{{ t("rr.flow.download", "Download · no shipping") }}</span>
+                      </p>
+                      <button :aria-label="t('rr.flow.removeOf', 'Remove {name} from the basket', { name: it.product?.title || '' })" class="rr-text-btn rr-ln-rm" type="button" @click="nx_remove(it)">{{ t("rr.flow.remove", "Remove") }}</button>
+                    </div>
+                    <ly-line-qb :item="it" class="rr-ln-q" />
+                    <div class="rr-ln-p">
+                      <b>{{ nx_money(it.price * nx_shown(it)) }}</b
+                      ><template v-if="it.dis > 0"
+                        ><s>{{ nx_money((it.price + it.dis) * nx_shown(it)) }}</s
+                        ><em>{{ t("rr.flow.save", "Save {amount}", { amount: nx_money(it.dis * nx_shown(it)) }) }}</em></template
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div v-if="isFile" class="rr-grp-ship">
+                  <p class="rr-digi-note"><rr-icon name="download" /><span>{{ t("rr.flow.digiNote", "Nothing to ship from {seller}: ebooks and audiobooks are downloaded from your order page.", { seller: g.name }) }}</span></p>
+                </div>
+                <div class="rr-grp-foot">
+                  <p class="rr-grp-sub">
+                    <span>{{ t("rr.flow.booksN", { one: "{n} book", other: "{n} books" }, { n: g.count }) }}</span
+                    ><span>{{ t("rr.flow.fromSeller", "From {seller}", { seller: g.name }) }} <b>{{ nx_money(g.sum) }}</b></span>
+                  </p>
+                </div>
+              </article>
+            </section>
 
-            <div v-if="(transportation_list.length || nx_has_address) && has_delivery && !isService" class="cdlv">
-              <div class="cdlv-hd">
-                <h2 class="h3x">{{ t("ly.co.reaches", "How it reaches you") }}</h2>
-                <button v-if="nx_ways_in_order.length && raSheetWays > 0" :aria-expanded="delivery_sheet ? 'true' : 'false'" aria-controls="dlvm" class="qlink" type="button" @click="openLayer('dlvm', $event.currentTarget)">
-                  {{ t("ly.co.compareWays", "Compare the options") }}<ly-icon name="arrow" />
+            <!-- 2. Contact -->
+            <section id="co-details" aria-labelledby="co1" class="rr-panel">
+              <div class="rr-ck-h">
+                <span class="rr-n">{{ rrNo("details") }}</span>
+                <h2 id="co1">{{ t("rr.flow.contact", "Contact") }}</h2>
+              </div>
+              <p v-if="user" class="rr-ck-intro">{{ t("rr.flow.signedAs", "Signed in as {name}.", { name: user.name || user.email || "" }) }}</p>
+              <p v-else-if="busy_user" class="rr-ck-intro">{{ t("rr.flow.checking", "Checking your sign-in…") }}</p>
+              <p v-else-if="has_guest_payment" class="rr-ck-intro">{{ isFile ? t("rr.flow.forLinks", "For the receipt and the download links. Checkout does not need an account.") : t("rr.flow.forUpdates", "For the order updates. Checkout does not need an account.") }}</p>
+              <p v-else class="rr-ck-intro">{{ t("rr.flow.signInToOrder", "Sign in to place the order.") }}</p>
+              <div class="rr-fields">
+                <div id="co-f-email" :class="['rr-field', 'rr-w3', 'f-email', { 'rr-is-bad': nx_touched.email && !nx_email_ok }]">
+                  <label class="rr-field-label" for="co-email">{{ t("rr.flow.email", "Email") }}</label>
+                  <input
+                    id="co-email"
+                    :aria-invalid="nx_touched.email && !nx_email_ok ? 'true' : undefined"
+                    :disabled="!!user || (!user && !has_guest_payment)"
+                    :value="nx_email"
+                    aria-describedby="co-email-e"
+                    autocomplete="email"
+                    class="rr-input"
+                    inputmode="email"
+                    name="email"
+                    type="email"
+                    @blur="nx_save_contact"
+                    @input="nx_email = $event.target.value"
+                  />
+                  <p id="co-email-e" class="rr-field-err"><rr-icon :size="15" name="info" />{{ t("rr.flow.emailHint", "Enter an email address for the receipt") }}</p>
+                </div>
+                <div v-if="has_delivery && !isService" id="co-f-phone" :class="['rr-field', 'rr-w3', 'f-phone', { 'rr-is-bad': nx_touched.phone && !nx_phone_ok }]">
+                  <label class="rr-field-label" for="co-phone">{{ t("rr.flow.phone", "Phone") }}</label>
+                  <input
+                    id="co-phone"
+                    :aria-invalid="nx_touched.phone && !nx_phone_ok ? 'true' : undefined"
+                    :placeholder="t('rr.flow.phonePh', 'For the courier')"
+                    :value="nx_phone"
+                    aria-describedby="co-phone-e"
+                    autocomplete="tel"
+                    class="rr-input"
+                    dir="ltr"
+                    name="phone"
+                    type="tel"
+                    @blur="nx_save_contact"
+                    @input="nx_phone = $event.target.value"
+                  />
+                  <p id="co-phone-e" class="rr-field-err"><rr-icon :size="15" name="info" />{{ t("rr.flow.phoneHint", "Enter a phone number so the courier can reach you") }}</p>
+                </div>
+              </div>
+              <p v-if="!user" class="rr-ck-signin">
+                {{ t("rr.flow.haveAccount", "Have an account?") }}
+                <a class="rr-accent" href="#" @click.prevent="NeedLogin">{{ t("rr.flow.signIn", "Sign in") }}</a>
+              </p>
+            </section>
+
+            <!-- 3. Delivery method: Selldone's shipping options. One choice for the order when the marketplace ships
+                 from its own warehouse (store options); one per seller only where the bill has it (vendor options). -->
+            <section v-if="has_delivery && !isService && bill" id="co-delivery" aria-labelledby="co2" class="rr-panel rr-ck-dlv">
+              <div class="rr-ck-h">
+                <span class="rr-n">{{ rrNo("delivery") }}</span>
+                <h2 id="co2">{{ t("rr.flow.deliveryH", "Delivery method") }}</h2>
+                <button v-if="nx_ways_in_order.length && raSheetWays > 0" :aria-expanded="delivery_sheet ? 'true' : 'false'" aria-controls="dlvm" class="rr-text-btn rr-ck-cmp" type="button" @click="openLayer('dlvm', $event.currentTarget)">
+                  {{ t("rr.flow.compareWays", "Compare the options") }}
                 </button>
               </div>
-              <!-- No way before an address (a courier's radius waits for it; a pickup way without a pickup point is never
-                   offered); with an address and no way at all: plainly that none reaches it -->
-              <p v-if="!nx_ways_in_order.length" class="ly-ship-none"><ly-icon name="pin" /><span>{{ nx_door_note || t("ly.co.noWayBag", "The ways to your door show at checkout, once your address is in.") }}</span></p>
-              <div v-else :aria-label="t('ly.co.method', 'Delivery method')" class="mcs" role="radiogroup">
-                <label v-for="way in nx_ways_in_order" :key="way.type + (way.id || '')" :class="['mc', { on: delivery_info?.type === way.type }]">
-                  <input :aria-label="wayTitleOf(way)" :checked="delivery_info?.type === way.type" class="rdo" name="ly-cdm" type="radio" :value="way.type" @change="nx_pick_way(way)" />
-                  <span class="mc-ic"><ly-icon :name="wayIcon(way.type)" /></span>
-                  <span class="mc-t">{{ wayTitleOf(way) }}</span>
-                  <span class="mc-f">{{ nx_way_fee(way) }}</span>
-                  <span v-if="dmWayNote(way)" class="mc-n">{{ dmWayNote(way) }}</span>
-                </label>
-              </div>
-              <!-- The bag's delivery note follows the address: none yet, the door ways come at checkout; with one, the ways
-                   that reach it by name and fee, or that none does and the pickup point instead -->
-              <p v-if="nx_ways_in_order.length && nx_more_later" class="cdlv-n"><ly-icon name="pin" /><span>{{ t("ly.co.moreLater", "Delivery to your door shows at checkout, once your address is in.") }}</span></p>
-              <p v-else-if="nx_ways_in_order.length && nx_door_note" class="cdlv-n"><ly-icon :name="nx_ways_in_order.some((w) => w.type !== 'Pickup') ? wayIcon(nx_ways_in_order.find((w) => w.type !== 'Pickup').type) : 'pin'" /><span>{{ nx_door_note }}</span></p>
-              <p v-if="nx_ways_in_order.length" class="cdlv-n"><ly-icon name="info" /><span>{{ t("ly.co.windowLater", "The time window is chosen at checkout.") }}</span></p>
-            </div>
-          </div>
-
-          <aside :aria-label="t('ly.co.receipt', 'Receipt')" class="cart-sum">
-            <div :class="['rc', { '-busy': busy_bill || refreshing_price }]">
-              <h2 class="rc-h">{{ t("ly.co.receipt", "Receipt") }}</h2>
-              <dl v-if="bill" class="rc-s">
-                <div>
-                  <dt>{{ t("ly.co.full", "Items at full price") }}</dt>
-                  <dd class="money">{{ nx_money(nx_rc.full) }}</dd>
-                </div>
-                <div v-if="nx_rc.save > 0" class="sv">
-                  <dt>{{ nx_save_label }}</dt>
-                  <dd class="money">−{{ nx_money(nx_rc.save) }}</dd>
-                </div>
-                <div v-if="nx_rc.offer > 0" class="sv">
-                  <dt>{{ t("ly.co.offers", "Offers") }}</dt>
-                  <dd class="money">−{{ nx_money(nx_rc.offer) }}</dd>
-                </div>
-                <div v-if="!isService">
-                  <dt>
-                    {{ t("ly.co.delivery", "Delivery") }}<small v-if="nx_way">{{ nx_delivery_label }}</small>
-                  </dt>
-                  <dd>{{ nx_rc.delivery < 0 && !nx_way_is_free ? t("ly.co.atCheckout", "Chosen at checkout") : nx_delivery_value }}</dd>
-                </div>
-                <div class="tot">
-                  <dt>{{ t("ly.co.total", "Total") }}</dt>
-                  <dd class="money">{{ nx_money(nx_rc.total) }}</dd>
-                </div>
-              </dl>
-              <p v-else-if="!busy_bill" class="rc-note"><ly-icon name="info" />{{ t("ly.co.billError", "We could not work out the bill. Please reload the page.") }}</p>
-              <button class="btn block" type="button" @click="nx_go_checkout">{{ t("ly.co.checkout", "Checkout") }}<ly-icon name="arrow" /></button>
-              <p v-if="nx_cod_only" class="rc-note"><ly-icon name="cash" />{{ nx_is_pickup ? t("ly.co.codPickup", "Pay in cash when you collect it.") : t("ly.co.cod", "Pay in cash when the order arrives.") }}</p>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section v-if="pr_often.length" aria-labelledby="oa-h" class="sec-s oa">
-        <div class="wrap">
-          <header class="sec-hd sm">
-            <p class="eyebrow">{{ t("ly.co.oftenEyebrow", "From other collections") }}</p>
-            <h2 id="oa-h" class="h2">{{ t("ly.co.often", "Often added") }}</h2>
-          </header>
-          <div class="grid six">
-            <ly-card v-for="p in pr_often" :key="p.id" :product="p" />
-          </div>
-        </div>
-      </section>
-    </template>
-
-    <!-- ▆▆▆▆ Checkout ▆▆▆▆ -->
-    <template v-else>
-      <ly-pt :crumbs="[{ to: { query: {} }, label: t('ly.co.yourBag', 'Your bag') }, { label: t('ly.co.checkout', 'Checkout') }]" :title="t('ly.co.checkout', 'Checkout')" art="tart" art2="macaron" cls="compact">
-        <ol :aria-label="t('ly.co.steps', 'Checkout steps')" class="steps">
-          <li v-for="s in pr_steps" :key="s.key" :aria-current="s.state === 'cur' ? 'step' : undefined" :class="['step', s.state]">
-            <a v-if="s.key === 'bag'" href="#" @click.prevent="nx_go_bag"
-              ><span class="st-ic"><ly-icon name="check" /></span><span>{{ s.label }}</span></a
-            >
-            <a v-else :href="'#' + s.anchor" @click.prevent="nx_scroll_to(s.anchor)"
-              ><span class="st-ic"><ly-icon :name="s.state === 'done' ? 'check' : s.icon" /></span><span>{{ s.label }}</span></a
-            >
-          </li>
-        </ol>
-      </ly-pt>
-
-      <section :aria-label="t('ly.co.checkout', 'Checkout')" class="sec-s">
-        <div class="wrap co">
-          <div class="co-main">
-            <div v-if="nx_missing.length && nx_tried" class="co-alert" data-miss role="alert">
-              <span class="em-ic sm"><ly-icon name="info" /></span>
-              <div>
-                <b>{{ t("ly.co.almost", "Almost there") }}</b>
-                <p>
-                  {{ t("ly.co.addTo", "Add {list} to place the order.", { list: dmList(nx_missing.map((x) => x.label)) }) }}
-                </p>
-              </div>
-            </div>
-
-            <!-- 1. Contact -->
-            <section id="co-details" aria-labelledby="co1" class="co-c">
-              <ly-numeral :n="1" />
-              <div class="co-b">
-                <h2 id="co1" class="co-h">{{ t("ly.co.contact", "Contact") }}</h2>
-                <p v-if="user" class="co-p">{{ t("ly.co.signedAs", "Signed in as {name}.", { name: user.name || user.email || "" }) }}</p>
-                <p v-else-if="busy_user" class="co-p">{{ t("ly.co.checking", "Checking your sign-in…") }}</p>
-                <p v-else-if="has_guest_payment" class="co-p">{{ t("ly.co.forUpdates", "For the order updates. Checkout does not need an account.") }}</p>
-                <p v-else class="co-p">{{ t("ly.co.signInToOrder", "Sign in to place the order.") }}</p>
-                <div class="g2">
-                  <div id="co-f-email" :class="['fld', 'f-email', { bad: nx_touched.email && !nx_email_ok }]">
-                    <label class="fl" for="co-email">{{ t("ly.co.email", "Email") }}</label>
-                    <input
-                      id="co-email"
-                      :disabled="!!user || (!user && !has_guest_payment)"
-                      :value="nx_email"
-                      autocomplete="email"
-                      class="inp"
-                      inputmode="email"
-                      name="email"
-                      type="email"
-                      @blur="nx_save_contact"
-                      @input="nx_email = $event.target.value"
-                    />
-                    <span class="err">{{ t("ly.co.emailHint", "Add an email address") }}</span>
-                  </div>
-                  <div v-if="has_delivery && !isService" id="co-f-phone" :class="['fld', 'f-phone', { bad: nx_touched.phone && !nx_phone_ok }]">
-                    <label class="fl" for="co-phone">{{ t("ly.co.phone", "Phone") }}</label>
-                    <input id="co-phone" :value="nx_phone" autocomplete="tel" class="inp" dir="ltr" name="phone" type="tel" @blur="nx_save_contact" @input="nx_phone = $event.target.value" />
-                    <span class="err">{{ t("ly.co.phoneHint", "Add a phone number") }}</span>
-                  </div>
-                </div>
-                <p v-if="!user" class="co-p sm">
-                  {{ t("ly.co.haveAccount", "Have an account?") }}
-                  <a class="qlink in" href="#" @click.prevent="NeedLogin">{{ t("ly.co.signIn", "Sign in") }}</a>
-                </p>
-              </div>
+              <p class="rr-ck-intro">{{ bill?.vendor_shipping_options?.length ? t("rr.flow.dlvPerSeller", "Each seller sends their own parcel: pick a method for each.") : t("rr.flow.dlvOne", "One delivery method for the whole order.") }}</p>
+              <s-shop-connect-shipping-options
+                :basket="basket"
+                :start-package-index="0"
+                @change="
+                  (connect_shippings) => {
+                    delivery_info.connect_shippings = connect_shippings;
+                    setBasketConfig();
+                  }
+                "
+              ></s-shop-connect-shipping-options>
+              <s-order-shipping-vendors-options
+                :basket="basket"
+                :deliveryInfo="delivery_info"
+                :start-package-index="bill?.connect_shipping_options?.length"
+                @set-basket-config="setBasketConfig"
+              ></s-order-shipping-vendors-options>
+              <s-order-shipping-stores-options
+                v-if="!delivery_sheet"
+                :basket="basket"
+                :delivery-info="delivery_info"
+                :start-package-index="bill?.connect_shipping_options?.length + bill?.vendor_shipping_options?.length"
+                @set-basket-config="setBasketConfig"
+              ></s-order-shipping-stores-options>
             </section>
 
-            <!-- 2. Delivery: the ways and their windows (Selldone's shipping options, SCartShippingOptions) -->
-            <section v-if="has_delivery && !isService && bill" id="co-delivery" aria-labelledby="co2" class="co-c">
-              <ly-numeral :n="2" />
-              <div class="co-b">
-                <div class="co-hr">
-                  <h2 id="co2" class="co-h">{{ t("ly.co.deliveryH", "Delivery") }}</h2>
-                  <button v-if="nx_ways_in_order.length && raSheetWays > 0" :aria-expanded="delivery_sheet ? 'true' : 'false'" aria-controls="dlvm" class="qlink" type="button" @click="openLayer('dlvm', $event.currentTarget)">
-                    {{ t("ly.co.compareWays", "Compare the options") }}<ly-icon name="arrow" />
-                  </button>
-                </div>
-                <s-shop-connect-shipping-options
-                  :basket="basket"
-                  :start-package-index="0"
-                  @change="
-                    (connect_shippings) => {
-                      delivery_info.connect_shippings = connect_shippings;
-                      setBasketConfig();
-                    }
-                  "
-                ></s-shop-connect-shipping-options>
-                <s-order-shipping-vendors-options
-                  :basket="basket"
-                  :deliveryInfo="delivery_info"
-                  :start-package-index="bill?.connect_shipping_options?.length"
-                  @set-basket-config="setBasketConfig"
-                ></s-order-shipping-vendors-options>
-                <s-order-shipping-stores-options
-                  v-if="!delivery_sheet"
-                  :basket="basket"
-                  :delivery-info="delivery_info"
-                  :start-package-index="bill?.connect_shipping_options?.length + bill?.vendor_shipping_options?.length"
-                  @set-basket-config="setBasketConfig"
-                ></s-order-shipping-stores-options>
+            <!-- 4. Delivery address, or the pickup counter -->
+            <section v-if="has_delivery" id="co-address" aria-labelledby="co3" class="rr-panel">
+              <div class="rr-ck-h">
+                <span class="rr-n">{{ rrNo("address") }}</span>
+                <h2 id="co3">{{ nx_is_pickup ? t("rr.flow.pickup", "Pickup") : isService ? t("rr.flow.serviceAddress", "Service address") : t("rr.flow.address", "Delivery address") }}</h2>
               </div>
-            </section>
-
-            <!-- 3. Delivery address, or the pickup counter -->
-            <section v-if="has_delivery" id="co-address" aria-labelledby="co3" class="co-c">
-              <ly-numeral :n="has_delivery && !isService && bill ? 3 : 2" />
-              <div class="co-b">
-                <h2 id="co3" class="co-h">{{ nx_is_pickup ? t("ly.co.pickup", "Pickup") : isService ? t("ly.co.serviceAddress", "Service address") : t("ly.co.address", "Delivery address") }}</h2>
-                <div v-if="nx_is_pickup" class="pk-card">
-                  <span class="mc-ic"><ly-icon name="store" /></span>
-                  <div>
-                    <b><bdi>{{ receiver_info?.name || receiver_info?.title || nx_pickup_point?.name }}</bdi></b>
-                    <p><bdi>{{ [receiver_info?.address, receiver_info?.city, receiver_info?.postal].filter(Boolean).join(", ") }}</bdi></p>
-                    <p v-if="nx_pickup_point?.message">{{ nx_pickup_point.message }}</p>
-                  </div>
+              <p v-if="!nx_is_pickup" class="rr-ck-intro">{{ t("rr.flow.addressP", "Every parcel of this order goes to this address.") }}</p>
+              <div v-if="nx_is_pickup" class="rr-addr">
+                <span class="rr-addr-ic"><rr-icon name="store" /></span>
+                <div class="rr-addr-tx">
+                  <b><bdi>{{ receiver_info?.name || receiver_info?.title || nx_pickup_point?.name }}</bdi></b>
+                  <p><bdi>{{ [receiver_info?.address, receiver_info?.city, receiver_info?.postal].filter(Boolean).join(", ") }}</bdi></p>
+                  <p v-if="nx_pickup_point?.message">{{ nx_pickup_point.message }}</p>
                 </div>
-                <div v-else-if="nx_has_address" class="addr-card">
-                  <span class="mc-ic"><ly-icon name="pin" /></span>
-                  <div class="ac-tx">
-                    <b
-                      ><bdi>{{ receiver_info.name }}</bdi
-                      ><template v-if="receiver_info.phone">{{ " · " }}<span dir="ltr">{{ receiver_info.phone }}</span></template></b
-                    >
-                    <p>
-                      <bdi>{{ address_line }}</bdi
-                      ><template v-if="receiver_info.city">{{ ", " + [receiver_info.city, receiver_info.state, receiver_info.postal].filter(Boolean).join(" ") }}</template>
-                    </p>
-                  </div>
-                  <button class="qlink" type="button" @click="openAddress()">{{ t("ly.co.change", "Change") }}</button>
-                </div>
-                <template v-else>
-                  <button class="addr-add" type="button" @click="openAddress()">
-                    <span class="em-ic sm"><ly-icon name="pin" /></span
-                    ><span
-                      ><b>{{ no_map ? t("ly.co.addAddress", "Add your address") : t("ly.co.addOnMap", "Add on the map") }}</b
-                      ><small>{{ no_map ? t("ly.co.addAddressP", "The receiver, the street and the city") : t("ly.co.addOnMapP", "Search a street or drop the pin at your door") }}</small></span
-                    ><ly-icon name="arrow" />
-                  </button>
-                  <p v-if="nx_touched.address" class="err-l"><ly-icon name="info" />{{ t("ly.co.needAddress", "Add a delivery address") }}</p>
-                </template>
               </div>
-            </section>
-
-            <!-- 4. Billing -->
-            <section id="co-billing" aria-labelledby="co4" class="co-c">
-              <ly-numeral :n="(has_delivery && !isService && bill ? 3 : 2) + (has_delivery ? 1 : 0)" />
-              <div class="co-b">
-                <h2 id="co4" class="co-h">{{ t("ly.co.billing", "Billing") }}</h2>
-                <div :aria-label="t('ly.co.billingAria', 'Billing address')" class="bills" role="radiogroup">
-                  <label class="bill"
-                    ><input :checked="!nx_billing_custom" class="rdo" name="ly-bill" type="radio" value="same" @change="nx_set_billing(false)" /><span
-                      ><b>{{ t("ly.co.same", "Same as delivery") }}</b
-                      ><small>{{ nx_is_pickup ? t("ly.co.sameReceiver", "Use the receiver details") : t("ly.co.sameAddress", "Use the delivery address on the receipt") }}</small></span
-                    ></label
+              <div v-else-if="nx_has_address" class="rr-addr">
+                <span class="rr-addr-ic"><rr-icon name="pin" /></span>
+                <div class="rr-addr-tx">
+                  <b
+                    ><bdi>{{ receiver_info.name }}</bdi
+                    ><template v-if="receiver_info.phone">{{ " · " }}<span dir="ltr">{{ receiver_info.phone }}</span></template></b
                   >
-                  <label class="bill"
-                    ><input :checked="nx_billing_custom" class="rdo" name="ly-bill" type="radio" value="diff" @change="nx_set_billing(true)" /><span
-                      ><b>{{ t("ly.co.other", "Different billing address") }}</b><small>{{ t("ly.co.otherP", "Add another name and address") }}</small></span
-                    ></label
-                  >
+                  <p>
+                    <bdi>{{ address_line }}</bdi
+                    ><template v-if="rr_address_tail">{{ ", " + rr_address_tail }}</template>
+                  </p>
                 </div>
-                <div v-if="nx_billing_custom" class="bill-f">
-                  <s-shop-billing-address-form v-model="billing" :receiver-info="receiver_info" class="ly-billform" force-show-form @change="setBasketConfig"></s-shop-billing-address-form>
-                </div>
+                <button class="rr-btn rr-btn-quiet rr-btn-sm" type="button" @click="openAddress()">{{ t("rr.flow.change", "Change") }}</button>
+              </div>
+              <template v-else>
+                <button class="rr-addr rr-addr-add" type="button" @click="openAddress()">
+                  <span class="rr-addr-ic"><rr-icon name="pin" /></span
+                  ><span class="rr-addr-tx"
+                    ><b>{{ no_map ? t("rr.flow.addAddress", "Add your address") : t("rr.flow.addOnMap", "Add on the map") }}</b
+                    ><small>{{ no_map ? t("rr.flow.addAddressP", "The receiver, the street and the city") : t("rr.flow.addOnMapP", "Search a street or drop the pin at your door") }}</small></span
+                  ><rr-icon name="arrowRight" />
+                </button>
+                <p v-if="nx_touched.address" class="rr-field-err rr-is-on"><rr-icon :size="15" name="info" />{{ t("rr.flow.needAddress", "Add a delivery address") }}</p>
+              </template>
+            </section>
+
+            <!-- 5. Billing -->
+            <section id="co-billing" aria-labelledby="co4" class="rr-panel">
+              <div class="rr-ck-h">
+                <span class="rr-n">{{ rrNo("billing") }}</span>
+                <h2 id="co4">{{ t("rr.flow.billing", "Billing address") }}</h2>
+              </div>
+              <p class="rr-ck-intro">{{ t("rr.flow.billingP", "The address that appears on your receipt.") }}</p>
+              <div :aria-label="t('rr.flow.billing', 'Billing address')" class="rr-halves" role="radiogroup">
+                <label class="rr-opt"
+                  ><input :checked="!nx_billing_custom" name="ly-bill" type="radio" value="same" @change="nx_set_billing(false)" /><span class="rr-radio"></span><b>{{ has_delivery ? t("rr.flow.same", "Same as delivery") : t("rr.flow.noBilling", "No billing address") }}</b
+                  ><small>{{ !has_delivery ? t("rr.flow.noBillingP", "The receipt goes to your email") : nx_is_pickup ? t("rr.flow.sameReceiver", "Use the receiver details") : t("rr.flow.sameAddress", "Use the delivery address") }}</small></label
+                >
+                <label class="rr-opt"
+                  ><input :checked="nx_billing_custom" name="ly-bill" type="radio" value="diff" @change="nx_set_billing(true)" /><span class="rr-radio"></span><b>{{ has_delivery ? t("rr.flow.other", "A different address") : t("rr.flow.addBilling", "Add a billing address") }}</b
+                  ><small>{{ t("rr.flow.otherP", "Enter it below") }}</small></label
+                >
+              </div>
+              <div v-if="nx_billing_custom" class="rr-bill-form">
+                <s-shop-billing-address-form v-model="billing" :receiver-info="receiver_info" class="ly-billform" force-show-form @change="setBasketConfig"></s-shop-billing-address-form>
               </div>
             </section>
 
-            <!-- 5. A note for the bakery (the receiver's note) -->
-            <section v-if="has_delivery && !isService" id="co-note" aria-labelledby="co5" class="co-c">
-              <ly-numeral :n="(has_delivery && !isService && bill ? 4 : 3) + (has_delivery ? 1 : 0)" />
-              <div class="co-b">
-                <h2 id="co5" class="co-h">
-                  {{ t("ly.co.noteFor", "A note for {shop}", { shop: dmShopName }) }} <span class="opt-k">{{ t("ly.co.optional", "(optional)") }}</span>
-                </h2>
-                <label class="sr" for="co-n">{{ t("ly.co.note", "Note") }}</label>
-                <textarea
-                  id="co-n"
-                  :placeholder="t('ly.co.notePh', 'Ring twice, leave it with the concierge, a message for a gift…')"
-                  :value="nx_note_value"
-                  class="inp"
-                  name="note"
-                  @blur="setBasketConfig"
-                  @input="nx_note_value = $event.target.value"
-                ></textarea>
+            <!-- 6. A note with the order (the receiver's note: one for the whole order, Selldone keeps no note per seller) -->
+            <section v-if="has_delivery && !isService" id="co-note" aria-labelledby="co5" class="rr-panel">
+              <div class="rr-ck-h">
+                <span class="rr-n">{{ rrNo("note") }}</span>
+                <h2 id="co5">{{ t("rr.flow.noteH", "Note with the order") }}</h2>
+                <span class="rr-muted">{{ t("rr.flow.optional", "Optional") }}</span>
               </div>
+              <p class="rr-ck-intro">{{ t("rr.flow.noteP", "One note for the whole order: every seller in it can read it.") }}</p>
+              <label class="rr-sr-only" for="co-n">{{ t("rr.flow.note", "Note") }}</label>
+              <textarea
+                id="co-n"
+                :placeholder="t('rr.flow.notePh', 'A gift message, or anything the sellers should know')"
+                :value="nx_note_value"
+                class="rr-textarea"
+                name="note"
+                @blur="setBasketConfig"
+                @input="nx_note_value = $event.target.value"
+              ></textarea>
             </section>
 
             <!-- The shop's own checkout questions (Selldone) -->
@@ -389,64 +324,70 @@
             ></s-storefront-lottery-prizes-list>
           </div>
 
-          <!-- The receipt -->
-          <aside id="co-pay" :aria-label="t('ly.co.yourOrder', 'Your order')" class="co-sum">
-            <div :class="['rc', { '-busy': busy_bill || refreshing_price || busy_save }]">
-              <h2 class="rc-h">{{ t("ly.co.yourOrder", "Your order") }}</h2>
-              <ul class="rc-l">
-                <li v-for="it in nx_lines" :key="it.id">
-                  <span class="rc-th"><img :src="nx_img(it)" alt="" /></span>
-                  <span class="rc-n"
-                    ><b>{{ it.product?.title }}</b><small>{{ nx_shown(it) }} × {{ nx_money(it.price) }}</small></span
+          <!-- The order summary -->
+          <aside id="co-pay" :aria-label="t('rr.flow.summary', 'Order summary')" class="rr-ck-aside">
+            <div :class="['rr-panel', 'rr-sum', { 'rr-is-busy': busy_bill || refreshing_price || busy_save }]">
+              <h2>{{ t("rr.flow.summary", "Order summary") }}</h2>
+              <div class="rr-sum-sellers">
+                <div v-for="g in rr_groups" :key="g.key" class="rr-sum-s">
+                  <span class="rr-seller-logo">{{ g.initials }}<img v-if="g.logo" :src="g.logo" alt="" height="30" width="30" @error="$event.target.remove()" @load="$event.target.parentNode.classList.add('rr-is-loaded')" /></span>
+                  <span class="rr-sum-n"
+                    ><b><bdi>{{ g.name }}</bdi></b
+                    ><small>{{ t("rr.flow.booksN", { one: "{n} book", other: "{n} books" }, { n: g.count }) }}<template v-if="isFile"> · {{ t("rr.flow.downloadOnly", "Download only") }}</template></small></span
                   >
-                  <span class="rc-v money">{{ nx_money(it.price * nx_shown(it)) }}</span>
-                </li>
-              </ul>
-              <dl v-if="bill" class="rc-s">
+                  <span class="rr-amt">{{ nx_money(g.sum) }}</span>
+                </div>
+              </div>
+              <dl v-if="bill" class="rr-receipt">
                 <div>
-                  <dt>{{ t("ly.co.full", "Items at full price") }}</dt>
-                  <dd class="money">{{ nx_money(nx_rc.full) }}</dd>
+                  <dt>{{ t("rr.flow.booksCount", "Books ({n})", { n: units }) }}</dt>
+                  <dd>{{ nx_money(nx_rc.full) }}</dd>
                 </div>
-                <div v-if="nx_rc.save > 0" class="sv">
-                  <dt>{{ nx_save_label }}</dt>
-                  <dd class="money">−{{ nx_money(nx_rc.save) }}</dd>
+                <div v-if="nx_rc.save > 0" class="rr-save">
+                  <dt>{{ t("rr.flow.youSave", "You save") }}</dt>
+                  <dd>−{{ nx_money(nx_rc.save) }}</dd>
                 </div>
-                <div v-if="nx_rc.offer > 0" class="sv">
-                  <dt>{{ t("ly.co.offers", "Offers") }}</dt>
-                  <dd class="money">−{{ nx_money(nx_rc.offer) }}</dd>
+                <div v-if="nx_rc.offer > 0" class="rr-save">
+                  <dt>{{ t("rr.flow.offers", "Offers") }}</dt>
+                  <dd>−{{ nx_money(nx_rc.offer) }}</dd>
                 </div>
-                <div v-if="discount_code_amount > 0" class="sv">
-                  <dt>{{ discount_code?.code ? t("ly.co.codeNamed", "Code {code}", { code: discount_code.code }) : t("ly.co.code", "Code") }}</dt>
-                  <dd class="money">−{{ nx_money(discount_code_amount) }}</dd>
+                <div v-if="discount_code_amount > 0" class="rr-save">
+                  <dt>{{ discount_code?.code ? t("rr.flow.codeNamed", "Code {code}", { code: discount_code.code }) : t("rr.flow.code", "Discount code") }}</dt>
+                  <dd>−{{ nx_money(discount_code_amount) }}</dd>
                 </div>
-                <div v-if="coupon && coupon_discount > 0" class="sv">
+                <div v-if="coupon && coupon_discount > 0" class="rr-save">
                   <dt>{{ coupon.title || $t("global.commons.coupon") }}</dt>
-                  <dd class="money">−{{ nx_money(coupon_discount) }}</dd>
+                  <dd>−{{ nx_money(coupon_discount) }}</dd>
                 </div>
-                <div v-if="customer_club_discount > 0" class="sv">
-                  <dt>{{ t("ly.co.club", "Club") }}</dt>
-                  <dd class="money">−{{ nx_money(customer_club_discount) }}</dd>
+                <div v-if="customer_club_discount > 0" class="rr-save">
+                  <dt>{{ t("rr.flow.club", "Club") }}</dt>
+                  <dd>−{{ nx_money(customer_club_discount) }}</dd>
                 </div>
-                <div v-if="wallet" class="sv">
+                <div v-if="wallet" class="rr-save">
                   <dt>{{ $t("global.commons.my_wallet") }}</dt>
-                  <dd class="money">−{{ nx_money(wallet) }}</dd>
+                  <dd>−{{ nx_money(wallet) }}</dd>
                 </div>
-                <div v-if="!isService">
+                <div v-if="has_delivery && !isService">
                   <dt>
-                    {{ t("ly.co.delivery", "Delivery") }}<small v-if="nx_way_line">{{ nx_way_line }}</small>
+                    {{ t("rr.flow.delivery", "Delivery") }}<small v-if="nx_way_line">{{ nx_way_line }}</small>
                   </dt>
-                  <dd>{{ nx_delivery_value }}</dd>
+                  <dd>{{ nx_way || nx_rc.delivery >= 0 ? nx_delivery_value : t("rr.flow.afterAddress", "After your address") }}</dd>
+                </div>
+                <div v-else-if="isFile">
+                  <dt>{{ t("rr.flow.delivery", "Delivery") }}</dt>
+                  <dd>{{ t("rr.flow.byDownloadShort", "By download") }}</dd>
                 </div>
                 <div v-if="bill.tax">
                   <dt>{{ $t("global.commons.tax") }}</dt>
-                  <dd class="money">{{ nx_money(bill.tax) }}</dd>
+                  <dd>{{ nx_money(bill.tax) }}</dd>
                 </div>
-                <div class="tot">
-                  <dt>{{ t("ly.co.total", "Total") }}</dt>
-                  <dd class="money">{{ nx_money(nx_rc.total) }}</dd>
+                <div class="rr-total">
+                  <dt>{{ t("rr.flow.total", "Total") }}</dt>
+                  <dd>{{ nx_money(nx_rc.total) }}</dd>
                 </div>
               </dl>
-              <div v-if="!isSubscription" class="ly-code">
+              <p v-else-if="!busy_bill" class="rr-sum-fine"><rr-icon :size="15" name="info" />{{ t("rr.flow.billError", "We could not work out the bill. Please reload the page.") }}</p>
+              <div v-if="!isSubscription" class="ly-code rr-dcode">
                 <s-discount-code-input
                   v-model="basket.discount_code"
                   :basket="basket"
@@ -455,29 +396,52 @@
                   @update:model-value="selectDiscountCode"
                 />
               </div>
-              <div v-if="nx_no_gateway" class="nogw-b ly-nogw">
-                <span class="em-ic sm"><ly-icon name="lock" /></span>
-                <div>
-                  <b>{{ t("ly.co.noPayT", "This shop is not taking payment right now") }}</b>
-                  <p>{{ t("ly.co.noPayP", "The order cannot be placed until the shop adds a payment method. Your bag is kept.") }}</p>
-                  <router-link :to="dmContactTo" class="qlink">{{ t("ly.co.contactShop", "Contact the shop") }}</router-link>
-                </div>
+              <div v-if="rr_no_way" class="rr-miss" data-miss role="status">
+                <p><rr-icon name="truck" />{{ t("rr.flow.noWayT", "No delivery method reaches this address yet") }}</p>
+                <span class="rr-miss-p">{{ t("rr.flow.noWayP", "The order cannot be placed to this address. Try another address, or ask the shop.") }}</span>
+                <ul>
+                  <li><a class="rr-miss-a" href="#co-address" @click.prevent="openAddress()">{{ t("rr.flow.changeAddress", "Change the address") }}</a></li>
+                  <li><router-link :to="dmContactTo" class="rr-miss-a">{{ t("rr.flow.contactShop", "Contact the shop") }}</router-link></li>
+                </ul>
               </div>
-              <p v-else-if="pay_blocker && !nx_missing.length" class="rc-note"><ly-icon name="info" />{{ pay_blocker }}</p>
-              <button v-if="!nx_no_gateway" :disabled="busy_submit" class="btn block place" type="button" @click="nx_place">
-                <span v-if="busy_save || busy_bill || busy_submit" aria-hidden="true" class="spin"></span>{{ pr_place_label }}
-              </button>
-              <p class="rc-note"><ly-icon name="lock" />{{ nx_cod_only ? t("ly.co.nothingOnline", "Nothing is charged online.") : t("ly.co.payNext", "You choose how to pay in the next step.") }}</p>
+              <div v-else-if="nx_no_gateway" class="rr-miss ly-nogw">
+                <p><rr-icon name="lock" />{{ t("rr.flow.noPayT", "This shop is not taking payment right now") }}</p>
+                <span class="rr-miss-p">{{ t("rr.flow.noPayP", "The order cannot be placed until the shop adds a payment method. Your basket is kept.") }}</span>
+                <router-link :to="dmContactTo" class="rr-miss-a">{{ t("rr.flow.contactShop", "Contact the shop") }}</router-link>
+              </div>
+              <div v-else-if="nx_missing.length" :class="['rr-miss', { 'rr-is-tried': nx_tried }]" data-miss role="status">
+                <p><rr-icon name="info" />{{ t("rr.flow.missT", "Before you place the order, add:") }}</p>
+                <ul>
+                  <li v-for="m in nx_missing" :key="m.key">
+                    <a :href="'#co-' + m.key" class="rr-miss-a" @click.prevent="rrMissGo(m.key)">{{ rrMissLabel(m.key) }}</a>
+                  </li>
+                </ul>
+              </div>
+              <p v-else-if="pay_blocker" class="rr-sum-fine"><rr-icon :size="15" name="info" />{{ pay_blocker }}</p>
+              <div v-if="!nx_no_gateway && !rr_no_way" class="rr-place">
+                <span class="rr-place-t"
+                  ><small>{{ t("rr.flow.toPay", "To pay") }}</small><b>{{ nx_money(nx_rc.total) }}</b></span
+                >
+                <button :disabled="busy_submit" class="rr-btn rr-btn-primary rr-btn-lg place" type="button" @click="nx_place">
+                  <span v-if="busy_save || busy_bill || busy_submit" aria-hidden="true" class="rr-spin"></span><rr-icon v-else name="lock" />{{ rr_place_label }}
+                </button>
+              </div>
+              <p v-if="!nx_no_gateway && !rr_no_way" class="rr-sum-fine">{{ nx_cod_only ? (nx_is_pickup ? t("rr.flow.codPickup", "You pay in cash when you collect the order. Nothing is charged online.") : t("rr.flow.cod", "You pay in cash when the order arrives. Nothing is charged online.")) : t("rr.flow.payNext", "A secure payment window opens next: you choose how to pay there.") }}</p>
+            </div>
+            <div class="rr-trust">
+              <p v-if="isFile"><rr-icon name="download" /><span>{{ t("rr.flow.trustFile", "Your order page holds the download links once the payment is recorded.") }}</span></p>
+              <p><rr-icon name="chat" /><span>{{ t("rr.flow.trustChat", "Your order page shows the progress of the order and lets you send a message about it.") }}</span></p>
+              <p v-if="!isFile && rr_return_days > 0"><rr-icon name="returns" /><span>{{ t("rr.flow.trustReturns", "Returns accepted within {n} days.", { n: rr_return_days }) }}</span></p>
             </div>
           </aside>
         </div>
-      </section>
-    </template>
+      </div>
+    </section>
 
-    <!-- ▆▆▆▆ The delivery sheet (delivery-b): every way, its windows, the counter ▆▆▆▆ -->
-    <ly-modal id="dlvm" :title="t('ly.co.deliveryH', 'Delivery')">
+    <!-- ▆▆▆▆ The delivery sheet: every way, its windows, the counter ▆▆▆▆ -->
+    <ly-modal id="dlvm" :title="t('rr.flow.deliveryH', 'Delivery method')">
       <template v-if="delivery_sheet && basket && bill">
-        <p class="md-lead">{{ nx_cod_only ? t("ly.co.dlvLeadCod", "Every method is paid in cash on delivery. Pick one, then a time window.") : t("ly.co.dlvLead", "Pick a method, then a time window.") }}</p>
+        <p class="md-lead">{{ nx_cod_only ? t("rr.flow.dlvLeadCod", "Every method is paid in cash on delivery. Pick one, then a time window.") : t("rr.flow.dlvLead", "Pick a method, then a time window.") }}</p>
         <ly-ship-sheet>
           <s-order-shipping-stores-options
             :basket="basket"
@@ -489,18 +453,18 @@
         </ly-ship-sheet>
       </template>
       <template #foot>
-        <button class="btn" type="button" @click="delivery_sheet = false">{{ t("ly.co.done", "Done") }}</button>
+        <button class="rr-btn rr-btn-primary" type="button" @click="delivery_sheet = false">{{ t("rr.flow.done", "Done") }}</button>
       </template>
     </ly-modal>
 
-    <!-- ▆▆▆▆ The address sheet (map-b; map on or off) ▆▆▆▆ -->
+    <!-- ▆▆▆▆ The address sheet (map on or off) ▆▆▆▆ -->
     <kalio-address-sheet
       v-if="has_delivery"
       v-model="address_sheet"
       :center="center"
       :countries="$shop.countries?.length ? $shop.countries : null"
-      :heading="isService ? t('ly.co.whereService', 'Where should we come?') : t('ly.co.addressH', 'Delivery address')"
-      :lede="no_map ? t('ly.co.addressLede0', 'The receiver and the street') : t('ly.co.addressLede', 'Search a street or drop the pin at your door')"
+      :heading="isService ? t('rr.flow.whereService', 'Where should we come?') : t('rr.flow.address', 'Delivery address')"
+      :lede="no_map ? t('rr.flow.addressLede0', 'The receiver and the street') : t('rr.flow.addressLede', 'Search a street or drop the pin at your door')"
       :no-map="no_map"
       :receiver-info="nx_receiver_is_pickup ? {} : receiver_info"
       @save="onClickSetLocation"
@@ -561,6 +525,11 @@ import LyCard from "../../../components/ly/ui/LyCard.vue";
 import LyModal from "../../../components/ly/ui/LyModal.vue";
 import LyShipSheet from "../../../components/ly/buy/LyShipSheet.vue";
 import LyNumeral from "../../../components/ly/ui/LyNumeral.vue";
+import RrIcon from "../../../components/ly/room/shell/RrIcon.vue";
+import RdCrumbs from "../../../components/ly/read/RdCrumbs.vue";
+import { slotPhoto } from "../../../components/ly/ly-photos";
+import { loadVendors, market, vendorIcon, vendorInitials, vendorTo } from "../../../components/ly/room/rr-market";
+import { authorOf, formatKind, returnDays } from "../../../components/ly/room/shell/rr-shell";
 
 export default {
   name: "StorefrontPageBasketCart",
@@ -584,6 +553,8 @@ export default {
     LyModal,
     LyShipSheet,
     LyNumeral,
+    RrIcon,
+    RdCrumbs,
     KalioCartLines,
     KalioOftenAdded,
     KalioAddressSheet,
@@ -661,6 +632,9 @@ export default {
     //-------------- Kalio -------------
     address_sheet: false,
     guest_email_touched: false,
+
+    //-------------- Reading Room -------------
+    rr_market: market,
   }),
   /**
    * ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
@@ -668,6 +642,74 @@ export default {
    * ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
    */
   computed: {
+    // ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ Reading Room ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅
+    rr_empty() {
+      return !(this.basket && this.basket.items && this.basket.items.length);
+    },
+    rr_empty_photo() {
+      return slotPhoto("empty");
+    },
+    /* The kinds of basket that hold something (print books and downloads are two Selldone baskets: two orders). */
+    rr_kinds() {
+      const words = {
+        PHYSICAL: [t("rr.flow.kindPrint", "Print books"), "book"],
+        FILE: [t("rr.flow.kindFile", "Downloads"), "download"],
+        VIRTUAL: [t("rr.flow.kindVirtual", "Digital items"), "tag"],
+        SERVICE: [t("rr.flow.kindService", "Services"), "clock"],
+        SUBSCRIPTION: [t("rr.flow.kindSub", "Subscriptions"), "returns"],
+      };
+      const all = Object.values(ProductType).map((x) => {
+        const b = this.getBasket(x.code);
+        const count = (b?.items || []).reduce((n, it) => n + (it.count || 0), 0);
+        return { code: x.code, count, label: (words[x.code] || [x.code])[0], icon: (words[x.code] || [0, "bag"])[1] };
+      });
+      /* shown only when a basket of another kind holds something */
+      if (!all.some((k) => k.count > 0 && k.code !== this.type)) return [];
+      return all.filter((k) => k.count > 0);
+    },
+    /* The lines by the seller who sells them (basket item.vendor_id; 0 is the shop itself), in the basket order. */
+    rr_groups() {
+      const groups = new Map();
+      for (const it of this.nx_lines) {
+        const id = it.vendor_id || 0;
+        if (!groups.has(id)) {
+          const v = id ? (this.rr_market.vendors || []).find((x) => x.id === id) : null;
+          const name = v?.name || this.dmShopName;
+          groups.set(id, { key: id, name, to: v ? vendorTo(v) : null, logo: v ? vendorIcon(v) : null, initials: vendorInitials({ name }), lines: [], count: 0, sum: 0 });
+        }
+        const g = groups.get(id);
+        const n = this.nx_shown(it);
+        g.lines.push(it);
+        g.count += n;
+        g.sum += (Number(it.price) || 0) * n;
+      }
+      return [...groups.values()];
+    },
+    rr_steps() {
+      return this.pr_steps.filter((s) => s.key !== "delivery" || (this.has_delivery && !this.isService));
+    },
+    rr_place_label() {
+      if (this.is_service_need_pricing) return this.$t("basket_page.pre_confirm_service");
+      return t("rr.flow.place", "Place order");
+    },
+    /* An address is in and no delivery method reaches it (a courier limited to a radius, a pickup way without a
+       pickup point): said plainly, instead of "not taking payment" (cash on delivery needs a delivery). */
+    rr_no_way() {
+      if (!this.has_delivery || this.isService || !this.isPhysical || !this.bill || this.busy_bill || this.busy_save) return false;
+      if (!this.nx_has_address) return false;
+      if (this.bill.connect_shipping_options?.length || this.bill.vendor_shipping_options?.length) return false;
+      return !this.nx_ways_in_order.length;
+    },
+    /* City, state and ZIP after the street, unless the street line already names them (a searched place does). */
+    rr_address_tail() {
+      const r = this.receiver_info || {};
+      const line = String(this.address_line || "").toLowerCase();
+      if (r.postal && line.includes(String(r.postal).toLowerCase())) return "";
+      return [r.city, r.state, r.postal].filter((x) => x && !line.includes(String(x).toLowerCase())).join(" ");
+    },
+    rr_return_days() {
+      return returnDays();
+    },
     /* Regent: the "Compare the options" sheet lists the shop's own ways (store shipping options); in a marketplace a
        basket whose lines all ship from their sellers has none there, and the sheet was empty without a word: the
        link shows only when the sheet has ways to compare */
@@ -1168,7 +1210,7 @@ export default {
     /* The tab names the stage: "Your bag", then "Checkout" (not "Open bag"). */
     nx_stage: {
       handler(stage) {
-        this.setPageTitle(stage === "checkout" ? t("bakini.n.co.pageTitle", "Checkout") : t("basket.pageTitle", "Your bag"));
+        this.setPageTitle(t("rr.flow.title", "Basket and checkout"));
       },
       immediate: true,
     },
@@ -1195,6 +1237,8 @@ export default {
     "$route.params"(params) {
       this.resetToDefault(); // 🞇 Reset to default
       this.type = params.type;
+      /* the tab keeps the page name from one kind of basket to the other */
+      this.$nextTick(() => setTimeout(() => this.setPageTitle(t("rr.flow.title", "Basket and checkout")), 50));
     },
 
     //------------- Customer previous auto save -----------
@@ -1224,6 +1268,9 @@ export default {
     if (this.nx_dl_esc) document.removeEventListener("keydown", this.nx_dl_esc);
   },
   mounted() {
+    loadVendors();
+    /* the drawer Checkout (?step=checkout) opens the same page at the details */
+    if (this.nx_stage === "checkout") setTimeout(() => !this.rr_empty && document.getElementById("co-details")?.scrollIntoView({ block: "start" }), 400);
     if (
       ShopOptionsHelper.HasMap(this.$shop) &&
       (!this.basket ||
@@ -1256,6 +1303,52 @@ export default {
    */
   methods: {
     ShadeColor,
+
+    // ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ Reading Room ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅
+    rrAnchor(s) {
+      return s.key === "bag" ? "co-basket" : s.anchor;
+    },
+    rrStepLabel(s) {
+      return { bag: t("rr.flow.stepBasket", "Basket"), details: t("rr.flow.stepDetails", "Details"), delivery: t("rr.flow.stepDelivery", "Delivery"), payment: t("rr.flow.stepPayment", "Payment") }[s.key] || s.label;
+    },
+    /* The number on a panel: the basket is 1, then the panels this basket really shows. */
+    rrNo(key) {
+      const list = ["details"];
+      if (this.has_delivery && !this.isService && this.bill) list.push("delivery");
+      if (this.has_delivery) list.push("address");
+      list.push("billing");
+      if (this.has_delivery && !this.isService) list.push("note");
+      return list.indexOf(key) + 2;
+    },
+    rrDigital(it) {
+      return (it.product?.type || this.type) === "FILE";
+    },
+    /* "Hardcover · Rowan Teague": the chosen format (the variant), else the kind of book, and the author. */
+    rrLineMeta(it) {
+      const full = this.ly.products.find((p) => p.id === it.product_id) || it.product || {};
+      const v = it.variant || {};
+      let format = [v.type, v.style, v.volume, v.pack].filter(Boolean).join(" · ");
+      if (!format && this.rrDigital(it)) format = formatKind(full) === "audio" ? t("rr.flow.audio", "Audiobook · MP3 file") : t("rr.flow.ebook", "Ebook · PDF");
+      return [format, authorOf(full)].filter(Boolean).join(" · ");
+    },
+    rrMissLabel(key) {
+      return (
+        {
+          signin: t("rr.flow.missSignIn", "Sign in"),
+          email: this.guest_email ? t("rr.flow.missEmailValid", "A valid email") : t("rr.flow.missEmail", "Email"),
+          phone: t("rr.flow.missPhone", "Phone"),
+          address: t("rr.flow.missAddress", "Delivery address"),
+          billing: t("rr.flow.missBilling", "Billing address"),
+        }[key] || key
+      );
+    },
+    rrMissGo(key) {
+      if (key === "address") {
+        this.nx_touched = { ...this.nx_touched, address: true };
+        return this.openAddress();
+      }
+      this.nx_goto(key);
+    },
 
     // ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ Kalio ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅
     transportationName(transportation) {

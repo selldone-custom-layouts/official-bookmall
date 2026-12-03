@@ -139,7 +139,7 @@ export function loadShelves(): Promise<void> {
     await pool(
       list,
       (v: any) =>
-        retry(() => window.$storefront.products.list(null, 0, 4, { vendor_id: v.id }))
+        retry(() => window.$storefront.products.list("*", 0, 4, { vendor_id: v.id, products_only: true }))
           .then((r: any) => (r?.products || []).filter((p: any) => p && p.id && p.icon))
           .catch(() => [])
           .then((goods: any[]) => {
@@ -148,7 +148,7 @@ export function loadShelves(): Promise<void> {
       3,
     );
     market.shelvesReady = true;
-    keep("shelves", market.shelves);
+    if (openSellers().length) keep("shelves", market.shelves);
   });
   return shelvesRead;
 }

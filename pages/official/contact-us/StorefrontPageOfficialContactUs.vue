@@ -1,123 +1,118 @@
 <!--
-  Contact (design/contact-b.html, pages-read.js contact):
-  the title band ("Contact <shop>"); three cards on the band colour — Visit
-  (the address and the pickup counter's words), Call or write (the phone
-  large, the email), Hours (the open line and the open days as pills);
-  then "Send <shop> a message": the counter on a real map (the shop's own
-  location; LyMap) with its address under it, beside the form (name,
-  email, message, Send, "Or call …"), sent with Selldone's own contact
-  call; missing fields are named under each field before sending. Last,
-  "Before you write" with links to the answers. Only what the shop has:
-  no phone, no card line; no location, the map's calm colour and the pin.
-  When the shop has written its own "Contact us" page, its text shows above
-  the form.
+  Reading Room: Contact (bookmall-design/a/contact.html): the breadcrumb; the top panel (Contact, "Write to us", a
+  line; the skin's "contact" photo); then the form box beside the side column, and the two END ON THE SAME LINE
+  (the owner's ask: the grid stretches both, the message field takes the spare height of the form and the side's
+  cards share the spare height of the column).
+
+  The form is the base's own: name, email, message, sent with Selldone's contact call; a missing field is named
+  under it before sending; a call that fails says so calmly in the box (never a raw error). The shop's own "Contact
+  us" text, when it has written one, shows above the fields. The side column: how to ask about an order (from its
+  order page), the quick answers, then only the shop's real facts, each only when it exists: email, phone, address,
+  the opening line, the pickup point.
 -->
 <template>
-  <div class="ly ly-contact">
-    <ly-pt :crumbs="[{ label: t('ly.rd.contact', 'Contact') }]" :lead="lede" :title="t('ly.rd.contactT', 'Contact {shop}', { shop: name })" art="cupcake" art2="cookie" />
-
-    <section :aria-label="t('ly.rd.waysAria', 'Ways to reach {shop}', { shop: name })" class="ct-info">
-      <div class="wrap ci">
-        <article v-if="f.address" class="ci-c">
-          <ly-art cls="ci-ic" name="cake" />
-          <h2 class="ci-t">{{ t("ly.rd.visit", "Visit") }}</h2>
-          <p>
-            <bdi>{{ street }}</bdi><br /><bdi>{{ cityLine }}</bdi>
-          </p>
-          <p v-if="f.pickupNote" class="ci-s">{{ f.pickupNote }}</p>
-        </article>
-        <article v-if="f.phone || f.email" class="ci-c">
-          <ly-art cls="ci-ic" name="cupcake" />
-          <h2 class="ci-t">{{ f.phone && f.email ? t("ly.rd.callWrite", "Call or write") : f.phone ? t("ly.rd.call", "Call") : t("ly.rd.write", "Write") }}</h2>
-          <p v-if="f.phone">
-            <a :href="tel" class="ci-big" dir="ltr">{{ f.phone }}</a>
-          </p>
-          <p v-if="f.email">
-            <a :href="'mailto:' + f.email">{{ f.email }}</a>
-          </p>
-        </article>
-        <article v-if="open || f.days.length" class="ci-c">
-          <ly-art cls="ci-ic" name="croissant" />
-          <h2 class="ci-t">{{ t("ly.rd.hours", "Hours") }}</h2>
-          <p v-if="open">{{ open }}</p>
-          <ul v-if="f.days.length" :aria-label="t('ly.rd.openDays', 'Open days')" class="days">
-            <li v-for="d in f.days" :key="d">{{ dayShort(d) }}</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section aria-labelledby="ct-h" class="sec-s ct-main">
-      <div class="wrap">
-        <header class="sec-hd">
-          <p class="eyebrow">{{ t("ly.rd.writeTo", "Write to the bakery") }}</p>
-          <h2 id="ct-h" class="h2">{{ t("ly.rd.sendH", "Send {shop} a message", { shop: name }) }}</h2>
-        </header>
-        <div class="ct-g">
-          <div class="ct-map">
-            <div class="ct-mbox"><ly-map :line="street" :location="f.location" :title="name" /></div>
-            <p v-if="street" class="ct-cap">
-              <ly-icon name="pin" /><span
-                ><b><bdi>{{ street }}</bdi></b
-                ><template v-if="capNote">{{ " · " + capNote }}</template></span
-              >
-            </p>
+  <div class="ly rr-rd rr-ctp">
+    <section :aria-label="t('rr.read.contact', 'Contact')" class="rr-sec rr-rd-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="[{ label: t('rr.read.help', 'Help') }, { label: t('rr.read.contact', 'Contact') }]" />
+        <div class="rr-ct-top">
+          <span class="rr-scene"><img v-if="photo" :alt="t('rr.read.contactAlt', 'Two readers at a café table with a book and a cup of coffee')" :src="photo" decoding="async" /></span>
+          <div class="rr-ct-copy">
+            <p class="rr-eyebrow">{{ t("rr.read.contact", "Contact") }}</p>
+            <h1>{{ t("rr.read.writeToUs", "Write to us") }}</h1>
+            <p>{{ t("rr.read.ctLede", "A question about {shop}, an idea, or a bookshop that would like to sell here: send a note and a person will answer by email.", { shop: name }) }}</p>
           </div>
-          <form class="ct-f" novalidate @submit.prevent="send">
-            <div v-if="own" class="art-body ly-own" v-html="ownHtml"></div>
-            <template v-if="!sent">
-              <div class="g2">
-                <div :class="['fld', { bad: !!errs.name }]">
-                  <label class="fl" for="ct-n">{{ t("ly.rd.fName", "Name") }}</label>
-                  <input id="ct-n" v-model.trim="form.name" autocomplete="name" class="inp" name="name" />
-                  <span class="err">{{ errs.name }}</span>
-                </div>
-                <div :class="['fld', { bad: !!errs.email }]">
-                  <label class="fl" for="ct-e">{{ t("ly.rd.fEmail", "Email") }}</label>
-                  <input id="ct-e" v-model.trim="form.email" autocomplete="email" class="inp" name="email" type="email" />
-                  <span class="err">{{ errs.email }}</span>
-                </div>
-              </div>
-              <div :class="['fld', { bad: !!errs.message }]">
-                <label class="fl" for="ct-m">{{ t("ly.rd.fMessage", "Message") }}</label>
-                <textarea id="ct-m" v-model="form.message" :placeholder="t('ly.rd.fMessagePh', 'A question about an order, an allergen, a larger order for a group…')" class="inp" name="message" rows="6"></textarea>
-                <span class="err">{{ errs.message }}</span>
-              </div>
-              <p v-if="failed" class="ly-fail" role="alert"><ly-icon name="info" />{{ failed }}</p>
-              <div class="ct-a">
-                <button :aria-disabled="busy ? 'true' : undefined" class="btn" type="submit">{{ t("ly.rd.send", "Send") }}<ly-icon cls="flip-rtl" name="send" /></button>
-                <p v-if="f.phone" class="ct-n">
-                  {{ t("ly.rd.orCall", "Or call") }} <a :href="tel" dir="ltr">{{ f.phone }}</a>
-                </p>
-              </div>
-            </template>
-            <div v-else class="ct-ok" role="status">
-              <span class="em-ic sm"><ly-icon name="check" /></span>
-              <div>
-                <b>{{ t("ly.rd.sentT", "Message sent") }}</b>
-                <p>{{ t("ly.rd.sentP", "The bakery replies at the email you gave.") }}</p>
-                <button class="qlink" type="button" @click="sent = false">{{ t("ly.rd.another", "Send another message") }}</button>
-              </div>
-            </div>
-          </form>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="cf-h" class="sec-s ct-faq">
-      <div class="wrap">
-        <div class="cf">
-          <div>
-            <p class="eyebrow">{{ t("ly.rd.before", "Before you write") }}</p>
-            <h2 id="cf-h" class="h3x">{{ t("ly.rd.answered", "Most questions are answered here") }}</h2>
-          </div>
-          <ul class="cf-l">
-            <li v-for="q in topics" :key="q">
-              <router-link :to="faqTo" class="cf-a"
-                ><span>{{ q }}</span><ly-icon cls="flip-rtl" name="arrow"
-              /></router-link>
-            </li>
-          </ul>
+    <section :aria-label="t('rr.read.writeToUs', 'Write to us')" class="rr-sec">
+      <div class="rr-wrap">
+        <div class="rr-ct-grid">
+          <form class="rr-ct-form" novalidate @submit.prevent="send">
+            <h2>{{ t("rr.read.sendH", "Send a message") }}</h2>
+            <p>{{ t("rr.read.sendP", "We answer every message by email.") }}</p>
+            <div v-if="own" class="rr-prose rr-ct-own" data-shop-text v-html="ownHtml"></div>
+            <div class="rr-ct-fields">
+              <label :class="['rr-field', { 'rr-ct-bad': !!errs.name }]"
+                ><span class="rr-field-label">{{ t("rr.read.fName", "Your name") }}</span
+                ><input v-model.trim="form.name" :aria-invalid="errs.name ? 'true' : undefined" autocomplete="name" class="rr-input" name="name" /><span class="rr-ct-err" role="alert">{{ errs.name }}</span></label
+              >
+              <label :class="['rr-field', { 'rr-ct-bad': !!errs.email }]"
+                ><span class="rr-field-label">{{ t("rr.read.fEmail", "Email") }}</span
+                ><input v-model.trim="form.email" :aria-invalid="errs.email ? 'true' : undefined" autocomplete="email" class="rr-input" name="email" type="email" /><span class="rr-ct-err" role="alert">{{ errs.email }}</span></label
+              >
+              <label :class="['rr-field', 'rr-ct-full', { 'rr-ct-bad': !!errs.message }]"
+                ><span class="rr-field-label">{{ t("rr.read.fMessage", "Message") }}</span
+                ><textarea v-model="form.message" :aria-invalid="errs.message ? 'true' : undefined" :placeholder="t('rr.read.fMessagePh', 'How can we help?')" class="rr-textarea" name="message" rows="6"></textarea
+                ><span class="rr-ct-err" role="alert">{{ errs.message }}</span></label
+              >
+            </div>
+            <div v-if="sent" class="rr-ct-sent" role="status">
+              <span><rr-icon name="check" :size="18" /></span>
+              <div>
+                <b>{{ t("rr.read.sentT", "Message sent") }}</b>
+                <p>{{ t("rr.read.sentP", "The answer arrives at the email you gave.") }}</p>
+              </div>
+            </div>
+            <div v-else-if="failed" class="rr-ct-sent rr-ct-fail" role="alert">
+              <span><rr-icon name="info" :size="18" /></span>
+              <div>
+                <b>{{ t("rr.read.failT", "The message was not sent") }}</b>
+                <p>{{ failed }}</p>
+              </div>
+            </div>
+            <div class="rr-ct-foot">
+              <span class="rr-muted">{{ t("rr.read.formNote", "For a delivery or a book in your order, its seller can help faster from the order page.") }}</span>
+              <button :aria-disabled="busy ? 'true' : undefined" class="rr-btn rr-btn-primary rr-btn-lg" type="submit"><rr-icon name="mail" :size="18" />{{ t("rr.read.send", "Send message") }}</button>
+            </div>
+          </form>
+
+          <aside :aria-label="t('rr.read.otherWays', 'Other ways to get help')" class="rr-ct-side">
+            <section aria-labelledby="ct-ord" class="rr-ct-note">
+              <span class="rr-ct-note-ic"><rr-icon name="chat" :size="22" /></span>
+              <h3 id="ct-ord">{{ t("rr.read.noteH", "About an order? Message its seller.") }}</h3>
+              <p>{{ t("rr.read.noteP", "Every order is packed and sent by the bookseller who sold it, so they know it best. The order page has a chat with the seller.") }}</p>
+              <ol>
+                <li><i>1</i>{{ t("rr.read.note1", "Open Account, then Orders.") }}</li>
+                <li><i>2</i>{{ t("rr.read.note2", "Choose the order.") }}</li>
+                <li><i>3</i>{{ t("rr.read.note3", "Write to the seller in the chat.") }}</li>
+              </ol>
+              <router-link :to="{ name: ordersRoute }" class="rr-btn rr-btn-paper rr-btn-sm">{{ t("rr.read.yourOrders", "Your orders") }}<rr-icon name="arrowRight" :size="16" /></router-link>
+            </section>
+            <div v-if="hasFaq" class="rr-rd-way">
+              <span><rr-icon name="info" :size="20" /></span>
+              <div>
+                <b>{{ t("rr.read.quick", "Quick answers") }}</b>
+                <p>{{ t("rr.read.quickP", "Delivery, returns, downloads and sign-in codes.") }}</p>
+                <router-link :to="{ name: 'ShopFAQ' }" class="rr-link-arrow">{{ t("rr.read.readQuestions", "Read the questions") }}<rr-icon name="arrowRight" :size="16" /></router-link>
+              </div>
+            </div>
+            <div v-if="f.email || f.phone" class="rr-rd-way">
+              <span><rr-icon name="mail" :size="20" /></span>
+              <div>
+                <b>{{ f.email && f.phone ? t("rr.read.callWrite", "Call or write") : f.phone ? t("rr.read.call", "Call") : t("rr.read.write", "Write") }}</b>
+                <p v-if="f.email"><a :href="'mailto:' + f.email">{{ f.email }}</a></p>
+                <p v-if="f.phone"><a :href="tel" dir="ltr">{{ f.phone }}</a></p>
+              </div>
+            </div>
+            <div v-if="f.address || open" class="rr-rd-way">
+              <span><rr-icon :name="f.address ? 'pin' : 'clock'" :size="20" /></span>
+              <div>
+                <b>{{ f.address ? t("rr.read.address", "Address") : t("rr.read.hours", "Opening hours") }}</b>
+                <p v-if="f.address" data-shop-text dir="auto"><bdi>{{ fullAddress }}</bdi></p>
+                <p v-if="open">{{ open }}</p>
+              </div>
+            </div>
+            <div v-if="point" class="rr-rd-way">
+              <span><rr-icon name="store" :size="20" /></span>
+              <div>
+                <b>{{ t("rr.read.pickupPoint", "Pickup point") }}</b>
+                <p data-shop-text dir="auto"><bdi>{{ pointLine }}</bdi></p>
+                <router-link :to="{ name: 'RrPickup' }" class="rr-link-arrow">{{ t("rr.read.seePoint", "See the pickup point") }}<rr-icon name="arrowRight" :size="16" /></router-link>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -125,17 +120,16 @@
 </template>
 
 <script lang="ts">
-import LyIcon from "@app-storefront/components/ly/LyIcon.vue";
-import LyArt from "@app-storefront/components/ly/LyArt.vue";
-import LyPt from "@app-storefront/components/ly/ui/LyPt.vue";
-import LyMap from "@app-storefront/components/ly/read/LyMap.vue";
-import { openLine as openWords, shopFacts } from "@app-storefront/components/ly/ly";
+import RrIcon from "@app-storefront/components/ly/room/shell/RrIcon.vue";
+import RdCrumbs from "@app-storefront/components/ly/read/RdCrumbs.vue";
+import { openLine as openWords, pickupName, shopFacts } from "@app-storefront/components/ly/ly";
+import { slotPhoto } from "@app-storefront/components/ly/ly-photos";
 import { cityLine, ownText, shopName, shopProfile, streetOf } from "@app-storefront/components/ly/read/rd";
 import { t } from "@app-storefront/components/kalio/i18n/kalio-i18n";
 
 export default {
   name: "StorefrontPageOfficialContactUs",
-  components: { LyIcon, LyArt, LyPt, LyMap },
+  components: { RrIcon, RdCrumbs },
   inject: ["$shop"],
 
   data: () => ({
@@ -169,24 +163,28 @@ export default {
     tel() {
       return "tel:" + String(this.f.phone || "").replace(/[^\d+]/g, "");
     },
-    capNote() {
-      return this.f.pickupNote ? this.f.pickupNote.split(".")[0] : "";
+    photo() {
+      return slotPhoto("contact");
     },
-    lede() {
-      return t("ly.rd.ctLede", "Come to the counter, call, or write — the bakery answers every message.");
+    /* "12 Mill Lane, Bristol, BS1 4AB, United Kingdom": the shop's own address, once */
+    fullAddress() {
+      const street = this.street;
+      const rest = this.cityLine;
+      return [street, rest].filter(Boolean).join(", ") || this.f.address;
     },
-    topics() {
-      const f = this.f;
-      const out: string[] = [];
-      if (f.courier) out.push(f.courier.windows.length ? t("ly.rd.qWindows", "Delivery windows") : t("ly.rd.qDelivery", "Delivery"));
-      else if (f.shipping) out.push(t("ly.rd.qShipping", "Shipping"));
-      if (f.pickup) out.push(t("ly.rd.qPickup", "Pickup at the counter"));
-      out.push(f.gateway?.cod ? t("ly.rd.qCod", "Cash on delivery") : t("ly.rd.qPay", "Payment"));
-      out.push(t("ly.rd.qAllergens", "Allergens"));
-      return out;
+    /* the shop's pickup point (Selldone's Pickup way), only when it has one */
+    point() {
+      return this.f.pickupPoint || null;
     },
-    faqTo() {
-      return this.$router.hasRoute("ShopFAQ") ? { name: "ShopFAQ" } : { name: window.$storefront.routes.SHOP_CONTACT_US };
+    pointLine() {
+      const p = this.point || {};
+      return [pickupName(p), [p.address, p.city].filter(Boolean).join(", ")].filter((x, i, l) => x && l.indexOf(x) === i).join(" · ");
+    },
+    hasFaq() {
+      return this.$router.hasRoute("ShopFAQ");
+    },
+    ordersRoute() {
+      return window.$storefront.routes.HISTORY_ORDERS_PHYSICAL;
     },
     own() {
       return ownText(this.profile?.body);
@@ -197,7 +195,7 @@ export default {
   },
 
   created() {
-    this.setPageTitle?.(t("ly.rd.contact", "Contact"));
+    this.setPageTitle?.(t("rr.read.contact", "Contact"));
     shopProfile(this.$shop.name, "contact-us").then((p) => (this.profile = p));
     const u = this.USER?.();
     if (u) {
@@ -208,22 +206,12 @@ export default {
 
   methods: {
     t,
-    /* "Mon", in the page's language (Selldone keeps the days in English). */
-    dayShort(day: string) {
-      const i = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].indexOf(day);
-      if (i < 0) return day.slice(0, 3);
-      try {
-        return new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(document.documentElement.lang || "en", { weekday: "short", timeZone: "UTC" });
-      } catch {
-        return day.slice(0, 3);
-      }
-    },
     check() {
       const f = this.form;
       this.errs = {
-        name: f.name.length > 1 ? "" : t("ly.rd.errName", "Add your name"),
-        email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email) ? "" : t("ly.rd.errEmail", "Add a valid email address"),
-        message: f.message.trim().length > 3 ? "" : t("ly.rd.errMessage", "Write a message"),
+        name: f.name.length > 1 ? "" : t("rr.read.errName", "Add your name"),
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email) ? "" : t("rr.read.errEmail", "Add a valid email address"),
+        message: f.message.trim().length > 3 ? "" : t("rr.read.errMessage", "Write a message"),
       };
       const first = ["name", "email", "message"].find((k) => this.errs[k]);
       if (first) (this.$el.querySelector(`[name="${first}"]`) as HTMLElement | null)?.focus();
@@ -232,6 +220,7 @@ export default {
     send() {
       if (this.busy) return;
       this.failed = "";
+      this.sent = false;
       if (!this.check()) return;
       this.busy = true;
       window.axios
@@ -245,13 +234,13 @@ export default {
         })
         .then(({ data }: any) => {
           if (data?.error) {
-            this.failed = t("ly.rd.failed", "That did not go through. Please try again.");
+            this.failed = t("rr.read.failed", "It did not go through. Please try again.");
             return;
           }
           this.form.message = "";
           this.sent = true;
         })
-        .catch(() => (this.failed = t("ly.rd.failedLater", "That did not go through. Please try again in a moment.")))
+        .catch(() => (this.failed = t("rr.read.failedLater", "It did not go through. Please try again in a moment.")))
         .finally(() => (this.busy = false));
     },
   },

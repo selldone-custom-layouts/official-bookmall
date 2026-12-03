@@ -1,107 +1,86 @@
 <!--
-  Terms of use and Privacy (design/terms-b.html,
-  privacy-b.html; pages-read.js terms / privacy).
+  Reading Room: Terms of use and the Privacy notice (bookmall-design/a/terms.html, privacy.html): the breadcrumb,
+  the title band (the shop's name, the page's title, a line, and the "Sample text" tag while the shop has not
+  written the page), then "On this page" (a sticky index) beside one reading column: the notice that the text is a
+  sample, the text in .rr-prose (each section's number before its heading), and where to ask.
 
-  Terms: the title band ("Terms of use", a line, the sample label), then
-  "On this page" (a sticky index; a folding one on a phone) beside the
-  sections, each with its outlined numeral. Privacy: the title band, "At a
-  glance" (three cards), then every section as a row (its icon and title,
-  the words), and where to ask. The same family, not a copy.
-
-  The text is the shop's own page (Selldone dashboard › Shop › Profile)
-  when it has written one: its headings become the index. Until then sample
-  copy from the shop's own facts, labelled "Sample text — the shop has not
-  written this page yet".
+  The text is the shop's own page (Selldone dashboard › Shop › Profile) when it has written one: its headings become
+  the index. Until then sample copy for a marketplace of booksellers (rd.ts), with the shop's own delivery ways and
+  way to pay where a sentence needs them, shown under the tag and the notice.
 -->
 <template>
-  <div :class="['ly', 'ly-legal', '-' + kind]">
-    <ly-pt :crumbs="[{ label: crumb }]" :lead="lead" :title="title" :art="kind === 'terms' ? 'tart' : 'cookie'" :art2="kind === 'terms' ? 'cake' : 'cupcake'">
-      <ly-sample-tag v-if="!own && !busy" />
-      <p v-else-if="updated" class="art-m">
-        <ly-icon name="cal" /><span>{{ t("ly.rd.updated", "Last updated {date}", { date: updated }) }}</span>
-      </p>
-    </ly-pt>
+  <div class="ly rr-rd rr-lgp">
+    <section :aria-label="title" class="rr-sec rr-rd-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="[{ label: title }]" />
+        <div class="rr-title-band rr-rd-band">
+          <p class="rr-eyebrow"><bdi>{{ name }}</bdi></p>
+          <h1>{{ title }}</h1>
+          <p>{{ lead }}</p>
+          <p v-if="!busy && !own" class="rr-rd-meta">
+            <span class="rr-tag">{{ t("rr.read.sample", "Sample text") }}</span><span>{{ t("rr.read.sampleNot", "The shop has not written this page yet") }}</span>
+          </p>
+          <p v-else-if="updated" class="rr-rd-meta">
+            <span>{{ t("rr.read.updated", "Last updated {date}", { date: updated }) }}</span>
+          </p>
+        </div>
 
-    <section :aria-label="title" class="sec-s">
-      <!-- Terms (the shop's own text, or the sample sections), with the index -->
-      <div v-if="kind === 'terms' || own" class="wrap lg2">
-        <aside v-if="index.length > 1" class="toc">
-          <details class="toc-d" open>
-            <summary>{{ t("ly.rd.onPage", "On this page") }}<ly-icon cls="chev" name="down" /></summary>
-            <ol class="toc-l">
-              <li v-for="(s, i) in index" :key="s.id">
-                <a :aria-current="active === s.id ? 'true' : undefined" :href="'#' + s.id" @click.prevent="jump(s.id)"
-                  ><span class="toc-n">{{ (i < 9 ? "0" : "") + (i + 1) }}</span>{{ s.title }}</a
-                >
+        <div v-if="busy" :aria-label="t('rr.read.loadingPage', 'Loading the page')" class="rr-rd-skel rr-rd-body" role="status"></div>
+        <div v-else :class="['rr-lg', { 'rr-lg-one': index.length < 2 }]">
+          <nav v-if="index.length > 1" :aria-label="t('rr.read.onPage', 'On this page')" class="rr-lg-toc">
+            <p class="rr-eyebrow">{{ t("rr.read.onPage", "On this page") }}</p>
+            <ol>
+              <li v-for="s in index" :key="s.id">
+                <a :aria-current="active === s.id ? 'true' : undefined" :href="'#' + s.id" @click.prevent="jump(s.id)"><bdi>{{ s.title }}</bdi></a>
               </li>
             </ol>
-          </details>
-        </aside>
-        <div v-if="own" ref="own" class="terms art-body ly-own" v-html="ownHtml"></div>
-        <div v-else class="terms">
-          <section v-for="(s, i) in sections" :id="'t' + (i + 1)" :key="i" :aria-labelledby="'th' + (i + 1)" class="tsec">
-            <ly-numeral :n="i + 1" />
-            <div>
-              <h2 :id="'th' + (i + 1)" class="tsec-h">{{ s.title }}</h2>
-              <p>{{ s.text }}</p>
+          </nav>
+          <div class="rr-lg-body">
+            <div v-if="!own" class="rr-lg-notice">
+              <span><rr-icon name="info" :size="19" /></span>
+              <div>
+                <b>{{ t("rr.read.noticeT", "This is sample text.") }}</b
+                >{{ kind === "terms" ? t("rr.read.noticeTerms", "It shows how the terms page looks. The shop’s own terms will replace it.") : t("rr.read.noticePrivacy", "It shows how the privacy page looks. The shop’s own notice will replace it.") }}
+              </div>
             </div>
-          </section>
-        </div>
-      </div>
-
-      <!-- Privacy (the sample): at a glance, the sections, where to ask -->
-      <div v-else class="wrap pv">
-        <div class="pv-glance">
-          <h2 class="h3x">{{ t("ly.rd.glance", "At a glance") }}</h2>
-          <ul class="pv-g">
-            <li v-for="(s, i) in sections.slice(0, 3)" :key="i">
-              <span class="em-ic sm"><ly-icon :name="iconOf(s.icon)" /></span><b>{{ s.title }}</b>
-              <p>{{ s.text }}</p>
-            </li>
-          </ul>
-        </div>
-        <dl class="pv-l">
-          <div v-for="(s, i) in sections" :id="'p' + (i + 1)" :key="i" class="pv-r">
-            <dt>
-              <span class="il-ic"><ly-icon :name="iconOf(s.icon)" /></span>{{ s.title }}
-            </dt>
-            <dd>{{ s.text }}</dd>
+            <div v-if="own" ref="own" class="rr-prose" data-shop-text v-html="ownHtml"></div>
+            <div v-else class="rr-prose">
+              <template v-for="(s, i) in sections" :key="i">
+                <h2 :id="'t' + (i + 1)"><span class="rr-lg-no">{{ (i < 9 ? "0" : "") + (i + 1) }}</span>{{ s.title }}</h2>
+                <p v-for="(p, j) in s.text" :key="i + 'p' + j">{{ p }}</p>
+                <ul v-if="s.list && s.list.length">
+                  <li v-for="(p, j) in s.list" :key="i + 'l' + j">{{ p }}</li>
+                </ul>
+              </template>
+            </div>
+            <div class="rr-lg-foot">
+              <div>
+                <b>{{ kind === "terms" ? t("rr.read.askTerms", "Questions about these terms?") : t("rr.read.askPrivacy", "Questions about your data?") }}</b
+                ><span>{{ t("rr.read.askP", "Write to us and we will answer by email.") }}</span>
+              </div>
+              <div class="rr-lg-foot-b">
+                <router-link :to="{ name: otherRoute }" class="rr-btn rr-btn-outline">{{ kind === "terms" ? t("rr.read.privacyT", "Privacy notice") : t("rr.read.termsT", "Terms of use") }}</router-link>
+                <router-link :to="{ name: contactRoute }" class="rr-btn rr-btn-primary">{{ t("rr.read.contactUs", "Contact us") }}</router-link>
+              </div>
+            </div>
           </div>
-          <div v-if="f.email || f.phone" class="pv-r">
-            <dt>
-              <span class="il-ic"><ly-icon name="mail" /></span>{{ t("ly.rd.contact", "Contact") }}
-            </dt>
-            <dd>
-              {{ t("ly.rd.privAsk", "Questions about privacy:") }}
-              <template v-if="f.email"
-                ><a :href="'mailto:' + f.email">{{ f.email }}</a></template
-              ><template v-if="f.email && f.phone">{{ " " + t("ly.rd.or", "or") + " " }}</template
-              ><template v-if="f.phone"
-                ><a :href="'tel:' + f.phone.replace(/[^\d+]/g, '')" dir="ltr">{{ f.phone }}</a></template
-              >.
-            </dd>
-          </div>
-        </dl>
+        </div>
       </div>
     </section>
   </div>
 </template>
 
 <script lang="ts">
-import LyIcon from "../LyIcon.vue";
-import LyPt from "../ui/LyPt.vue";
-import LyNumeral from "../ui/LyNumeral.vue";
-import LySampleTag from "../ui/LySampleTag.vue";
+import RrIcon from "../room/shell/RrIcon.vue";
+import RdCrumbs from "./RdCrumbs.vue";
 import { money, shopFacts } from "../ly";
 import { ownText, samplePrivacy, sampleTerms, shopName, shopProfile } from "./rd";
 import { currentCurrency } from "../../region-switcher/region";
 import { formatDate, t } from "../../kalio/i18n/kalio-i18n";
 
-const ICONS: Record<string, string> = { doc: "doc", box: "box", user: "user", clock: "clock", grid: "eye", shield: "lock" };
-
 export default {
   name: "LyLegal",
-  components: { LyIcon, LyPt, LyNumeral, LySampleTag },
+  components: { RrIcon, RdCrumbs },
   inject: ["$shop"],
   props: {
     /** "terms" | "privacy" */
@@ -120,16 +99,13 @@ export default {
     name() {
       return shopName(this.shop);
     },
-    crumb() {
-      return this.kind === "terms" ? t("ly.rd.terms", "Terms") : t("ly.rd.privacy", "Privacy");
-    },
     title() {
-      return this.kind === "terms" ? t("ly.rd.termsT", "Terms of use") : t("ly.rd.privacy", "Privacy");
+      return this.kind === "terms" ? t("rr.read.termsT", "Terms of use") : t("rr.read.privacyT", "Privacy notice");
     },
     lead() {
       return this.kind === "terms"
-        ? t("ly.rd.termsLead", "How ordering from {shop} works, in plain words.", { shop: this.name })
-        : t("ly.rd.privLead", "What {shop} keeps about an order, and why.", { shop: this.name });
+        ? t("rr.read.termsLead", "The rules for buying on {shop}, in plain words: who sells to you, how orders, delivery and returns work.", { shop: this.name })
+        : t("rr.read.privLead", "What is collected when you shop on {shop}, why, who sees it, and how to ask for it to be changed or removed.", { shop: this.name });
     },
     own() {
       return ownText(this.profile?.body);
@@ -149,6 +125,13 @@ export default {
       if (this.own) return this.toc;
       return this.sections.map((s: any, i: number) => ({ id: "t" + (i + 1), title: s.title }));
     },
+    otherRoute() {
+      const r = window.$storefront.routes;
+      return this.kind === "terms" ? r.SHOP_PROFILE_PAGE_PRIVACY : r.SHOP_PROFILE_PAGE_TERMS;
+    },
+    contactRoute() {
+      return window.$storefront.routes.SHOP_CONTACT_US;
+    },
   },
 
   created() {
@@ -160,19 +143,12 @@ export default {
     });
   },
 
-  mounted() {
-    this.$nextTick(() => this.follow());
-  },
-
   beforeUnmount() {
     this.io?.disconnect();
   },
 
   methods: {
     t,
-    iconOf(name: string) {
-      return ICONS[name] || "doc";
-    },
     /* The shop's own headings become the index. */
     makeIndex() {
       const root = this.$refs.own as HTMLElement | undefined;
@@ -190,7 +166,8 @@ export default {
     follow() {
       this.io?.disconnect();
       if (!("IntersectionObserver" in window)) return;
-      this.io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (this.active = (e.target as HTMLElement).id)), { rootMargin: "-30% 0px -60% 0px" });
+      if (!this.active && this.index[0]) this.active = this.index[0].id;
+      this.io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (this.active = (e.target as HTMLElement).id)), { rootMargin: "-15% 0px -75% 0px" });
       this.index.forEach((s: any) => {
         const el = document.getElementById(s.id);
         if (el) this.io.observe(el);

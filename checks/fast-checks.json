@@ -80,53 +80,58 @@
   "home_sections": [
     {
       "section": "rr-hero",
-      "variant": "arcade",
+      "variant": "reading",
       "band": false
     },
     {
-      "section": "rr-depts",
-      "variant": "arches",
+      "section": "rr-cats",
+      "variant": "discs",
+      "band": false
+    },
+    {
+      "section": "rr-tagrow",
+      "variant": "new-release",
       "band": false
     },
     {
       "section": "rr-deals",
-      "variant": "tiles",
+      "variant": "bento",
       "band": false
+    },
+    {
+      "section": "rr-formats",
+      "variant": "panels",
+      "band": true
     },
     {
       "section": "rr-sellers",
-      "variant": "fronts",
+      "variant": "wide",
       "band": false
     },
     {
-      "section": "rr-explore",
-      "variant": "tabs",
+      "section": "rr-tagrow",
+      "variant": "book-club",
+      "band": true
+    },
+    {
+      "section": "rr-spot",
+      "variant": "category",
       "band": false
     },
     {
-      "section": "rr-brands",
-      "variant": "wall",
+      "section": "rr-pubs",
+      "variant": "wordmarks",
       "band": false
     },
     {
-      "section": "rr-trust",
+      "section": "rr-gift",
       "variant": "band",
       "band": false
     },
     {
-      "section": "rr-why",
-      "variant": "five",
-      "band": false
-    },
-    {
-      "section": "rr-story",
-      "variant": "photo",
-      "band": true
-    },
-    {
       "section": "rr-journal",
       "variant": "cards",
-      "band": false
+      "band": true
     }
   ],
   "photo_slots": [
@@ -140,15 +145,15 @@
     "spot"
   ],
   "photos": [
-    "col-biography-memoir.webp",
-    "col-business-economics.webp",
-    "col-childrens-books.webp",
+    "col-biography-and-memoir.webp",
+    "col-business-and-economics.webp",
+    "col-children-s-books.webp",
     "col-fiction.webp",
     "col-history.webp",
-    "col-mystery-thriller.webp",
+    "col-mystery-and-thriller.webp",
     "col-romance.webp",
-    "col-sci-fi-fantasy.webp",
-    "col-science-technology.webp",
+    "col-sci-fi-and-fantasy.webp",
+    "col-science-and-technology.webp",
     "col-self-help.webp",
     "contact.webp",
     "empty.webp",

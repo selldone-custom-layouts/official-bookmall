@@ -1,40 +1,36 @@
 <!--
-  A journal card (pages-read.js postCard(), nicdark's blog grid):
-  the cover, the date with the calendar, the title, the post's own
-  description and "Read more". Never "1 min read": the list has no text to
-  count. No cover: the card's plate with the whisk drawing.
+  Reading Room: a journal card (blog.html card()): the cover, the post's date (never a reading time: the list has
+  no text to count), the title, the post's own description and "Read the post". No cover: the scene's calm tint.
+  variant "more": the small card under an article (cover, date, title).
 -->
 <template>
-  <article class="bc">
-    <router-link :to="to" aria-hidden="true" class="bc-ph" tabindex="-1">
-      <img v-if="img" :src="img" :srcset="srcset" alt="" height="1000" loading="lazy" sizes="(max-width: 760px) 46vw, 400px" width="1600" @error="dropSrcset" />
-      <ly-art v-else name="whisk" wrap="ly-bc-art" />
-    </router-link>
-    <div class="bc-tx">
-      <p v-if="post.created_at" class="p-m">
-        <ly-icon name="cal" /><time :datetime="post.created_at">{{ fmtDate(post.created_at) }}</time>
+  <router-link :class="variant === 'more' ? 'rr-ar-post' : 'rr-jr-post'" :to="to">
+    <span class="rr-scene"><img v-if="img" :src="img" alt="" decoding="async" loading="lazy" @error="hide" /></span>
+    <div :class="variant === 'more' ? 'rr-ar-post-b' : 'rr-jr-post-b'">
+      <p v-if="post.created_at" class="rr-jr-meta">
+        <time :datetime="post.created_at">{{ fmtDate(post.created_at) }}</time>
       </p>
-      <h3 class="bc-t">
-        <router-link :to="to">{{ post.title }}</router-link>
-      </h3>
-      <p v-if="post.description" class="bc-d">{{ post.description }}</p>
-      <router-link :to="to" class="qlink">{{ t("ly.rd.readMore", "Read more") }}<ly-icon cls="flip-rtl" name="arrow" /></router-link>
+      <h3><bdi>{{ post.title }}</bdi></h3>
+      <template v-if="variant !== 'more'">
+        <p v-if="post.description" class="rr-jr-post-ex" data-shop-text dir="auto">{{ post.description }}</p>
+        <div class="rr-jr-post-f">
+          <span class="rr-jr-read">{{ t("rr.read.readPost", "Read the post") }}<rr-icon name="arrowRight" :size="15" /></span>
+        </div>
+      </template>
     </div>
-  </article>
+  </router-link>
 </template>
 
 <script>
-import LyIcon from "../LyIcon.vue";
-import LyArt from "../LyArt.vue";
+import RrIcon from "../room/shell/RrIcon.vue";
 import { fmtDate } from "../ly";
 import { postRoute } from "../../kalio/pages/kalio-journal";
-import { dropSrcset, photoSrcset } from "../../kalio/kalio-catalog";
 import { t } from "../../kalio/i18n/kalio-i18n";
 
 export default {
   name: "LyPost",
-  components: { LyIcon, LyArt },
-  props: { post: { type: Object, required: true } },
+  components: { RrIcon },
+  props: { post: { type: Object, required: true }, variant: { type: String, default: "" } },
   computed: {
     to() {
       return postRoute(this.post);
@@ -42,10 +38,13 @@ export default {
     img() {
       return this.post.image ? window.CDN.GET_SHOP_IMAGE_PATH(this.post.image, null) : null;
     },
-    srcset() {
-      return photoSrcset(this.img);
+  },
+  methods: {
+    t,
+    fmtDate,
+    hide(e) {
+      e.target.classList.add("rr-is-missing");
     },
   },
-  methods: { t, fmtDate, dropSrcset },
 };
 </script>

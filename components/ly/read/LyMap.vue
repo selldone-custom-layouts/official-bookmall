@@ -1,15 +1,11 @@
 <!--
-  The counter on a map (Contact; the mockup's map.js draws one
-  city's streets as an illustration). The Layout shows the shop's real place
-  instead, so any bakery gets its own: a static map of the shop's location
-  (Selldone's map service: the dark style in dark mode, the street style in
-  light), the mockup's pin (the shop's letter) in its centre. Without a
-  location or a map key: the map's calm water colour and the pin, nothing
-  invented.
+  A place on a map (the pickup point page): a static map of the place's own location (Selldone's map service: the
+  dark style in dark mode, the street style in light) with a pin (the place's first letter) in its centre. Without
+  a location or a map key: the map's calm ground and the pin, nothing invented.
 -->
 <template>
   <div :class="['ly-map', { '-none': !src }]">
-    <img v-if="src" :alt="t('ly.map.alt', 'Map of the streets around {place}', { place: line || title })" :src="src" class="ly-map__img" loading="lazy" />
+    <img v-if="src" :alt="t('rr.read.mapAlt', 'Map of the streets around {place}', { place: line || title })" :src="src" class="ly-map__img" loading="lazy" />
     <svg aria-hidden="true" class="ly-map__pin" viewBox="-30 -56 60 64">
       <circle class="ly-map__halo" r="26" />
       <path class="ly-map__body" d="M0 0c-9-10-15-17-15-25a15 15 0 0 1 30 0c0 8-6 15-15 25z" />

@@ -13,104 +13,129 @@
   -->
 
 <!--
-  A physical order's page (design/order-b.html, pages-buy.js
-  order): the title band is the parent page's (StorefrontPageBasketOrder);
-  here the progress card (Placed · Baking · On the way · Delivered over
-  Selldone's delivery states, a pickup's "Ready to collect · Collected", and
-  the way · window · fee under it), the pastries with Selldone's sums, how
-  it is paid (LyOrderPay), who receives it (LyOrderReceiver), and the
-  messages beside them (LyOrderChat). The invoice and a share link sit by
-  the pastries. A bank transfer's details, the sellers' own orders, returns
-  and refunds stay Selldone's own, under the cards.
+  Reading Room: a print order's page (bookmall-design/a/order.html). The order head is the parent page's
+  (StorefrontPageBasketOrder). Here: the shipment panel (where the order stands, the progress with a NAME under
+  every mark — a pickup order reads "Ready to collect · Collected", never courier words — the delivery way and its
+  fee, then the books grouped by the seller who sells them, each group under the seller's chip), the messages
+  (LyOrderChat), and beside them the receipt in Selldone's own sums with how it is paid (LyOrderPay) and who
+  receives it (LyOrderReceiver). A bank transfer's details, the sellers' own orders (Selldone's vendor orders, when
+  the order has them), returns and refunds stay Selldone's own, under the shipment.
 -->
 <template>
-  <section :aria-label="t('ly.od.aria', 'Order')" class="sec-s">
-    <div class="wrap od">
-      <div v-if="tone !== 'off'" class="od-tl">
-        <ol :aria-label="t('ly.od.progress', 'Order progress')" class="tl4">
-          <li v-for="(s, i) in steps" :key="s.key" :aria-current="stateOf(i) === 'cur' ? 'step' : undefined" :class="['t', stateOf(i)]">
-            <span class="t-ic"><ly-icon :name="stateOf(i) === 'done' ? 'check' : s.icon" /></span><span class="t-l">{{ s.label }}</span>
-          </li>
-        </ol>
-        <p v-if="wayLine" class="od-line">
-          <ly-icon :name="wayIcon(basket.delivery_info?.type)" /><span
-            ><b>{{ wayLine }}</b>{{ " · " }}{{ basket.delivery_price > 0 ? amount(basket.delivery_price) : t("ly.od.free", "Free") }}</span
-          >
-        </p>
-      </div>
-      <div v-else class="od-tl ly-od-off">
-        <ly-empty :text="t('ly.od.offP', 'Nothing more will happen with it. Write to the bakery if you have a question.')" :title="t('ly.od.offT', 'This order was cancelled')" icon="close" tag="h2" />
-      </div>
-
-      <div class="od-g">
-        <div class="od-main">
-          <div class="od-c">
-            <div class="ly-od-hd">
-              <h2 class="co-h">{{ t("ly.od.pastries", "Pastries") }}</h2>
-              <div class="ly-od-tools">
-                <button :aria-disabled="busy_invoice ? 'true' : undefined" class="qlink" type="button" @click="busy_invoice || downloadInvoice()"><ly-icon name="doc" />{{ t("ly.od.invoice", "Invoice") }}</button>
+  <section :aria-label="t('ly.od.aria', 'Order')" class="rr-ord-sec">
+    <div class="rr-wrap">
+      <div class="rr-ord-grid">
+        <div class="rr-ord-main">
+          <article aria-labelledby="od-state" class="rr-ship">
+            <div class="rr-ship-head">
+              <div class="rr-ship-head-l">
+                <span v-if="wayLine" class="rr-ship-no"><ly-icon :name="isPickup ? 'store' : 'truck'" />{{ wayLine }}{{ " · " }}{{ basket.delivery_price > 0 ? amount(basket.delivery_price) : t("rr.order.free", "Free") }}</span>
+              </div>
+              <div class="rr-ship-tools">
+                <button :aria-disabled="busy_invoice ? 'true' : undefined" class="rr-btn rr-btn-quiet rr-btn-sm" type="button" @click="busy_invoice || downloadInvoice()"><rr-icon name="download" />{{ t("rr.order.invoice", "Invoice (PDF)") }}</button>
                 <s-shop-share-order-button :basket="basket" class="ly-od-share"></s-shop-share-order-button>
               </div>
             </div>
-            <ul class="rc-l">
-              <li v-for="item in basket.items" :key="item.id">
-                <span class="rc-th"><img v-if="image(item)" :src="image(item)" alt="" /></span>
-                <span class="rc-n"
-                  ><router-link :to="productRoute(item.product_id)"><b>{{ item.product?.title }}</b></router-link
-                  ><small>{{ item.count }} × <span class="money">{{ amount(item.price) }}</span><template v-if="size(item)">{{ " · " + size(item) }}</template></small></span
+            <template v-if="tone !== 'off'">
+              <div class="rr-ship-state">
+                <h2 id="od-state">{{ tone === "wait" ? t("rr.order.waiting", "Waiting for payment") : steps[stepAt].label }}</h2>
+                <p v-if="lead">{{ lead }}</p>
+              </div>
+              <ol :aria-label="t('rr.order.progress', 'Order progress')" class="rr-steps">
+                <li v-for="(s, i) in steps" :key="s.key" :aria-current="stateOf(i) === 'cur' ? 'step' : undefined" :class="['rr-step', { 'rr-is-done': stateOf(i) === 'done', 'rr-is-now': stateOf(i) === 'cur' }]">
+                  <span class="rr-step-dot"><ly-icon :name="stateOf(i) === 'done' ? 'check' : s.icon" /></span>
+                  <span class="rr-step-tx"
+                    ><b>{{ s.label }}</b><small v-if="stepDate(s, i)">{{ stepDate(s, i) }}</small></span
+                  >
+                </li>
+              </ol>
+            </template>
+            <div v-else class="rr-ship-state rr-ship-off">
+              <h2 id="od-state">{{ t("rr.order.offT", "This order was cancelled") }}</h2>
+              <p>{{ t("rr.order.offP", "Nothing more will happen with it. Send a message below if you have a question.") }}</p>
+            </div>
+
+            <div v-for="g in groups" :key="g.key" class="rr-ship-items">
+              <div v-if="g.vendor || groups.length > 1" class="rr-ship-seller">
+                <component :is="g.to ? 'router-link' : 'span'" :to="g.to || undefined" class="rr-seller-chip"
+                  ><span class="rr-seller-logo">{{ g.initials }}<img v-if="g.logo" :src="g.logo" alt="" height="26" width="26" @error="$event.target.remove()" @load="$event.target.parentNode.classList.add('rr-is-loaded')" /></span
+                  ><bdi>{{ g.name }}</bdi></component
                 >
-                <span class="rc-v money">{{ amount(item.price * item.count - (item.offer_amount || 0)) }}</span>
-              </li>
-            </ul>
-            <dl class="rc-s">
-              <div>
-                <dt>{{ t("ly.od.full", "Items at full price") }}</dt>
-                <dd class="money">{{ amount(sums.full) }}</dd>
+                <span class="rr-ship-no">{{ t("rr.order.booksN", { one: "{n} book", other: "{n} books" }, { n: g.count }) }}</span>
               </div>
-              <div v-if="sums.save > 0" class="sv">
-                <dt>{{ t("ly.od.savings", "Savings") }}</dt>
-                <dd class="money">−{{ amount(sums.save) }}</dd>
+              <div v-for="item in g.lines" :key="item.id" class="rr-it">
+                <router-link :to="productRoute(item.product_id)" aria-hidden="true" class="rr-mini-plate" tabindex="-1"><img v-if="image(item)" :src="image(item)" alt="" /></router-link>
+                <div class="rr-it-b">
+                  <p class="rr-it-t"><router-link :to="productRoute(item.product_id)">{{ item.product?.title }}</router-link></p>
+                  <p class="rr-it-m">{{ [size(item), t("rr.order.qty", "Qty {n}", { n: item.count })].filter(Boolean).join(" · ") }}</p>
+                </div>
+                <p class="rr-it-p">
+                  <b>{{ amount(item.price * item.count - (item.offer_amount || 0)) }}</b
+                  ><s v-if="item.dis > 0">{{ amount((item.price + item.dis) * item.count) }}</s>
+                </p>
               </div>
-              <div v-if="sums.other > 0.004" class="sv">
-                <dt>{{ t("ly.od.offers", "Offers and codes") }}</dt>
-                <dd class="money">−{{ amount(sums.other) }}</dd>
-              </div>
-              <div>
-                <dt>
-                  {{ t("ly.od.delivery", "Delivery") }}<small v-if="wayName">{{ wayName }}</small>
-                </dt>
-                <dd>{{ basket.delivery_price > 0 ? amount(basket.delivery_price) : t("ly.od.free", "Free") }}</dd>
-              </div>
-              <div v-if="basket.tax > 0">
-                <dt>{{ basket.tax_included ? t("ly.od.taxIn", "Tax (included)") : t("ly.od.tax", "Tax") }}</dt>
-                <dd class="money">{{ amount(basket.tax) }}</dd>
-              </div>
-              <div class="tot">
-                <dt>{{ t("ly.od.total", "Total") }}</dt>
-                <dd class="money">{{ amount(basket.price) }}</dd>
-              </div>
-            </dl>
-          </div>
+            </div>
+          </article>
 
-          <div class="od-two">
-            <ly-order-pay :basket="basket" />
-            <ly-order-receiver :basket="basket" />
-          </div>
-
-          <div v-if="transfers.length" class="od-c ly-od-sd">
-            <h2 class="co-h">{{ t("ly.od.transfer", "Pay by bank transfer") }}</h2>
+          <div v-if="transfers.length" class="rr-ship ly-od-sd">
+            <h2 class="rr-ord-h">{{ t("rr.order.transfer", "Pay by bank transfer") }}</h2>
             <table>
               <tbody>
                 <s-shop-row-customer-pending-payment v-for="tr in transfers" :key="tr.id" :order="basket" :transaction="tr" />
               </tbody>
             </table>
           </div>
-          <s-basket-vendor-orders v-if="basket.vendor_orders?.length" :basket="basket" class="od-c ly-od-sd"></s-basket-vendor-orders>
+          <s-basket-vendor-orders v-if="basket.vendor_orders?.length" :basket="basket" class="rr-ship ly-od-sd"></s-basket-vendor-orders>
           <s-order-basket-return :basket="basket" class="ly-od-sd" />
           <s-shop-customer-order-withdraw :order="basket" :payment="basket.payment" class="ly-od-sd" @request:refresh="$emit('request:refresh')" />
+
+          <ly-order-chat :basket="basket" class="rr-chat" />
         </div>
 
-        <ly-order-chat :basket="basket" />
+        <aside :aria-label="t('rr.order.summary', 'Order summary')" class="rr-ord-side">
+          <div class="rr-side-card">
+            <h2>{{ t("rr.order.receipt", "Receipt") }}</h2>
+            <dl class="rr-receipt">
+              <div>
+                <dt>{{ t("rr.order.itemsN", "Items ({n})", { n: units }) }}</dt>
+                <dd>{{ amount(sums.full) }}</dd>
+              </div>
+              <div v-if="sums.save > 0" class="rr-save">
+                <dt>{{ t("rr.order.savings", "Seller discounts") }}</dt>
+                <dd>−{{ amount(sums.save) }}</dd>
+              </div>
+              <div v-if="sums.other > 0.004" class="rr-save">
+                <dt>{{ t("rr.order.offers", "Offers and codes") }}</dt>
+                <dd>−{{ amount(sums.other) }}</dd>
+              </div>
+              <div>
+                <dt>
+                  {{ isPickup ? t("rr.order.pickup", "Pickup") : t("rr.order.delivery", "Delivery") }}<small v-if="wayName && !isPickup">{{ wayName }}</small>
+                </dt>
+                <dd>{{ basket.delivery_price > 0 ? amount(basket.delivery_price) : t("rr.order.free", "Free") }}</dd>
+              </div>
+              <div v-if="basket.tax > 0">
+                <dt>{{ basket.tax_included ? t("rr.order.taxIn", "Tax (included)") : t("rr.order.tax", "Tax") }}</dt>
+                <dd>{{ amount(basket.tax) }}</dd>
+              </div>
+              <div class="rr-total">
+                <dt>{{ t("rr.order.total", "Total") }}</dt>
+                <dd>{{ amount(basket.price) }}</dd>
+              </div>
+            </dl>
+            <template v-if="groups.length > 1">
+              <p class="rr-eyebrow rr-by-seller">{{ t("rr.order.bySeller", "By seller") }}</p>
+              <dl class="rr-receipt">
+                <div v-for="g in groups" :key="g.key" class="rr-grp">
+                  <dt><bdi>{{ g.name }}</bdi></dt>
+                  <dd>{{ amount(g.sum) }}</dd>
+                </div>
+              </dl>
+            </template>
+            <ly-order-pay :basket="basket" class="rr-side-pay" />
+          </div>
+          <ly-order-receiver :basket="basket" class="rr-side-card rr-side-rcv" />
+        </aside>
       </div>
     </div>
   </section>
@@ -136,7 +161,9 @@ import { t } from "../../../../../components/kalio/i18n/kalio-i18n";
 import { loadDm, wayTitle } from "../../../../../components/ly/ly";
 import { money } from "../../../../../components/region-switcher/region";
 import { isPickupWay, shopWay, wayIcon, wayWindowLine } from "../../../../../components/ly/buy/ly-cart";
-import { orderStep, orderSteps, orderTone } from "../../../../../components/ly/order/od";
+import { orderWords, orderStep, orderSteps, orderTone } from "../../../../../components/ly/order/od";
+import RrIcon from "../../../../../components/ly/room/shell/RrIcon.vue";
+import { loadVendors, market, vendorIcon, vendorInitials, vendorTo } from "../../../../../components/ly/room/rr-market";
 
 /* The size of a variant in words: its volume, weight, pack, colour or style. */
 function sizeOf(variant) {
@@ -157,6 +184,7 @@ export default {
     LyOrderPay,
     LyIcon,
     LyEmpty,
+    RrIcon,
   },
 
   emits: ["request:refresh"],
@@ -174,6 +202,7 @@ export default {
 
       orderType: ProductType.PHYSICAL,
       busy_invoice: false,
+      rr_market: market,
     };
   },
   computed: {
@@ -190,6 +219,33 @@ export default {
     },
     tone() {
       return orderTone(this.basket);
+    },
+    // ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅ Reading Room ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅
+    isPickup() {
+      return isPickupWay(this.basket?.delivery_info);
+    },
+    lead() {
+      return this.tone === "ok" ? orderWords(this.basket) : "";
+    },
+    units() {
+      return (this.basket?.items || []).reduce((n, it) => n + (it.count || 0), 0);
+    },
+    /* The order lines by the seller who sells them (item.vendor_id; 0 is the shop itself). */
+    groups() {
+      const map = new Map();
+      for (const it of this.basket?.items || []) {
+        const id = it.vendor_id || 0;
+        if (!map.has(id)) {
+          const v = id ? (this.rr_market.vendors || []).find((x) => x.id === id) : null;
+          const name = v?.name || this.shop?.title || "";
+          map.set(id, { key: id, vendor: v, name, to: v ? vendorTo(v) : null, logo: v ? vendorIcon(v) : null, initials: vendorInitials({ name }), lines: [], count: 0, sum: 0 });
+        }
+        const g = map.get(id);
+        g.lines.push(it);
+        g.count += it.count || 0;
+        g.sum += (Number(it.price) || 0) * (it.count || 0) - (it.offer_amount || 0);
+      }
+      return [...map.values()];
     },
     currency() {
       return this.basket?.currency;
@@ -219,6 +275,7 @@ export default {
   },
   created() {
     loadDm();
+    loadVendors();
   },
   methods: {
     t,
@@ -228,6 +285,13 @@ export default {
       const at = this.stepAt;
       if (i < at || (i === at && at === this.steps.length - 1)) return "done";
       return i === at ? "cur" : "next";
+    },
+    /* a date under a mark only where the order has one: when it was placed, when it arrived */
+    stepDate(s, i) {
+      const short = (at) => (at ? new Date(String(at).replace(" ", "T")).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short" }) : "");
+      if (i === 0) return short(this.basket?.reserved_at || this.basket?.created_at);
+      if (s.key === "done" && this.stateOf(i) === "done") return short(this.basket?.delivery_at);
+      return "";
     },
     amount(n) {
       return money(Number(n) || 0, this.currency);

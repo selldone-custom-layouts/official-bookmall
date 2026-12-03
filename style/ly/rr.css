@@ -1,11 +1,180 @@
-/* Regent (the marketplace arcade): the shell and the cards.
-   Every colour is the family's (one seed per palette): --ly-act the brand, --ly-dark the deep band, --ly-band /
-   --ly-plate the tints; the product plate is white in light and a light neutral in dark (photos are cut-outs on white).
-   Type: the display serif (Fraunces) in mixed case for names, headings and prices; the text face (Manrope) for
-   everything you read or press. One shape language: circle / pill, --ly-r-pn panels, --ly-r-in parts, and the arch
-   (top corners round) as the one decorative edge. No underlines, flat buttons, hover = colour or ring only (never the
-   words' colour on a coloured surface), focus = one inset ring. */
+/* Bookmall Reading Room: the shell's own rules (header, Browse panel, search suggestions, language · currency panel,
+   phone menu, basket drawer, footer, the styled select). The mockup's classes are in rr-kit.css (generated); this file
+   only holds what the live Layout adds to them: the kit components it reuses (the wordmark, the region chips, the
+   theme row, Selldone's footer parts), the select's button, and the places where the base's own rules would show
+   through. Tokens only (rr-tokens.css); one shape scale; no shadows; focus is the base's inset ring.
+   The block at the end is Regent's older card and type rules, kept only while other files still use those classes. */
 
+/* ── icons ── */
+.ly .rr-ic { flex: none; }
+
+/* ── the header ── */
+/* the mockup's header scrolls away with the page (the base's wrapper was sticky) */
+.ly.ly-hdrwrap.rr-hdwrap { position: relative; top: auto; z-index: 50; background: var(--surface); }
+.ly .rr-hd { color: var(--ink); }
+.ly .skip.rr-btn { background: var(--brand); color: var(--on-brand); }
+/* the wordmark: the shop's live title (LyLogo) in the mockup's size */
+.ly .rr-logo:hover { color: var(--ink); }
+.ly .rr-logo .ly-wm { display: block; padding: 0; color: inherit; }
+.ly .rr-logo .ly-wm .wm-name { display: block; font: 600 25px/1 var(--serif); font-optical-sizing: auto; letter-spacing: -0.02em; color: inherit; white-space: nowrap; }
+.ly .rr-logo .ly-wm .wm-sub, .ly .rr-logo .ly-wm .wm-dot { display: none; }
+.ly .rr-logo-mark svg { stroke-linecap: butt; }
+.ly .rr-hd-strip-r > a:hover { color: var(--ink); }
+.ly .rr-hd-act:hover { color: var(--ink); }
+.ly .rr-hd-link:hover { color: var(--accent); }
+.ly .rr-hd-browse:hover { color: var(--ink); }
+.ly .rr-hd-browse[aria-expanded="true"]:hover { color: var(--on-brand); }
+
+/* the category select inside the search pill (RrSelect) */
+/* (the kit hides the select at 960px and narrower) */
+@media (min-width: 961px) { .ly .rr-hd-scope.rr-select { display: flex; align-items: center; flex: none; height: 100%; } }
+.ly .rr-hd-scope .rr-select-btn {
+  width: 210px; height: 100%; border: 0; background: transparent; border-radius: var(--r-pill);
+  padding-block: 0; padding-inline: 22px 44px; font: 500 13.5px/1 var(--sans); color: var(--ink);
+}
+.ly .rr-hd-scope .rr-select-btn:hover, .ly .rr-hd-scope.rr-is-open .rr-select-btn { box-shadow: none; }
+.ly .rr-hd-search .rr-hd-scope.rr-is-open .rr-select-btn, .ly .rr-hd-search .rr-hd-scope .rr-select-btn:focus-visible { box-shadow: none; }
+.ly .rr-hd-scope + .rr-hd-q { border-inline-start: 1px solid var(--line); border-left-width: 0; border-inline-start-width: 1px; }
+.ly .rr-hd-q { outline: none; }
+
+/* search suggestions */
+.ly .rr-suggest { text-align: start; }
+.ly .rr-sg-tx { display: block; min-width: 0; }
+.ly .rr-sg-t, .ly .rr-sg-tx .rr-sg-s { display: block; }
+.ly .rr-sg-item:hover, .ly .rr-sg-item.rr-is-active { color: var(--ink); }
+.ly .rr-sg-tip { margin-top: 4px; }
+.ly .rr-sg-p { color: var(--ink); }
+
+/* Browse: without photos the categories take the whole panel */
+.ly .rr-mega-in.rr-no-pics { grid-template-columns: minmax(0, 1fr); }
+.ly .rr-mega-in.rr-no-pics .rr-mega-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ly .rr-mega-pics.rr-n1 { grid-template-columns: minmax(0, 1fr); }
+.ly .rr-mega-pics.rr-n2 { grid-template-rows: minmax(0, 1fr); }
+.ly .rr-mega-pics.rr-n2 .rr-mega-pic:first-child { grid-row: auto; }
+.ly .rr-mega-cat .rr-go, .ly .rr-pm-row .rr-go { margin-inline-start: auto; margin-left: auto; }
+@media (max-width: 1100px) { .ly .rr-mega-in.rr-no-pics .rr-mega-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── the language · currency panel: the region-switcher kit's chips in the mockup's pop panel ── */
+.ly .rgp.rr-rgp {
+  width: 300px; padding: 20px; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--r-panel); box-shadow: none; font-size: 14px;
+}
+.ly .rgp.rr-rgp .rs-chips__t, .ly .rgp.rr-rgp .rs-chips__t:first-child, .ly .rr-rgsheet .rs-chips__t {
+  display: block; margin: 0 0 10px; font: 600 12px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.ly .rr-rgp .rs-chips__row + .rs-chips__t, .ly .rr-rgsheet .rs-chips__row + .rs-chips__t { margin-top: 18px; }
+.ly .rr-rgp .rs-chips__row, .ly .rr-rgsheet .rs-chips__row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* the kit's chip sets its own ground and words with !important: the mockup's pill chip needs the same weight */
+.ly .rr-rgp .rs-chip, .ly .rr-rgsheet .rs-chip {
+  gap: 6px; height: 36px; min-height: 36px; padding: 0 16px; border-radius: var(--r-pill);
+  background: var(--surface) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 13.5px/1 var(--sans); transition: background-color .15s, color .15s;
+}
+.ly .rr-rgp .rs-chip:hover, .ly .rr-rgsheet .rs-chip:hover { background: var(--f-50) !important; box-shadow: inset 0 0 0 1px var(--f-300); }
+.ly .rr-rgp .rs-chip.-on, .ly .rr-rgsheet .rs-chip.-on { background: var(--brand) !important; color: var(--on-brand) !important; box-shadow: none; }
+.ly .rr-rgp .rs-chip small, .ly .rr-rgsheet .rs-chip small { margin-inline-start: 4px; color: inherit; font: inherit; opacity: .8; }
+.ly .rr-rgp .rs-chips__note, .ly .rr-rgsheet .rs-chips__note, .ly .rr-rgp .rgp-note, .ly .rr-rgsheet .rgp-note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ly .ly-sheet.rs-sheet.rr-rgsheet { background: var(--surface); border-radius: var(--r-panel) var(--r-panel) 0 0; }
+.ly .rr-rgsheet .rr-btn-block { margin-top: 18px; }
+
+/* ── the phone menu ── */
+.ly .rr-pmenu { overscroll-behavior: contain; color: var(--ink); }
+.ly .rr-pm-row { text-align: start; }
+.ly .rr-pm-row:hover { color: var(--ink); }
+.ly .rr-pm-v { margin-inline-start: auto; }
+.ly .rr-pm-chips .rr-chip:hover { color: var(--ink); }
+
+/* ── the basket drawer ── */
+.ly .rr-drawer { color: var(--ink); }
+.ly .rr-drawer-head .rr-icon-btn { margin-inline-start: auto; margin-left: auto; }
+.ly .rr-dr-by { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; min-width: 0; }
+.ly .rr-dr-seller .rr-seller-chip:hover { color: var(--ink); }
+.ly .rr-dr-main, .ly .rr-dr-tx { min-width: 0; }
+.ly .rr-dr-t { overflow-wrap: anywhere; }
+.ly .rr-dr-p { text-align: end; }
+.ly .rr-dr-note { margin-top: 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.ly .rr-drawer-btns .rr-btn { padding-inline: 12px; }
+.ly .rr-drawer-btns .rr-btn-quiet:hover { color: var(--ink); }
+.ly .rr-drawer .rr-btn-primary:hover, .ly .rr-rgsheet .rr-btn-primary:hover { color: var(--on-brand); }
+.ly .rr-drawer-body { overscroll-behavior: contain; }
+
+/* ── the styled select (components/ly/room/ui/RrSelect.vue) ── */
+.ly .rr-select-btn {
+  display: flex; align-items: center; width: 100%; height: 46px; padding-block: 0; padding-inline: 18px 46px;
+  border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 400 15px/1.2 var(--sans); text-align: start; cursor: pointer; transition: border-color .15s;
+}
+.ly .rr-select-btn:hover { border-color: var(--f-300); }
+.ly .rr-select-btn:focus-visible, .ly .rr-select.rr-is-open .rr-select-btn { box-shadow: inset 0 0 0 2px var(--accent); border-color: transparent; }
+.ly .rr-select-v { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ly .rr-select-pill .rr-select-btn { height: 40px; font-size: 14px; font-weight: 500; }
+.ly .rr-select::after { transition: transform .2s; }
+.ly .rr-select.rr-is-open::after { transform: rotate(180deg); }
+/* the menu's own wrapper on <body>: it holds only the fixed menu */
+.ly.rr-selhost { position: static; height: 0; background: transparent; }
+.ly .rr-bm-selmenu { max-width: calc(100% - 16px); }
+.ly .rr-bm-selmenu [role="option"] { overflow: hidden; text-overflow: ellipsis; }
+
+/* ── the footer ── */
+/* the footer's rounded corners show what is above it: the page's ground, or the tint when the page ends on a band */
+.ly.ly-ftrwrap.rr-ftwrap { padding-top: 0; background: var(--bg); }
+.ly.ly-ftrwrap.rr-ftwrap.rr-above-tint { background: var(--f-50); }
+.ly .rr-ft { --foot-btn: var(--brand); --foot-btn-2: var(--brand-2); --ts-ring: var(--foot-ink); }
+.ly .rr-ft a:hover { color: var(--foot-ink); }
+.ly .rr-ft-brand .rr-logo, .ly .rr-ft-brand .rr-logo:hover { color: var(--foot-ink); }
+.ly .rr-ft-brand .rr-logo-mark { color: var(--on-brand); }
+.ly .rr-ft-col h3 { font-family: var(--sans); }
+/* without a newsletter line the columns are the panel's first row: the panel's own top padding is enough */
+.ly .rr-ft .rr-ft-cols:first-child { padding-top: 4px; }
+@media (min-width: 1101px) {
+  .ly .rr-ft-cols.rr-ft-n2 { grid-template-columns: 1.4fr repeat(2, minmax(0, 1fr)); }
+  .ly .rr-ft-cols.rr-ft-n3 { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
+}
+/* the Theme row: the theme-switcher kit's row, its words and rings readable on the footer's ground */
+.ly .rr-ft-theme {
+  --ts-ink: var(--foot-ink); --ts-muted: var(--foot-muted); --ts-line: var(--foot-line); --ts-ring: var(--foot-ink);
+  border-top: 1px solid var(--foot-line);
+}
+.ly .rr-ft-theme .dts-in { padding-block: 22px; }
+.ly .rr-ft-theme .dts-in .ts-row { --ts-ring: var(--foot-ink); }
+/* the copyright row */
+.ly .rr-ft .rr-ft-base {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+  padding: 18px 0 26px; border-top: 1px solid var(--foot-line);
+  font: 400 13px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--foot-muted);
+}
+.ly .rr-ft .rr-ft-base nav { display: flex; flex-wrap: wrap; gap: 4px; margin-inline: -10px; }
+.ly .rr-ft .rr-ft-base nav a { padding: 6px 10px; border-radius: var(--r-pill); color: var(--foot-muted); }
+.ly .rr-ft .rr-ft-base nav a + a::before { display: none; }
+.ly .rr-ft .rr-ft-base nav a:hover { background: var(--foot-field); color: var(--foot-ink) !important; }
+.ly .rr-ft .rr-ft-base .ly-gdpr, .ly .rr-ft .rr-ft-base .ly-gdpr .v-btn, .ly .rr-ft .rr-ft-base .ly-made, .ly .rr-ft .rr-ft-base .ly-made a,
+.ly .rr-ft .rr-ft-base .ly-made .v-btn, .ly .rr-ft .rr-ft-base .ly-social .v-btn {
+  color: var(--foot-muted) !important; font: 400 13px/1.4 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+
+/* ── phone ── */
+@media (max-width: 760px) {
+  .ly .rr-logo .ly-wm .wm-name { font-size: 23px; }
+  .ly .rr-hd-burger { margin-inline-start: -8px; }
+  .ly .rr-hd-acts { margin-inline-end: -8px; }
+  .ly .rr-hd-go { margin-inline-end: 5px; }
+  .ly .rr-ft .rr-ft-base { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .ly .rr-logo .ly-wm .wm-name { font-size: 21px; }
+}
+
+/* ── the app around the Layout ── */
+/* the merchant's own top menu is drawn by the header (its categories are the Browse panel), so Selldone's second
+   menu bar under the header is not shown */
+.v-application .s--storefront-top-menu { display: none !important; }
+/* the app's ground is the page's (Selldone paints it with the shop's theme colour, which showed around the footer) */
+html .v-application:has(.ly-hdrwrap) { background: var(--ly-bg) !important; }
+
+/* ━━━━━━━━━━━━ Regent's older rules, kept while other files still use these classes ━━━━━━━━━━━━
+   (LyCard.vue, RrMoney.vue, LyProductOverview.vue, LyListing.vue, the home sections, rr-home.css and the rr-legacy-*
+   stylesheets). Not the shell's; remove each with the file that stops using it. The row card is scoped to its <a>
+   so it does not restyle the mockup's .rr-row scroller. */
 .ly { --rr-plate: #ffffff; --rr-on-dark: var(--ly-dark-ink); --rr-hi: var(--ly-act-dk); --rr-deep: var(--ly-dark); --rr-deep-2: var(--ly-dark-2); }
 /* dark mode: the product plate is a light neutral; the deep panels take the family's lifted dark so they stand off
    the dark page (the footer keeps the darkest) */
@@ -42,149 +211,6 @@ html.ly-dark .ly, html.ly-dark.ly { --rr-plate: color-mix(in oklab, var(--ly-tin
 .ly .rr-pr .was { color: var(--ly-muted); font-size: 14px; }
 .ly .rr-pr.sm .rr-money { font-size: 23px; }
 .ly .rr-pr.lg .rr-money { font-size: 44px; }
-
-/* ── the service strip (family dark) ── */
-.ly .rr-util { background: var(--ly-dark); color: var(--rr-on-dark); font: 600 12.5px/1.2 var(--ly-sans); letter-spacing: .01em; position: relative; z-index: 52; }
-.ly .rr-util-in { display: flex; align-items: center; justify-content: space-between; min-height: 38px; gap: 16px; }
-.ly .rr-perks { display: flex; gap: 24px; min-width: 0; }
-.ly .rr-perks li, .ly .rr-util-r a { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.ly .rr-util .i { width: 15px; height: 15px; }
-.ly .rr-perks .i { color: var(--rr-hi); }
-.ly .rr-util-r { display: flex; align-items: center; gap: 20px; }
-.ly .rr-util-r a { color: var(--rr-on-dark); }
-.ly .rr-util-r a:hover, .ly .rr-region:hover { color: var(--rr-hi); }
-.ly .rr-region { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; color: var(--rr-on-dark); font: inherit; letter-spacing: inherit; box-shadow: inset 0 0 0 1px var(--ly-dark-line); }
-.ly .rr-region .chev { width: 13px; height: 13px; }
-
-/* ── the header ── */
-.ly .rr-head { border-bottom: 0; box-shadow: 0 1px 0 var(--ly-line); }
-.ly .rr-head-in { display: flex; align-items: center; gap: 26px; min-height: 84px; }
-.ly .rr-head .menu-btn { display: none; }
-.ly .rr-ib { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ly-hdr-ink); }
-.ly .rr-ib .i { width: 22px; height: 22px; }
-.ly .rr-ib:hover { background: var(--ly-band); }
-.ly .rr-logo { display: inline-flex; align-items: center; gap: 12px; flex: none; color: var(--ly-hdr-ink); }
-.ly .rr-logo:hover { color: var(--ly-hdr-ink); }
-/* the arch mark: the shop's doorway (the one decorative edge, in small) */
-.ly .rr-mark { display: grid; place-items: center; width: 40px; height: 48px; padding-top: 6px; border-radius: 999px 999px var(--ly-r-in) var(--ly-r-in); background: var(--ly-act); color: var(--ly-act-on); flex: none; }
-.ly .rr-mark .i { width: 22px; height: 22px; }
-.ly .rr-logo .wm, .ly .rr-logo .ly-logo { color: inherit; }
-.ly .rr-search { position: relative; flex: 1; max-width: 680px; margin-inline: auto; }
-.ly .rr-sf { display: flex; align-items: center; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--ly-line-2); background: var(--ly-band); padding: 4px; }
-.ly .rr-sf:focus-within { box-shadow: inset 0 0 0 2px var(--ly-act); background: var(--ly-paper); }
-.ly .rr-sf input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 18px; min-height: 44px; font-size: 15px; color: var(--ly-ink); }
-.ly .rr-sf input::placeholder { color: var(--ly-muted); opacity: 1; }
-.ly .rr-sf input:focus-visible { box-shadow: none; }
-.ly .rr-sf input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.ly .rr-sgo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ly-act); color: var(--ly-act-on); }
-.ly .rr-sgo:hover { background: var(--ly-act-deep); color: var(--ly-act-on); }
-.ly .rr-sgo .i { width: 18px; height: 18px; }
-.ly .rr-sout { position: absolute; inset-inline: 0; top: calc(100% + 8px); z-index: 70; padding: 10px; background: var(--ly-paper); color: var(--ly-ink); border-radius: var(--ly-r-pn); box-shadow: 0 24px 50px rgba(0, 0, 0, .16), inset 0 0 0 1px var(--ly-line); }
-.ly .rr-sout .srch-list { grid-template-columns: 1fr; gap: 2px; }
-.ly .rr-sout .srch-list .th { background: var(--rr-plate); }
-.ly .rr-sout .srch-list a.hl { background: var(--ly-band); }
-.ly .rr-sout .srch-list .money { font-weight: 700; white-space: nowrap; }
-.ly .rr-sout .srch-hint { padding: 8px; }
-.ly .rr-sout .srch-all { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 10px 8px 4px; border-top: 1px solid var(--ly-line); font-weight: 700; color: var(--ly-act-text); }
-.ly .rr-sout .srch-all .i { width: 16px; height: 16px; }
-.ly .rr-acct, .ly .rr-cart { display: flex; align-items: center; gap: 10px; color: var(--ly-hdr-ink); text-align: start; flex: none; }
-.ly .rr-acct:hover, .ly .rr-cart:hover { color: var(--ly-act-text); }
-.ly .rr-acct > .i { width: 24px; height: 24px; }
-.ly .rr-acct-t, .ly .rr-cart-t { display: flex; flex-direction: column; line-height: 1.2; }
-.ly .rr-acct b, .ly .rr-cart b { font: 700 14.5px/1.2 var(--ly-sans); }
-.ly .rr-acct small, .ly .rr-cart small { font-size: 12px; color: var(--ly-muted); }
-.ly .rr-cart-i { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ly-band); }
-.ly .rr-cart:hover .rr-cart-i { background: var(--ly-plate); }
-.ly .rr-cart-i .i { width: 24px; height: 24px; }
-.ly .rr-cart .count { top: -2px; inset-inline-end: -4px; }
-
-/* the navigation row */
-.ly .rr-nav { position: relative; border-top: 1px solid var(--ly-line); }
-.ly .rr-nav-in { display: flex; align-items: center; gap: 10px; min-height: 54px; }
-.ly .rr-all { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ly-dark); color: var(--rr-on-dark); font: 700 14.5px/1 var(--ly-sans); white-space: nowrap; }
-.ly .rr-all:hover, .ly .rr-all[aria-expanded="true"] { background: var(--ly-act); color: var(--ly-act-on); }
-.ly .rr-all .i { width: 18px; height: 18px; }
-.ly .rr-all .chev { width: 14px; height: 14px; }
-.ly .rr-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; font: 700 14px/1 var(--ly-sans); background: var(--ly-band); color: var(--ly-act-text); white-space: nowrap; }
-.ly .rr-pill .i { width: 16px; height: 16px; }
-.ly .rr-pill:hover { background: var(--ly-plate); color: var(--ly-act-text); }
-.ly .rr-pill.deals, .ly .rr-pill.new { background: var(--ly-band); color: var(--ly-act-text); }
-.ly .rr-pill.deals:hover, .ly .rr-pill.new:hover { background: var(--ly-plate); color: var(--ly-act-text); }
-.ly .rr-depts { display: flex; flex-wrap: wrap; height: 40px; gap: 2px; margin-inline-start: 6px; overflow: hidden; flex: 1; min-width: 0; }
-.ly .rr-depts a, .ly .rr-alld { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; font: 600 14.5px/1 var(--ly-sans); white-space: nowrap; color: var(--ly-hdr-ink); }
-.ly .rr-depts a:hover, .ly .rr-depts a[aria-current="page"], .ly .rr-alld:hover { background: var(--ly-band); color: var(--ly-act-text); }
-.ly .rr-alld { flex: none; }
-
-/* the mega menu and the brands menu */
-.ly .rr-nav .dd { position: absolute; inset-inline: 0; top: 100%; width: auto; padding: 0; margin: 0; background: transparent; border: 0; box-shadow: none; display: block; z-index: 60; }
-.ly .rr-nav .dd::before { display: none; }
-.ly .rr-mega-in, .ly .rr-brands-in { background: var(--ly-paper); color: var(--ly-ink); border-radius: var(--ly-r-pn); box-shadow: 0 24px 50px rgba(0, 0, 0, .16), inset 0 0 0 1px var(--ly-line); }
-.ly .rr-mega-in { display: grid; grid-template-columns: 300px minmax(0, 1fr); padding-inline: 0; max-width: calc(var(--ly-wrap) - 2 * var(--ly-gut)); }
-.ly .rr-mega-l { padding: 10px; border-inline-end: 1px solid var(--ly-line); max-height: min(70vh, 640px); overflow: auto; scrollbar-width: thin; }
-.ly .rr-mega-l button { display: grid; grid-template-columns: 36px 1fr 16px; gap: 10px; align-items: center; width: 100%; padding: 6px 10px; border-radius: var(--ly-r-in); text-align: start; font-weight: 600; font-size: 14px; line-height: 1.3; }
-.ly .rr-mega-l .rr-pic { width: 36px; padding: 0; border-radius: 50%; }
-.ly .rr-mega-l .rr-pic img { object-fit: cover; }
-.ly .rr-mega-l .chev { width: 16px; height: 16px; color: var(--ly-muted); }
-.ly .rr-mega-l button[aria-pressed="true"], .ly .rr-mega-l button:hover { background: var(--ly-band); color: var(--ly-act-text); }
-.ly .rr-mega-r { padding: 22px 26px; display: grid; gap: 18px; align-content: start; }
-.ly .rr-mega-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ly .rr-mega-t { font: 600 28px/1.1 var(--ly-serif); letter-spacing: -.01em; }
-.ly .rr-mega-q { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.ly .rr-mega-k { font: 700 12px/1.3 var(--ly-sans); text-transform: uppercase; letter-spacing: .1em; color: var(--ly-muted); margin-bottom: 6px; }
-.ly .rr-mega-q a { display: block; padding: 4px 0; font-size: 14px; line-height: 1.35; }
-.ly .rr-mega-q a:hover { color: var(--ly-act-text); }
-.ly .rr-mega-p { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.ly .rr-mega-p a { display: grid; gap: 4px; font-size: 13px; line-height: 1.3; align-content: start; }
-.ly .rr-mega-p .rr-pic { box-shadow: inset 0 0 0 1px var(--ly-line); }
-.ly .rr-mega-pt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ly .rr-mega-p b { font-weight: 700; color: var(--ly-ink); }
-.ly .rr-mega-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.ly .rr-mega-kids a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border-radius: var(--ly-r-in); font-weight: 600; font-size: 14px; line-height: 1.3; }
-.ly .rr-mega-kids a:hover { background: var(--ly-band); color: var(--ly-act-text); }
-.ly .rr-mega-kids .rr-pic { width: 44px; height: 54px; aspect-ratio: auto; padding: 0; border-radius: 999px 999px var(--ly-r-in) var(--ly-r-in); }
-.ly .rr-mega-kids .rr-pic img { object-fit: cover; }
-.ly .rr-brands-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 14px; max-width: calc(var(--ly-wrap) - 2 * var(--ly-gut)); }
-@media (max-width: 1200px) { .ly .rr-brands-in { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.ly .rr-brands-in a { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; padding: 8px; border-radius: var(--ly-r-in); }
-.ly .rr-brands-in a:hover { background: var(--ly-band); }
-.ly .rr-brands-in .rr-pic { width: 46px; padding: 3px; box-shadow: inset 0 0 0 1px var(--ly-line); }
-.ly .rr-brand-n { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.ly .rr-brand-n b { font: italic 500 19px/1.15 var(--ly-serif); }
-.ly .rr-brand-n small { color: var(--ly-muted); font-size: 12.5px; }
-.ly .rr-brands-in a.rr-brands-all { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 62px; border-radius: 999px; background: var(--ly-act); color: var(--ly-act-on); font-weight: 700; font-size: 15px; }
-.ly .rr-brands-in a.rr-brands-all:hover { background: var(--ly-act-deep, var(--ly-act)); color: var(--ly-act-on); filter: brightness(1.08); }
-.ly .rr-brands-all .i { width: 18px; height: 18px; }
-
-/* the phone menu */
-.ly .rr-menu-top { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px 4px; }
-.ly .rr-menu-h { font: 700 12px/1.4 var(--ly-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ly-muted); padding: 18px 24px 6px; }
-.ly .rr-menu .pn-list a { font: 600 16px/1.3 var(--ly-sans); }
-.ly .rr-menu .pn-list .th { background: var(--rr-plate); }
-.ly .rr-menu-links { padding: 0 12px; }
-.ly .rr-menu-links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--ly-r-in); font-weight: 600; }
-.ly .rr-menu-links a:hover { background: var(--ly-band); }
-.ly .rr-menu-links .i { width: 20px; height: 20px; color: var(--ly-act-text); }
-.ly .rr-menu-rg { margin: 12px 12px 24px; }
-
-/* ── the footer ── */
-.ly .rr-foot { background: var(--ly-dark); color: var(--rr-on-dark); margin-top: 0; }
-.ly .rr-foot-svc { background: var(--ly-band); color: var(--ly-ink); }
-.ly .rr-svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; padding-block: 22px; }
-.ly .rr-svc > div { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; }
-.ly .rr-svc span { display: flex; flex-direction: column; line-height: 1.3; }
-.ly .rr-svc b { font: 600 18px/1.2 var(--ly-serif); letter-spacing: -.005em; }
-.ly .rr-svc small { font-size: 13px; color: var(--ly-muted); }
-.ly .rr-svc .i { width: 28px; height: 28px; color: var(--ly-act-text); }
-.ly .rr-foot-in { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-block: 52px 36px; }
-.ly .rr-foot-brand p { margin-top: 16px; color: var(--ly-dark-muted); font-size: 14px; line-height: 1.65; max-width: 36ch; }
-.ly .rr-foot .rr-logo { color: var(--rr-on-dark); }
-.ly .rr-foot .rr-mark { background: var(--rr-on-dark); color: var(--ly-dark); }
-.ly .rr-foot .ftr-wm { font: var(--ly-wm-style) var(--ly-wm-weight) 30px/1 var(--ly-wm-font); letter-spacing: var(--ly-wm-track); }
-.ly .rr-foot .ftr-col h3 { font: 600 19px/1.2 var(--ly-serif); letter-spacing: -.005em; color: var(--rr-on-dark); margin-bottom: 12px; }
-.ly .rr-foot .ftr-l { display: grid; gap: 9px; font-size: 14px; }
-.ly .rr-foot .ftr-l a { color: var(--ly-dark-muted); }
-.ly .rr-foot .ftr-l a:hover { color: var(--rr-hi); }
-.ly .rr-foot .ftr-bot { background: color-mix(in oklab, var(--ly-dark) 82%, #000); text-transform: none; letter-spacing: 0; font: 500 13px/1.4 var(--ly-sans); color: var(--ly-dark-muted); }
 
 /* ── the cards ── */
 .ly .pc.rr-card { transition: none; position: relative; display: flex; flex-direction: column; gap: 7px; padding: 12px 12px 14px; border-radius: var(--ly-r-pn); background: var(--ly-paper); box-shadow: inset 0 0 0 1px var(--ly-line); container-type: inline-size; min-width: 0; }
@@ -224,63 +250,20 @@ html.ly-dark .ly, html.ly-dark.ly { --rr-plate: color-mix(in oklab, var(--ly-tin
 @container (max-width: 250px) { .ly .rr-hc-g { grid-template-columns: 1fr; } .ly .rr-hc-g .rr-pic { width: 70%; margin-inline: auto; } }
 
 /* the row card (popular list, mega menu) */
-.ly .rr-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--ly-line); color: var(--ly-ink); }
-.ly .rr-row:last-child { border-bottom: 0; }
-.ly .rr-row .rr-pic { width: 52px; padding: 3px; }
+.ly a.rr-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--ly-line); color: var(--ly-ink); }
+.ly a.rr-row:last-child { border-bottom: 0; }
+.ly a.rr-row .rr-pic { width: 52px; padding: 3px; }
 .ly .rr-row-b { display: grid; gap: 2px; font-size: 13px; font-weight: 600; line-height: 1.3; min-width: 0; }
 .ly .rr-row-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ly .rr-row:hover .rr-row-t { color: var(--ly-act-text); }
+.ly a.rr-row:hover .rr-row-t { color: var(--ly-act-text); }
 .ly .rr-row-p { display: flex; gap: 8px; align-items: center; }
 .ly .rr-row-p .rr-money { font-size: 19px; color: var(--ly-act-text); }
 
-/* ── widths ── */
-@media (max-width: 1300px) {
-  .ly .rr-acct-t { display: none; }
-}
-@media (max-width: 1100px) {
-  .ly .rr-alld { display: none; }
-  .ly .rr-cart-t { display: none; }
-}
-@media (max-width: 979px) {
-  .ly .rr-hide-sm { display: none !important; }
-  .ly .rr-head .menu-btn { display: inline-grid; margin-inline-start: -10px; }
-  .ly .rr-head-in { min-height: 64px; gap: 8px 10px; flex-wrap: wrap; padding-block: 10px; }
-  .ly .rr-search { order: 5; flex-basis: 100%; max-width: none; }
-  .ly .rr-logo { margin-inline-end: auto; }
-  .ly .rr-mark { width: 32px; height: 40px; padding-top: 5px; }
-  .ly .rr-mark .i { width: 18px; height: 18px; }
-  .ly .rr-nav { display: none; }
-  .ly .rr-perks { gap: 14px; }
-  .ly .rr-foot-in { grid-template-columns: 1fr 1fr; }
-  .ly .rr-foot-brand { grid-column: 1 / -1; }
-}
-@media (max-width: 560px) {
-  .ly .rr-util { font-size: 12px; }
-  .ly .rr-perks li:nth-child(n + 2) { display: none; }
-  .ly .rr-foot-in { grid-template-columns: 1fr; }
-}
+/* buttons of the base (.btn): the text face in sentence case */
 
-/* the merchant's own top menu is drawn by Regent's header (its links sit in the service strip, its category menu is
-   the Departments menu), so Selldone's second menu bar under the header is not shown */
-.v-application .s--storefront-top-menu { display: none !important; }
-@media (max-width: 1240px) { .ly .rr-hide-md { display: none !important; } }
-
-/* buttons: the text face in sentence case (the base sets small spaced capitals) */
 .ly .btn, .ly-layers .btn { text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 15px; }
 .ly .btn.sm { font-size: 14px; }
 .ly .eyebrow, .ly .pt-e { letter-spacing: .14em; }
 
-/* the footer's service band: a few ways and "Every delivery way" */
-.ly .rr-svc > .rr-svc-all { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; padding: 8px 12px; margin: -8px -12px; border-radius: var(--ly-r-in); color: var(--ly-ink); }
-.ly .rr-svc > .rr-svc-all:hover { background: var(--ly-plate); color: var(--ly-ink); }
-/* the space above the footer is the page's own (padding on the wrap: a margin showed the app's ground) */
-.ly.ly-ftrwrap { padding-top: 72px; }
-/* Brands beside Departments: the lighter pill, so only one dark control leads the row */
-.ly .rr-all.rr-brands-btn { background: var(--ly-band); color: var(--ly-act-text); }
-.ly .rr-all.rr-brands-btn:hover, .ly .rr-all.rr-brands-btn[aria-expanded="true"] { background: var(--ly-plate); color: var(--ly-act-text); }
-
-/* the app's ground is the page's (Selldone paints it with the shop's theme colour, which showed in the space above
-   the footer) */
-html .v-application:has(.ly-hdrwrap) { background: var(--ly-bg) !important; }
 /* a little air between a horizontal card's name and its photo (a font swap could make them touch) */
 .ly .rr-hc-g { margin-top: 6px; }

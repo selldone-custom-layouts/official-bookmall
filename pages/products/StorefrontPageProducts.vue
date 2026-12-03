@@ -18,17 +18,18 @@
   (StorefrontSeo) and never starts on Selldone's Insta view.
 -->
 <template>
-  <div class="nx-shop-page ly-shop-page">
+  <div :style="hold ? { minHeight: hold + 'px' } : null" class="nx-shop-page ly-shop-page">
     <slot name="header" :center="true"></slot>
     <ly-home v-if="show_home" />
     <ly-listing
       v-else
-      :key="'ls-' + (category_name || '') + '|' + search_query + '|' + (deals_page ? 1 : 0) + '|' + ($route.query.brand || '') + '|' + ($route.query.price || '') + '|' + ($route.query.kit || '') + '|' + ($route.query.f || '')"
+      :key="listing_key"
       :category-name="category_name"
       :deals="deals_page"
       :initial-sort="String($route.query.sort || '')"
       :search="search_query"
       @fetched="updateProductsSeo"
+      @ready="hold = 0"
     />
   </div>
 </template>
@@ -40,7 +41,9 @@ import { StorefrontSeo } from "../../helpers/StorefrontSeo";
 
 /* The query keys that ask for the listing. Anything else in the address
    (utm_*, fbclid, gclid, a cache-buster…) keeps the home. */
-const LISTING_KEYS = ["search", "filter", "sort", "dir", "page", "offset", "vendor_id", "tags", "price", "brand", "kit", "f"];
+const LISTING_KEYS = ["search", "filter", "sort", "dir", "page", "offset", "vendor_id", "tags", "tag", "format", "brand", "instock", "price", "kit", "f"];
+/* The keys that make another listing (the list is drawn again for each: LyListing's :key). */
+const KEYED = ["brand", "tag", "tags", "format", "vendor_id", "sort", "instock", "filter"];
 
 function filterOf(query: any): any {
   try {
@@ -57,6 +60,9 @@ export default {
 
   data: () => ({
     seoNavigation: StorefrontSeo.captureNavigation(),
+    /* the page's height while one listing gives way to the next (another publisher, another format): the page
+       keeps its length, so the reader stays where they were */
+    hold: 0,
   }),
 
   computed: {
@@ -74,6 +80,10 @@ export default {
     },
     deals_page() {
       return !!filterOf(this.$route.query)?.only_has_discount && !this.search_query && !this.category_name;
+    },
+    listing_key() {
+      const q = this.$route.query || {};
+      return ["ls", this.category_name || "", this.search_query, this.deals_page ? 1 : 0, this.$route.params?.vendor_id || "", ...KEYED.map((k) => String(q[k] || ""))].join("|");
     },
     show_home() {
       return (
@@ -95,6 +105,13 @@ export default {
     },
     "$route.fullPath"() {
       this.seoNavigation = StorefrontSeo.captureNavigation();
+    },
+    /* runs before the new listing is drawn (a watcher's default timing) */
+    listing_key() {
+      if (this.show_home || !this.$el?.offsetHeight) return;
+      this.hold = this.$el.offsetHeight;
+      clearTimeout(this.holdTimer);
+      this.holdTimer = setTimeout(() => (this.hold = 0), 8000);
     },
   },
 

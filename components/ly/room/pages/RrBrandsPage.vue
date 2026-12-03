@@ -1,78 +1,69 @@
 <!--
-  Regent: every brand of the shop's products (the products' own brand field), each as a tile with its name, the
-  departments it covers and four of its tools; "Shop <brand>" opens its listing. A shop whose products have no brand
-  gets an honest empty state.
+  Reading Room: Publishers (the shop's live brands: every book's own brand field). The breadcrumb, the title band,
+  then each publisher as a type-drawn wordmark tile (its name set in the serif, in italics or in spaced capitals by
+  turn; no logo files, no counts) that opens that publisher's books. The tiles stretch so every row is full. A shop
+  whose books name no publisher gets an honest empty state.
 -->
 <template>
-  <div class="ly rr-page rr-brands-p">
-    <div class="wrap rr-lwrap">
-      <nav :aria-label="t('rr.ls.crumbs', 'Breadcrumb')" class="rr-crumbs">
-        <router-link :to="{ path: '/' }">{{ t("rr.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" /><span aria-current="page">{{ t("rr.hdr.brands", "Brands") }}</span>
-      </nav>
-      <div class="rr-lhead plain">
-        <h1 class="rr-lh1">{{ t("rr.br.h", "Shop by brand") }}</h1>
-        <p class="rr-ld">{{ t("rr.br.p", "Every brand in the shop, with the departments it covers.") }}</p>
-      </div>
-      <div v-if="!ly.ready" aria-hidden="true" class="rr-br-g"><div v-for="i in 4" :key="i" class="rr-br ly-skel"></div></div>
-      <div v-else-if="list.length" class="rr-br-g">
-        <section v-for="(b, i) in list" :key="b.name" :aria-label="b.name" class="rr-br">
-          <router-link :class="['rr-bw-t', 's' + (i % 3)]" :to="brandTo(b.name)"><span class="brand-word"><bdi>{{ b.name }}</bdi></span></router-link>
-          <div class="rr-br-c">
-            <router-link v-for="c in b.cats" :key="c.id" :to="catTo(c, b.name)" class="chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
+  <div class="ly rr-rd rr-pbp">
+    <section :aria-label="t('rr.read.publishers', 'Publishers')" class="rr-sec rr-rd-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="[{ label: t('rr.read.publishers', 'Publishers') }]" />
+        <div class="rr-title-band rr-rd-band">
+          <p class="rr-eyebrow">{{ t("rr.read.pbE", "Browse") }}</p>
+          <h1>{{ t("rr.read.publishers", "Publishers") }}</h1>
+          <p>{{ t("rr.read.pbP", "The houses behind the books. Pick one to see its books from every seller.") }}</p>
+        </div>
+        <div v-if="!ly.ready" aria-hidden="true" class="rr-pb-g"><span v-for="i in 4" :key="i" class="rr-pb-sk"></span></div>
+        <div v-else-if="list.length" class="rr-pb-g">
+          <router-link v-for="b in list" :key="b" :to="brandTo(b)" class="rr-pb-t">
+            <span class="rr-pb-w"><bdi>{{ b }}</bdi></span>
+            <span class="rr-pb-go">{{ t("rr.read.pbGo", "See the books") }}<rr-icon name="arrowRight" :size="15" /></span>
+          </router-link>
+        </div>
+        <div v-else class="rr-empty rr-rd-body">
+          <span class="rr-empty-ic"><rr-icon name="book" :size="24" /></span>
+          <h2 class="rr-empty-title">{{ t("rr.read.pbNoneT", "No publishers yet") }}</h2>
+          <p class="rr-empty-text">{{ t("rr.read.pbNoneP", "The books in the shop do not name a publisher yet.") }}</p>
+          <div class="rr-empty-act">
+            <router-link :to="allTo" class="rr-btn rr-btn-primary">{{ t("rr.read.browseAll", "Browse all books") }}</router-link>
           </div>
-          <div class="rr-br-p">
-            <router-link v-for="p in b.top" :key="p.id" :aria-label="p.title" :to="productTo(p)" class="rr-pic"><img :src="img(p)" alt="" loading="lazy" /></router-link>
-          </div>
-          <router-link :to="brandTo(b.name)" class="btn sm">{{ t("rr.br.shop", "Shop {brand}", { brand: b.name }) }}<ly-icon name="arrow" /></router-link>
-        </section>
+        </div>
       </div>
-      <ly-empty v-else :text="t('rr.br.noneP', 'The shop’s products do not name a brand yet.')" :title="t('rr.br.noneT', 'No brands yet')" cls="boxed" icon="tag">
-        <template #acts><router-link :to="allTo" class="btn">{{ t("rr.ftr.allTools", "Shop everything") }}</router-link></template>
-      </ly-empty>
-    </div>
+    </section>
   </div>
 </template>
 
 <script>
-import LyIcon from "../../LyIcon.vue";
-import LyEmpty from "../../ui/LyEmpty.vue";
-import { bySells, catTitle, catTo as catRoute, loadDm, ly, productImage, productTo } from "../../ly";
+import RrIcon from "../shell/RrIcon.vue";
+import RdCrumbs from "../../read/RdCrumbs.vue";
+import { loadDm, ly } from "../../ly";
 import { catalogueRoute } from "../../../kalio/kalio-catalog";
-import { brands, byBrand } from "../rr";
+import { brands } from "../rr";
 import { t } from "../../../kalio/i18n/kalio-i18n";
 
 export default {
   name: "RrBrandsPage",
-  components: { LyIcon, LyEmpty },
+  components: { RrIcon, RdCrumbs },
   data: () => ({ ly }),
   computed: {
     list() {
-      return brands().map((name) => {
-        const ps = byBrand(name);
-        const ids = new Set(ps.map((p) => p.category_id));
-        return { name, cats: this.ly.cats.filter((c) => ids.has(c.id)), top: bySells(ps).slice(0, 4) };
-      });
+      void this.ly.products.length;
+      return brands();
     },
     allTo() {
-      return catalogueRoute({ sort: "featured" });
+      return catalogueRoute({});
     },
   },
   created() {
     loadDm();
-    this.setPageTitle?.(t("rr.hdr.brands", "Brands"));
+    this.setPageTitle?.(t("rr.read.publishers", "Publishers"));
   },
   methods: {
     t,
-    catTitle,
-    productTo,
-    img(p) {
-      return productImage(p);
-    },
+    /* the publisher's listing: the catalogue narrowed by brand (?brand=<name>), as this page always linked */
     brandTo(b) {
       return catalogueRoute({ brand: b });
-    },
-    catTo(c, b) {
-      return { ...catRoute(c), query: { brand: b } };
     },
   },
 };

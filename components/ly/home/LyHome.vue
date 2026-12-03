@@ -27,14 +27,14 @@ import PhotoBand from "./sections/PhotoBand.vue";
 import MarqueeSection from "./sections/MarqueeSection.vue";
 import JournalSection from "./sections/JournalSection.vue";
 import RrHero from "../room/home/RrHero.vue";
-import RrSellers from "../room/home/RrSellers.vue";
+import RrCats from "../room/home/RrCats.vue";
+import RrTagRow from "../room/home/RrTagRow.vue";
 import RrDeals from "../room/home/RrDeals.vue";
-import RrTrust from "../room/home/RrTrust.vue";
-import RrDepts from "../room/home/RrDepts.vue";
-import RrBrandWall from "../room/home/RrBrandWall.vue";
-import RrExplore from "../room/home/RrExplore.vue";
-import RrWhy from "../room/home/RrWhy.vue";
-import RrStory from "../room/home/RrStory.vue";
+import RrFormats from "../room/home/RrFormats.vue";
+import RrSellers from "../room/home/RrSellers.vue";
+import RrSpot from "../room/home/RrSpot.vue";
+import RrPubs from "../room/home/RrPubs.vue";
+import RrGift from "../room/home/RrGift.vue";
 import RrJournal from "../room/home/RrJournal.vue";
 
 /* section id (sections.json) -> its component; the variant is a prop the component draws */
@@ -50,16 +50,16 @@ const REGISTRY = {
   photoband: PhotoBand,
   marquee: MarqueeSection,
   journal: JournalSection,
-  /* Regent: the marketplace arcade's home (components/ly/room/home/) */
+  /* Reading Room: the bookshop's home, in the mockup's order (components/ly/room/home/) */
   "rr-hero": RrHero,
-  "rr-sellers": RrSellers,
+  "rr-cats": RrCats,
+  "rr-tagrow": RrTagRow,
   "rr-deals": RrDeals,
-  "rr-trust": RrTrust,
-  "rr-depts": RrDepts,
-  "rr-brands": RrBrandWall,
-  "rr-explore": RrExplore,
-  "rr-why": RrWhy,
-  "rr-story": RrStory,
+  "rr-formats": RrFormats,
+  "rr-sellers": RrSellers,
+  "rr-spot": RrSpot,
+  "rr-pubs": RrPubs,
+  "rr-gift": RrGift,
   "rr-journal": RrJournal,
 };
 

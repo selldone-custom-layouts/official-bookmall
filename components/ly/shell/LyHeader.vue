@@ -1,185 +1,173 @@
 <!--
-  Regent: the tool superstore's header (design depot.js header(), after acmetools.com's):
+  Reading Room: the header (bookmall-design/a/shell.js headerHTML(), megaHTML(), suggestHTML(), menuHTML()).
 
-  - the service strip on the brand colour: door delivery (the truck way, in the shop's own words), pickup (only when
-    the shop has a pickup point, with its city) and pay on delivery (only with a cash-on-delivery gateway or way);
-    on the end side Track order, Pickup point, Help and the language & currency pill;
-  - the header: the wrench glyph and the shop's wordmark, the wide search (suggestions from the live catalogue while
-    typing: name, SKU, brand and spec; Enter opens every result), the account ("Welcome · Sign in | New account", or
-    the shopper's name) and the cart with its count and total;
-  - the navigation row: "Shop all" (a mega menu: every department with its own image; beside the one pointed at, quick
-    links from its products' own specification and its first tools), "Brands" (the products' own brands), the Deals
-    and What's new pills, the departments that fit on one row and "All departments";
-  - phone (≤ 979 px): the menu button, the wordmark, the account and the cart; the search under them; the menu is a
-    panel from the start side (Deals, Brands, the departments, help, sign in, language & currency). No bottom bar.
+  - 761px and wider: a slim note strip (who sells, the return days when every print book states them; Help and the
+    language · currency pill of the region-switcher kit); the main row (the open-book mark and the shop's live title,
+    the wide pill search with the category select inside it, Account / Wishlist / Basket as icon + word); the nav row
+    (Browse, which opens the category panel on a click; the formats the shop really has; Sellers; Publishers; Deals;
+    Journal only with posts of the shop's own; the quiet shipping note).
+  - 760px and narrower: the menu button, the wordmark, account and basket, the search under them; no strip, no nav
+    row, no bottom bar. The menu is a full panel: Deals, All books, the categories (six, then Show more), the formats,
+    Sellers, Publishers, Journal, Account, Wishlist and the Language & currency row (it opens the region sheet).
 
   Every layer opens on a click and closes on a second click, Esc, a click outside or a page change (ly.ts layers).
+  Search suggestions come from the live catalogue while typing; Enter opens the search results.
 -->
 <template>
-  <div v-if="!$store.getters.getIsNative" class="ly ly-hdrwrap rr-hdrwrap">
-    <a class="skip" href="#main" @click.prevent="skip">{{ t("ly.hdr.skip", "Skip to content") }}</a>
+  <div v-if="!$store.getters.getIsNative" class="ly ly-hdrwrap rr-hdwrap">
+    <a class="skip rr-btn rr-btn-primary rr-btn-sm" href="#main" @click.prevent="skip">{{ t("ly.hdr.skip", "Skip to content") }}</a>
 
-    <div class="rr-util">
-      <div class="wrap rr-util-in">
-        <ul class="rr-perks">
-          <li v-if="doorWay"><ly-icon :name="wayIcon(doorWay.type)" /><span>{{ doorLine }}</span></li>
-          <li v-if="point" class="rr-hide-sm"><ly-icon name="store" /><span>{{ pickupLine }}</span></li>
-          <li v-if="cod" class="rr-hide-sm"><ly-icon name="cash" /><span>{{ t("rr.hdr.payOnDelivery", "Pay on delivery") }}</span></li>
-        </ul>
-        <nav :aria-label="t('rr.hdr.serviceNav', 'Shop services')" class="rr-util-r">
-          <template v-for="m in merchantLinks" :key="m.key">
-            <router-link v-if="m.to" :to="m.to" class="rr-hide-sm rr-hide-md" data-shop-text><bdi>{{ m.title }}</bdi></router-link>
-            <a v-else :href="m.href" class="rr-hide-sm rr-hide-md" data-shop-text><bdi>{{ m.title }}</bdi></a>
-          </template>
-          <router-link :to="ordersTo" class="rr-hide-sm"><ly-icon name="order" />{{ t("rr.hdr.track", "Track order") }}</router-link>
-          <router-link v-if="point" :to="{ name: 'RrPickup' }" class="rr-hide-sm"><ly-icon name="pin" />{{ t("rr.hdr.pickupPoint", "Pickup point") }}</router-link>
-          <router-link :to="{ name: 'ShopFAQ' }" class="rr-hide-sm"><ly-icon name="info" />{{ t("rr.hdr.help", "Help") }}</router-link>
-          <button
-            v-if="regionOn"
-            :key="regionKey"
-            :aria-expanded="is('rgp') ? 'true' : 'false'"
-            :aria-label="t('ly.hdr.regionAria', 'Language and currency: {value}', { value: regionShort })"
-            aria-controls="rgp"
-            class="rr-region rs-pick__btn"
-            type="button"
-            @click="toggle('rgp', $event)"
-          >
-            <ly-icon name="globe" /><span dir="ltr">{{ regionShort }}</span><ly-icon cls="chev" name="down" />
-          </button>
-        </nav>
+    <header id="hdr" class="rr-hd">
+      <div class="rr-hd-strip">
+        <div class="rr-wrap-wide rr-hd-strip-in">
+          <p class="rr-hd-note">
+            <span v-if="isMarket"><rr-icon name="store" />{{ t("rr.hdr.soldBy", "Sold by independent booksellers") }}</span>
+            <span v-if="returnsNote" class="rr-hide-md"><rr-icon name="returns" />{{ returnsNote }}</span>
+            <span v-else-if="isMarket" class="rr-hide-md"><rr-icon name="truck" />{{ t("rr.hdr.eachShips", "Each seller ships their own books") }}</span>
+          </p>
+          <div class="rr-hd-strip-r">
+            <router-link :to="helpTo">{{ t("rr.hdr.help", "Help") }}</router-link>
+            <button
+              v-if="regionOn"
+              :key="regionKey"
+              :aria-expanded="is('rgp') ? 'true' : 'false'"
+              :aria-label="t('ly.hdr.regionAria', 'Language and currency: {value}', { value: regionShort })"
+              aria-controls="rgp"
+              aria-haspopup="dialog"
+              class="rr-hd-lang rs-pick__btn"
+              type="button"
+              @click="toggle('rgp', $event)"
+            >
+              <rr-icon name="globe" /><span dir="ltr">{{ regionShort }}</span><rr-icon cls="rr-chev" name="chevDown" />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <header id="hdr" class="hdr rr-head">
-      <div class="wrap rr-head-in">
+      <div class="rr-wrap-wide rr-hd-main">
         <button
           :aria-expanded="is('menu') ? 'true' : 'false'"
-          :aria-label="t('ly.hdr.menu', 'Menu')"
+          :aria-label="t('rr.hdr.openMenu', 'Open menu')"
           aria-controls="menu"
-          class="rr-ib menu-btn"
+          class="rr-icon-btn rr-hd-burger menu-btn"
           type="button"
           @click="toggle('menu', $event)"
         >
-          <ly-icon name="menu" />
+          <rr-icon name="menu" />
         </button>
         <router-link :aria-label="t('ly.logo.homeOf', '{name}, home', { name: shopName })" :to="{ path: '/' }" class="rr-logo">
-          <span aria-hidden="true" class="rr-mark"><ly-icon name="store" /></span>
-          <ly-logo :to="null" />
+          <span aria-hidden="true" class="rr-logo-mark"><rr-icon name="mark" /></span>
+          <ly-logo :to="null" class="rr-logo-wm" />
         </router-link>
 
-        <!-- Search: suggestions while typing (the live catalogue); Enter opens every result. -->
-        <div id="srch" :class="['rr-search', { open: is('srch') && !!query }]" role="search">
-          <form class="rr-sf" @submit.prevent="submit()">
-            <label class="sr" for="rr-q">{{ t("rr.hdr.searchLabel", "Search products, brands and sellers") }}</label>
-            <input
-              id="rr-q"
-              ref="q"
-              :placeholder="t('rr.hdr.searchPh', 'Search the marketplace')"
-              :value="q"
-              autocomplete="off"
-              enterkeyhint="search"
-              type="search"
-              @focus="onFocus"
-              @input="onInput($event.target.value)"
-              @keydown.down.prevent="move(1)"
-              @keydown.up.prevent="move(-1)"
-            />
-            <button :aria-label="t('ly.hdr.search', 'Search')" class="rr-sgo" type="submit"><ly-icon name="search" /></button>
-          </form>
-          <div v-if="is('srch') && query" class="rr-sout">
-            <ul v-if="hits.length" class="srch-list" role="listbox">
-              <li v-for="(p, i) in hits" :key="p.id">
-                <router-link :class="{ hl: i === cursor }" :to="productTo(p)" role="option">
-                  <span class="th"><img :src="thumb(p)" alt="" /></span>
-                  <span class="tx"
-                    ><b><bdi>{{ p.title }}</bdi></b><small><bdi>{{ catTitle(catOf(p.category_id)) }}</bdi><template v-if="p.sku"> · <span dir="ltr">{{ p.sku }}</span></template></small></span
+        <form :class="['rr-hd-search', { 'rr-has-scope': scopeOpts.length > 1 }]" autocomplete="off" role="search" @submit.prevent="submit()">
+          <rr-select v-if="scopeOpts.length > 1" v-model="scope" :label="t('rr.hdr.searchIn', 'Search in')" :options="scopeOpts" class="rr-hd-scope" />
+          <input
+            id="srch"
+            ref="q"
+            :aria-expanded="sugOpen ? 'true' : 'false'"
+            :aria-label="t('rr.hdr.searchLabel', 'Search books')"
+            :placeholder="t('rr.hdr.searchPh', 'Search by title, author or publisher')"
+            :value="q"
+            aria-controls="rr-suggest"
+            autocomplete="off"
+            class="rr-hd-q"
+            enterkeyhint="search"
+            name="q"
+            type="search"
+            @focus="onFocus"
+            @input="onInput($event.target.value)"
+            @keydown.down.prevent="move(1)"
+            @keydown.up.prevent="move(-1)"
+          />
+          <button :aria-label="t('ly.hdr.search', 'Search')" class="rr-hd-go" type="submit"><rr-icon name="search" /></button>
+
+          <div v-if="sugOpen" id="rr-suggest" class="rr-suggest">
+            <div v-if="!sug.books.length && !sug.lines.length" class="rr-sg-none">
+              <p>
+                {{ t("rr.sg.none", "No matches for") }} <b>“{{ query }}”</b>.
+              </p>
+              <p class="rr-muted rr-small rr-sg-tip">{{ t("rr.sg.tip", "Check the spelling, or try an author’s last name.") }}</p>
+            </div>
+            <template v-else>
+              <div v-if="sug.books.length" class="rr-sg-group">
+                <p class="rr-sg-label">{{ t("rr.sg.books", "Books") }}</p>
+                <router-link v-for="(p, i) in sug.books" :key="p.id" :class="['rr-sg-item', { 'rr-is-active': i === cursor }]" :to="productTo(p)">
+                  <span class="rr-sg-thumb"><img v-if="thumb(p)" :src="thumb(p)" alt="" /></span>
+                  <span class="rr-sg-tx"
+                    ><span class="rr-sg-t"><bdi>{{ p.title }}</bdi></span
+                    ><span class="rr-sg-s"><bdi>{{ subOf(p) }}</bdi></span></span
                   >
-                  <span class="money">{{ money(priceView(shop, p).now) }}</span>
+                  <span class="rr-sg-p">{{ money(priceView(shop, p).now) }}</span>
                 </router-link>
-              </li>
-            </ul>
-            <p v-if="!hits.length" class="srch-hint">{{ t("ly.hdr.noMatch", "Nothing matches “{q}”. Try another word.", { q: query }) }}</p>
-            <router-link v-else :to="searchTo(query)" class="srch-all">{{ t("ly.hdr.allFor", "See every result for “{q}”", { q: query }) }}<ly-icon name="arrow" /></router-link>
+              </div>
+              <div v-if="sug.lines.length" class="rr-sg-group">
+                <p class="rr-sg-label">{{ t("rr.sg.more", "Authors, categories and publishers") }}</p>
+                <router-link v-for="l in sug.lines" :key="l.key" :to="l.to" class="rr-sg-line">
+                  <rr-icon :name="l.icon" /><span><bdi>{{ l.title }}</bdi></span><span class="rr-sg-s">{{ l.kind }}</span>
+                </router-link>
+              </div>
+              <div class="rr-sg-all">
+                <router-link :to="searchTo(query)" class="rr-link-arrow">{{ t("rr.sg.all", "See all results for “{q}”", { q: query }) }}<rr-icon name="arrowRight" /></router-link>
+              </div>
+            </template>
           </div>
-        </div>
+        </form>
 
-        <router-link :aria-label="vw > 1300 ? undefined : signedIn ? t('ly.hdr.account', 'Account') : t('rr.hdr.signIn', 'Sign in')" :to="accountTo" class="rr-acct">
-          <ly-icon name="user" />
-          <span v-if="vw > 1300" class="rr-acct-t"
-            ><b>{{ signedIn ? userName : t("rr.hdr.welcome", "Welcome") }}</b><small>{{ signedIn ? t("rr.hdr.yourAccount", "Your account") : t("rr.hdr.signInNew", "Sign in | New account") }}</small></span
+        <nav :aria-label="t('rr.hdr.yourAccount', 'Your account')" class="rr-hd-acts">
+          <router-link :aria-label="t('ly.hdr.account', 'Account')" :to="accountTo" class="rr-hd-act"
+            ><rr-icon name="user" /><span>{{ t("ly.hdr.account", "Account") }}</span></router-link
           >
-        </router-link>
-        <button
-          :aria-expanded="is('drawer') ? 'true' : 'false'"
-          :aria-label="t('ly.hdr.bagAria', { one: 'Bag, {n} piece', other: 'Bag, {n} pieces' }, { n: units })"
-          aria-controls="drawer"
-          class="rr-cart bag-btn"
-          type="button"
-          @click="toggle('drawer', $event)"
-        >
-          <span class="rr-cart-i"><ly-icon name="cart" /><span v-if="units" class="count">{{ units > 99 ? "99+" : units }}</span></span>
-          <span v-if="vw > 1100" class="rr-cart-t"><b>{{ t("rr.hdr.myCart", "My cart") }}</b><small class="money">{{ money(cartTotal) }}</small></span>
-        </button>
+          <router-link :aria-label="t('rr.hdr.wishlist', 'Wishlist')" :to="savedTo" class="rr-hd-act rr-hide-sm"
+            ><rr-icon name="heart" /><span>{{ t("rr.hdr.wishlist", "Wishlist") }}</span></router-link
+          >
+          <button
+            :aria-expanded="is('drawer') ? 'true' : 'false'"
+            :aria-label="t('rr.hdr.basketAria', { one: 'Basket, {n} book', other: 'Basket, {n} books' }, { n: units })"
+            aria-controls="drawer"
+            class="rr-hd-act bag-btn"
+            type="button"
+            @click="toggle('drawer', $event)"
+          >
+            <rr-icon name="bag" /><span>{{ t("rr.hdr.basket", "Basket") }}</span><i v-if="units" class="rr-badge">{{ units > 99 ? "99+" : units }}</i>
+          </button>
+        </nav>
       </div>
 
-      <nav :aria-label="t('rr.hdr.depts', 'Shop departments')" class="rr-nav">
-        <div class="wrap rr-nav-in">
-          <button :aria-expanded="is('dd-shop') ? 'true' : 'false'" aria-controls="dd-shop" class="rr-all" type="button" @click="toggle('dd-shop', $event)">
-            <ly-icon name="grid" />{{ t("rr.hdr.shopAll", "Departments") }}<ly-icon cls="chev" name="down" />
+      <nav :aria-label="t('ly.hdr.main', 'Main')" class="rr-hd-nav">
+        <div class="rr-wrap-wide rr-hd-nav-in">
+          <button :aria-expanded="is('dd-shop') ? 'true' : 'false'" aria-controls="dd-shop" class="rr-hd-browse" type="button" @click="toggle('dd-shop', $event)">
+            <rr-icon name="grid" />{{ t("rr.hdr.browse", "Browse") }}<rr-icon cls="rr-chev" name="chevDown" />
           </button>
-          <button v-if="brandList.length" :aria-expanded="is('dd-brands') ? 'true' : 'false'" aria-controls="dd-brands" class="rr-all rr-brands-btn" type="button" @click="toggle('dd-brands', $event)">
-            <ly-icon name="tag" />{{ t("rr.hdr.brands", "Brands") }}<ly-icon cls="chev" name="down" />
-          </button>
-          <router-link v-if="market.vendors.length" :to="{ name: 'RrSellers' }" class="rr-pill"><ly-icon name="store" />{{ t("rr.hdr.sellers", "Sellers") }}</router-link>
-          <router-link :to="dealsTo" class="rr-pill deals"><ly-icon name="tag" />{{ t("ly.hdr.deals", "Deals") }}</router-link>
-          <router-link :to="newTo" class="rr-pill new"><ly-icon name="bolt" />{{ t("rr.hdr.whatsNew", "What's new") }}</router-link>
-          <div ref="row" class="rr-depts">
-            <router-link v-for="c in cats" :key="c.id" :aria-current="onCat(c) ? 'page' : undefined" :to="catTo(c)"><bdi>{{ catTitle(c) }}</bdi></router-link>
-          </div>
-          <router-link :to="shopTo" class="rr-alld">{{ t("rr.hdr.allDepts", "All departments") }}</router-link>
+          <template v-if="formats.length">
+            <span class="rr-hd-sep"></span>
+            <router-link v-for="f in formats" :key="f.key" :aria-current="onFormat(f.key) ? 'page' : undefined" :to="f.to" class="rr-hd-link"><rr-icon :name="f.icon" />{{ f.title }}</router-link>
+          </template>
+          <span class="rr-hd-sep"></span>
+          <router-link v-if="isMarket" :aria-current="onSellers ? 'page' : undefined" :to="{ name: 'RrSellers' }" class="rr-hd-link">{{ t("rr.hdr.sellers", "Sellers") }}</router-link>
+          <router-link v-if="hasBrands" :aria-current="$route.name === 'RrBrands' ? 'page' : undefined" :to="{ name: 'RrBrands' }" class="rr-hd-link">{{ t("rr.hdr.publishers", "Publishers") }}</router-link>
+          <router-link :aria-current="onDeals ? 'page' : undefined" :to="dealsTo" class="rr-hd-link">{{ t("ly.hdr.deals", "Deals") }}</router-link>
+          <router-link v-if="shell.hasPosts" :aria-current="onJournal ? 'page' : undefined" :to="blogTo" class="rr-hd-link">{{ t("ly.hdr.journal", "Journal") }}</router-link>
+          <span v-if="isMarket && returnsNote" class="rr-hd-nav-end"><rr-icon name="truck" />{{ t("rr.hdr.eachShips", "Each seller ships their own books") }}</span>
         </div>
 
-        <!-- Shop all: every department; beside the one pointed at, its quick links and first tools. -->
-        <div id="dd-shop" :class="['dd', 'rr-mega', { open: is('dd-shop') }]">
-          <div class="wrap rr-mega-in">
-            <ul class="rr-mega-l">
-              <li v-for="c in cats" :key="c.id">
-                <button :aria-pressed="megaCat && megaCat.id === c.id ? 'true' : 'false'" type="button" @click="megaId = c.id" @focus="megaId = c.id" @mouseenter="megaId = c.id">
-                  <span class="rr-pic"><img v-if="catImg(c)" :src="catImg(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span><ly-icon cls="chev" name="right" />
-                </button>
-              </li>
-            </ul>
-            <div v-if="megaCat" class="rr-mega-r">
-              <div class="rr-mega-h">
-                <p class="rr-mega-t"><bdi>{{ catTitle(megaCat) }}</bdi></p>
-                <router-link :to="catTo(megaCat)" class="btn sm quiet">{{ t("rr.hdr.shopDept", "Shop the department") }}</router-link>
+        <!-- Browse: every category in two columns, and up to three category photos. -->
+        <div v-show="is('dd-shop')" id="dd-shop" class="rr-mega rr-wrap-wide">
+          <div :class="['rr-mega-in', { 'rr-no-pics': !megaPics.length }]">
+            <div class="rr-mega-cats">
+              <div class="rr-mega-head">
+                <p class="rr-eyebrow">{{ t("rr.hdr.byCategory", "Shop by category") }}</p>
+                <router-link :to="shopTo" class="rr-link-arrow">{{ t("rr.hdr.allBooks", "All books") }}<rr-icon name="arrowRight" /></router-link>
               </div>
-              <div v-if="megaKids.length" class="rr-mega-kids">
-                <router-link v-for="k in megaKids" :key="k.id" :to="catTo(k)"><span class="rr-pic"><img v-if="kidIcon(k)" :src="kidIcon(k)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(k) }}</bdi></span></router-link>
-              </div>
-              <div v-if="megaQuick.length" class="rr-mega-q" data-shop-text>
-                <div v-for="f in megaQuick" :key="f.key">
-                  <p class="rr-mega-k"><bdi>{{ f.key }}</bdi></p>
-                  <router-link v-for="v in f.values" :key="v" :to="catTo(megaCat, { f: f.key + ':' + v })"><bdi>{{ v }}</bdi></router-link>
-                </div>
-              </div>
-              <div class="rr-mega-p">
-                <router-link v-for="p in megaItems" :key="p.id" :to="productTo(p)">
-                  <span class="rr-pic"><img :src="full(p)" alt="" loading="lazy" /></span><span class="rr-mega-pt"><bdi>{{ p.title }}</bdi></span><b class="money">{{ money(priceView(shop, p).now) }}</b>
-                </router-link>
-              </div>
+              <router-link v-for="c in cats" :key="c.id" :to="catTo(c)" class="rr-mega-cat">
+                <span class="rr-scene"><img v-if="catPic(c)" :src="catPic(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span><rr-icon cls="rr-go" name="chevRight" />
+              </router-link>
             </div>
-          </div>
-        </div>
-
-        <!-- Brands: the brands with the most goods (eleven, with See all brands as the twelfth tile, so the rows are
-             always full), each with its best seller; every brand is on the Brands page. No counts shown. -->
-        <div v-if="brandList.length" id="dd-brands" :class="['dd', 'rr-brands', { open: is('dd-brands') }]">
-          <div class="wrap rr-brands-in">
-            <router-link v-for="b in brandMenu" :key="b.name" :to="brandTo(b.name)">
-              <span class="rr-pic"><img v-if="b.top" :src="thumb(b.top)" alt="" loading="lazy" /></span><span class="rr-brand-n"><b><bdi>{{ b.name }}</bdi></b></span>
-            </router-link>
-            <router-link v-if="brandList.length > brandMenu.length" :to="{ name: 'RrBrands' }" class="rr-brands-all">{{ t("rr.hdr.seeAllBrands", "See all brands") }}<ly-icon name="arrow" /></router-link>
+            <div v-if="megaPics.length" :class="['rr-mega-pics', 'rr-n' + megaPics.length]">
+              <router-link v-for="x in megaPics" :key="x.c.id" :to="catTo(x.c)" class="rr-mega-pic">
+                <span class="rr-scene"><img :src="x.src" alt="" loading="lazy" /></span><span class="rr-mega-label"><bdi>{{ catTitle(x.c) }}</bdi></span>
+              </router-link>
+            </div>
           </div>
         </div>
       </nav>
@@ -187,67 +175,82 @@
 
     <teleport to="body">
       <div :dir="rtl ? 'rtl' : 'ltr'" class="ly ly-layers">
-        <div v-if="regionOn" id="rgp" ref="rgp" :aria-label="t('region.title', 'Language & currency')" :class="['rgp', 'rs-pop', { open: is('rgp') }]" :style="rgpPos" role="dialog">
-          <p class="dd-h">{{ regionTitle }}</p>
+        <!-- The language · currency panel (the region-switcher kit's chips in the mockup's pop panel). -->
+        <div v-if="regionOn" id="rgp" ref="rgp" :aria-label="t('region.title', 'Language & currency')" :class="['rgp', 'rs-pop', 'rr-rgp', { open: is('rgp') }]" :style="rgpPos" role="dialog">
           <region-chips :key="regionKey" @picked="closeLayer()" />
           <p v-if="regionNote" class="rgp-note">{{ regionNote }}</p>
         </div>
 
-        <!-- The phone menu: a panel from the start side. -->
-        <nav id="menu" :aria-label="t('ly.hdr.menu', 'Menu')" :class="['panel', 'menu', 'rr-menu', { open: is('menu') }]">
-          <div class="pn-hd">
-            <span class="pn-t">{{ t("rr.hdr.shopAll", "Departments") }}</span>
-            <button :aria-label="t('ly.hdr.closeMenu', 'Close menu')" class="ibtn x" type="button" @click="closeLayer()"><ly-icon name="close" /></button>
+        <!-- The phone menu. -->
+        <nav v-show="is('menu')" id="menu" :aria-label="t('ly.hdr.menu', 'Menu')" aria-modal="true" class="rr-pmenu" role="dialog">
+          <div class="rr-pmenu-top">
+            <router-link :aria-label="t('ly.logo.homeOf', '{name}, home', { name: shopName })" :to="{ path: '/' }" class="rr-logo">
+              <span aria-hidden="true" class="rr-logo-mark"><rr-icon name="mark" /></span>
+              <ly-logo :to="null" class="rr-logo-wm" />
+            </router-link>
+            <button ref="menuX" :aria-label="t('ly.hdr.closeMenu', 'Close menu')" class="rr-icon-btn" type="button" @click="closeLayer()"><rr-icon name="close" /></button>
           </div>
-          <div class="rr-menu-top">
-            <router-link :to="dealsTo" class="rr-pill deals"><ly-icon name="tag" />{{ t("ly.hdr.deals", "Deals") }}</router-link>
-            <router-link :to="newTo" class="rr-pill new"><ly-icon name="bolt" />{{ t("rr.hdr.whatsNew", "What's new") }}</router-link>
-            <router-link v-if="brandList.length" :to="{ name: 'RrBrands' }" class="rr-pill"><ly-icon name="layers" />{{ t("rr.hdr.brands", "Brands") }}</router-link>
-            <router-link v-if="market.vendors.length" :to="{ name: 'RrSellers' }" class="rr-pill"><ly-icon name="store" />{{ t("rr.hdr.sellers", "Sellers") }}</router-link>
-          </div>
-          <p class="rr-menu-h">{{ t("rr.hdr.departments", "Departments") }}</p>
-          <ul class="pn-list rr-menu-cats">
-            <li v-for="c in menuCats" :key="c.id">
-              <router-link :to="catTo(c)">
-                <span class="th"><img v-if="catImg(c)" :src="catImg(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span><ly-icon cls="chev" name="right" />
+          <div class="rr-pmenu-body">
+            <router-link :to="dealsTo" class="rr-pm-row"
+              ><span class="rr-pm-ic"><rr-icon name="tag" /></span><span>{{ t("ly.hdr.deals", "Deals") }}</span><rr-icon cls="rr-go" name="chevRight"
+            /></router-link>
+            <router-link :to="shopTo" class="rr-pm-row"
+              ><span class="rr-pm-ic"><rr-icon name="book" /></span><span>{{ t("rr.hdr.allBooks", "All books") }}</span><rr-icon cls="rr-go" name="chevRight"
+            /></router-link>
+
+            <template v-if="cats.length">
+              <p class="rr-pm-label">{{ t("rr.hdr.categories", "Categories") }}</p>
+              <router-link v-for="c in menuCats" :key="c.id" :to="catTo(c)" class="rr-pm-row">
+                <span class="rr-scene"><img v-if="catPic(c)" :src="catPic(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span><rr-icon cls="rr-go" name="chevRight" />
               </router-link>
-            </li>
-            <li v-if="menuRest.length">
-              <button :aria-expanded="moreOpen ? 'true' : 'false'" class="pn-more" type="button" @click="moreOpen = !moreOpen">
-                <span class="th"><ly-icon :name="moreOpen ? 'up' : 'down'" /></span
-                ><span>{{ moreOpen ? t("ly.hdr.fewer", "Show fewer") : t("ly.hdr.showMore", "Show more") }}</span>
+              <button v-if="menuRest.length" :aria-expanded="moreOpen ? 'true' : 'false'" class="rr-pm-row rr-pm-toggle" type="button" @click="moreOpen = !moreOpen">
+                <span class="rr-pm-ic"><rr-icon name="chevDown" /></span><span>{{ moreOpen ? t("ly.hdr.fewer", "Show fewer") : t("ly.hdr.showMore", "Show more") }}</span>
               </button>
-            </li>
-          </ul>
-          <p class="rr-menu-h">{{ t("rr.hdr.help", "Help") }}</p>
-          <ul class="rr-menu-links">
-            <li v-for="m in merchantLinks" :key="m.key">
-              <router-link v-if="m.to" :to="m.to"><ly-icon name="link" /><bdi>{{ m.title }}</bdi></router-link>
-              <a v-else :href="m.href"><ly-icon name="link" /><bdi>{{ m.title }}</bdi></a>
-            </li>
-            <li><router-link :to="ordersTo"><ly-icon name="order" />{{ t("rr.hdr.track", "Track order") }}</router-link></li>
-            <li v-if="point"><router-link :to="{ name: 'RrPickup' }"><ly-icon name="store" />{{ t("rr.hdr.pickupPoint", "Pickup point") }}</router-link></li>
-            <li><router-link :to="{ name: 'RrDelivery' }"><ly-icon name="truck" />{{ t("rr.hdr.delivery", "Delivery and returns") }}</router-link></li>
-            <li><router-link :to="{ name: 'ShopFAQ' }"><ly-icon name="info" />{{ t("rr.hdr.faq", "Help and FAQ") }}</router-link></li>
-            <li><router-link :to="compareTo"><ly-icon name="compare" />{{ t("rr.hdr.compare", "Compare products") }}</router-link></li>
-            <li><router-link :to="savedTo"><ly-icon name="heart" />{{ t("rr.hdr.saved", "Saved items") }}</router-link></li>
-            <li><router-link :to="accountTo"><ly-icon name="user" />{{ signedIn ? t("ly.hdr.account", "Account") : t("rr.hdr.signIn", "Sign in") }}</router-link></li>
-          </ul>
-          <button v-if="regionOn" :key="regionKey" aria-controls="langsheet" class="pn-rg rs-row rr-menu-rg" type="button" @click="openLayer('langsheet', $event.currentTarget)">
-            <ly-icon name="globe" /><span>{{ t("region.title", "Language & currency") }}</span><span class="pn-rg-v" dir="ltr">{{ regionShort }}</span><ly-icon cls="chev" name="right" />
-          </button>
+            </template>
+
+            <template v-if="formats.length">
+              <p class="rr-pm-label">{{ t("rr.hdr.formats", "Formats") }}</p>
+              <div class="rr-pm-chips">
+                <router-link v-for="f in formats" :key="f.key" :aria-current="onFormat(f.key) ? 'page' : undefined" :to="f.to" class="rr-chip"><rr-icon :name="f.icon" />{{ f.title }}</router-link>
+              </div>
+            </template>
+
+            <template v-if="isMarket || hasBrands || shell.hasPosts">
+              <p class="rr-pm-label">{{ t("rr.hdr.explore", "Explore") }}</p>
+              <router-link v-if="isMarket" :to="{ name: 'RrSellers' }" class="rr-pm-row"
+                ><span class="rr-pm-ic"><rr-icon name="store" /></span><span>{{ t("rr.hdr.sellers", "Sellers") }}</span><rr-icon cls="rr-go" name="chevRight"
+              /></router-link>
+              <router-link v-if="hasBrands" :to="{ name: 'RrBrands' }" class="rr-pm-row"
+                ><span class="rr-pm-ic"><rr-icon name="feather" /></span><span>{{ t("rr.hdr.publishers", "Publishers") }}</span><rr-icon cls="rr-go" name="chevRight"
+              /></router-link>
+              <router-link v-if="shell.hasPosts" :to="blogTo" class="rr-pm-row"
+                ><span class="rr-pm-ic"><rr-icon name="chat" /></span><span>{{ t("ly.hdr.journal", "Journal") }}</span><rr-icon cls="rr-go" name="chevRight"
+              /></router-link>
+            </template>
+
+            <p class="rr-pm-label">{{ t("rr.hdr.you", "You") }}</p>
+            <router-link :to="accountTo" class="rr-pm-row"
+              ><span class="rr-pm-ic"><rr-icon name="user" /></span><span>{{ t("rr.hdr.accountOrders", "Account and orders") }}</span><rr-icon cls="rr-go" name="chevRight"
+            /></router-link>
+            <router-link :to="savedTo" class="rr-pm-row"
+              ><span class="rr-pm-ic"><rr-icon name="heart" /></span><span>{{ t("rr.hdr.wishlist", "Wishlist") }}</span><rr-icon cls="rr-go" name="chevRight"
+            /></router-link>
+            <button v-if="regionOn" :key="regionKey" aria-controls="langsheet" class="rr-pm-row rr-pm-region" type="button" @click="openLayer('langsheet', $event.currentTarget)">
+              <span class="rr-pm-ic"><rr-icon name="globe" /></span><span>{{ regionTitle }}</span><span class="rr-muted rr-small rr-pm-v" dir="ltr">{{ regionShort }}</span>
+            </button>
+          </div>
         </nav>
 
         <!-- The language & currency sheet (phone). -->
-        <div v-if="regionOn" id="langsheet" :aria-label="t('region.title', 'Language & currency')" :class="['ly-sheet', 'rs-sheet', { open: is('langsheet') }]" aria-modal="true" role="dialog">
-          <div class="pn-hd">
-            <h2 class="pn-t">{{ t("region.title", "Language & currency") }}</h2>
-            <button :aria-label="t('ly.hdr.close', 'Close')" class="ibtn x" type="button" @click="closeLayer()"><ly-icon name="close" /></button>
+        <div v-if="regionOn" id="langsheet" :aria-label="t('region.title', 'Language & currency')" :class="['ly-sheet', 'rs-sheet', 'rr-rgsheet', { open: is('langsheet') }]" aria-modal="true" role="dialog">
+          <div class="rr-drawer-head">
+            <h2>{{ regionTitle }}</h2>
+            <button :aria-label="t('ly.hdr.close', 'Close')" class="rr-icon-btn" type="button" @click="closeLayer()"><rr-icon name="close" /></button>
           </div>
           <div class="sh-body">
             <region-chips :key="regionKey" />
             <p v-if="regionNote" class="rgp-note">{{ regionNote }}</p>
-            <button class="btn block" type="button" @click="closeLayer()">{{ t("region.done", "Done") }}</button>
+            <button class="rr-btn rr-btn-primary rr-btn-block" type="button" @click="closeLayer()">{{ t("region.done", "Done") }}</button>
           </div>
         </div>
 
@@ -261,52 +264,33 @@
 
 <script>
 import LyLogo from "../LyLogo.vue";
-import LyIcon from "../LyIcon.vue";
 import LyBagDrawer from "./LyBagDrawer.vue";
 import LyQuickView from "../ui/LyQuickView.vue";
+import RrIcon from "../room/shell/RrIcon.vue";
+import RrSelect from "../room/ui/RrSelect.vue";
 import RegionChips from "../../region-switcher/RegionChips.vue";
 import { EventBus } from "@selldone/components-vue/utils/events/EventBus.ts";
 import { catalogueRoute, dealsRoute } from "../../kalio/kalio-catalog";
+import { journalRoute } from "../../kalio/pages/kalio-journal";
 import { currencies, currentCurrency, currentLanguage, hasChoice, isRtl, regionState, showLanguages } from "../../region-switcher/region";
-import {
-  bySells,
-  catImage,
-  catOf,
-  catTitle,
-  catTo as catRoute,
-  closeLayer,
-  closeOnRoute,
-  deliveryWays,
-  inCat,
-  isLocalWay,
-  isModal,
-  layer,
-  loadDm,
-  ly,
-  money,
-  openLayer,
-  priceView,
-  productImage,
-  productTo,
-  shopFacts,
-  toggleLayer,
-  wayIconOf,
-  wireLayers,
-} from "../ly";
-import { shownCount } from "../../kalio/kalio-basket";
-import { brands, byBrand, facetsOf, firstPickupPoint } from "../room/rr";
+import { catImage, catTitle, catTo, closeLayer, closeOnRoute, isModal, layer, loadDm, ly, money, openLayer, priceView, productImage, productTo, toggleLayer, wireLayers } from "../ly";
+import { collectionPhoto } from "../ly-photos";
+import { brands } from "../room/rr";
 import { t } from "../../kalio/i18n/kalio-i18n";
-import { catIcon, kidsOf, loadDepts, loadVendors, market } from "../room/rr-market";
+import { loadDepts, loadVendors, market } from "../room/rr-market";
+import { authorOf, formatLine, formatTo, loadPosts, returnDays, shell, shopFormats } from "../room/shell/rr-shell";
+
+const FORMAT_ICON = { print: "book", ebook: "ebook", audio: "audio" };
 
 export default {
   name: "LyHeader",
-  components: { LyLogo, LyIcon, LyBagDrawer, LyQuickView, RegionChips },
+  components: { LyLogo, LyBagDrawer, LyQuickView, RegionChips, RrIcon, RrSelect },
   props: {
     showSearch: { type: Boolean, default: true },
   },
   emits: ["search", "clear"],
 
-  data: () => ({ q: "", cursor: -1, moreOpen: false, rgpPos: {}, megaId: null, vw: typeof window === "undefined" ? 1440 : window.innerWidth, layer, ly, market, region: regionState }),
+  data: () => ({ q: "", scope: "", cursor: -1, moreOpen: false, rgpPos: {}, layer, ly, market, shell, region: regionState }),
 
   computed: {
     shop() {
@@ -316,76 +300,48 @@ export default {
       void this.region.language;
       return isRtl();
     },
-    /* the departments that hold goods (rr-market.ts); until they are read, the shop's non-empty root categories */
+    /* the categories that hold books (rr-market.ts); until they are read, the shop's non-empty root categories */
     cats() {
       return this.market.deptsReady ? this.market.depts : this.ly.cats.filter((c) => !c.is_empty);
     },
-    /* the merchant's own header menu, its plain links only (the category menu is the Departments menu): a path
-       inside the shop opens in place, any other address as a link */
-    merchantLinks() {
-      const m = (this.shop?.menus || []).find((x) => x.type === "HEADER" && x.enable !== false);
-      return (m?.menu || [])
-        .filter((x) => x && x.type === "link" && x.title && x.link)
-        .slice(0, 4)
-        .map((x, i) => {
-          const href = String(x.link);
-          return href.startsWith("/") && !href.startsWith("//") ?{ key: "m" + i, title: x.title, to: { path: href } } : { key: "m" + i, title: x.title, href };
-        });
+    isMarket() {
+      return this.market.vendors.length > 0;
     },
-    megaKids() {
-      return this.megaCat ? kidsOf(this.megaCat).slice(0, 12) : [];
+    hasBrands() {
+      void this.ly.products.length;
+      return brands().length > 0;
     },
-    ways() {
-      return deliveryWays(this.shop);
-    },
-    /* The way that reaches the door with no real limit (a truck), else the courier in town. */
-    doorWay() {
-      return this.ways.find((w) => !w.pickup && !isLocalWay(w) && w.type !== "Global" && w.type !== "Post") || this.ways.find((w) => !w.pickup) || null;
-    },
-    doorLine() {
+    /* "Returns accepted within 14 days" only when every print book states its return days (the shop's own data) */
+    returnsNote() {
       void this.region.language;
-      const w = this.doorWay;
-      if (!w) return "";
-      if (w.type === "Global" || w.type === "Post") return t("rr.hdr.ships", "Ships to your address");
-      return isLocalWay(w) ? t("rr.hdr.within", "Delivered within {km} km", { km: w.distance }) : t("rr.hdr.toDoor", "Delivered to your door");
+      const n = this.ly.ready ? returnDays() : 0;
+      return n > 0 ? t("rr.hdr.returns", { one: "Returns accepted within {n} day", other: "Returns accepted within {n} days" }, { n }) : "";
     },
-    point() {
-      return firstPickupPoint(this.shop);
-    },
-    pickupLine() {
+    formats() {
       void this.region.language;
-      const city = String(this.point?.city || "").trim();
-      return city ? t("rr.hdr.pickupIn", "Pickup in {city}", { city }) : t("rr.hdr.pickup", "Pickup available");
+      const title = { print: t("rr.hdr.print", "Print"), ebook: t("rr.hdr.ebooks", "Ebooks"), audio: t("rr.hdr.audiobooks", "Audiobooks") };
+      return (this.ly.ready ? shopFormats() : []).map((f) => ({ key: f, title: title[f], icon: FORMAT_ICON[f], to: formatTo(f) }));
     },
-    cod() {
-      const f = shopFacts(this.shop);
-      return !!(f.gateway?.cod || (f.gateways || []).some((g) => g.cod) || this.ways.some((w) => w.cod));
+    scopeOpts() {
+      void this.region.language;
+      return [{ value: "", label: t("rr.hdr.allCats", "All categories") }, ...this.cats.map((c) => ({ value: String(c.id), label: catTitle(c) }))];
     },
-    signedIn() {
-      return !!this.$store.getters.getUser;
+    scopeCat() {
+      return this.scope ? this.cats.find((c) => String(c.id) === String(this.scope)) || null : null;
     },
-    userName() {
-      const u = this.$store.getters.getUser || {};
-      return String(u.name || "").split(/\s+/)[0] || t("ly.hdr.account", "Account");
-    },
-    basket() {
-      return this.getBaskets().find((b) => b?.type === "PHYSICAL") || this.getBaskets().find((b) => b?.items?.length) || null;
+    megaPics() {
+      const withPhoto = this.cats.map((c) => ({ c, src: collectionPhoto(c) })).filter((x) => x.src);
+      const n = withPhoto.length;
+      if (n <= 3) return withPhoto;
+      return [withPhoto[0], withPhoto[Math.floor(n / 3)], withPhoto[Math.floor((2 * n) / 3)]];
     },
     units() {
       return this.getBaskets().reduce((sum, b) => sum + (b?.items || []).reduce((n, it) => n + (it.count || 0), 0), 0);
     },
-    /* The cart's total now (the items' prices after their savings), as the drawer sums it. */
-    cartTotal() {
-      void this.region.currency;
-      let total = 0;
-      for (const it of this.basket?.items || []) {
-        const n = shownCount(it.product || { id: it.product_id }, it);
-        total += (it.price || 0) * n - (it.offer_amount || 0);
-      }
-      return Math.max(0, total);
-    },
+    /* the shared scrim of the modal layers; the basket drawer brings its own and the phone menu covers the page */
     scrim() {
-      return !!this.layer.open && isModal(this.layer.open);
+      const id = this.layer.open;
+      return !!id && isModal(id) && id !== "drawer" && id !== "menu";
     },
     regionKey() {
       return t("region.title", "Language & currency") + this.region.words;
@@ -394,20 +350,22 @@ export default {
       void this.shop;
       return hasChoice();
     },
+    /* "EN · USD"; the language only when the shop has two or more */
     regionShort() {
       void this.region.currency;
       void this.region.language;
       void this.shop;
-      return `${currentLanguage().toUpperCase()} · ${currentCurrency()}`;
+      return showLanguages() ? `${currentLanguage().toUpperCase()} · ${currentCurrency()}` : currentCurrency();
     },
     regionTitle() {
       void this.shop;
+      void this.region.language;
       return showLanguages() ? t("region.title", "Language & currency") : t("region.currency", "Currency");
     },
     regionNote() {
       void this.shop;
       if (currencies().length <= 1 && !showLanguages()) return "";
-      return t("region.note", "Prices everywhere change at once: cards, filters, bag and checkout.");
+      return t("rr.region.note", "Prices everywhere change at once: cards, filters, basket and checkout.");
     },
     shopName() {
       const n = this.shop?.title || "";
@@ -419,55 +377,47 @@ export default {
     menuRest() {
       return this.cats.length <= 8 ? [] : this.cats.slice(6);
     },
-    megaCat() {
-      return this.cats.find((c) => c.id === this.megaId) || this.cats[0] || null;
-    },
-    /* Three quick-link columns from the department's own filters, five values each. */
-    megaQuick() {
-      const c = this.megaCat;
-      if (!c) return [];
-      return facetsOf(inCat(c.id))
-        .slice(0, 3)
-        .map((f) => ({ key: f.key, values: f.values.slice(0, 5) }));
-    },
-    megaItems() {
-      return this.megaCat ? bySells(inCat(this.megaCat.id)).slice(0, 4) : [];
-    },
-    brandList() {
-      return brands().map((name) => {
-        const list = byBrand(name);
-        return { name, n: list.length, top: bySells(list)[0] || null };
-      });
-    },
-    /* the menu's brands: the ones with the most goods first, eleven when there are more (See all brands is the twelfth) */
-    brandMenu() {
-      const list = [...this.brandList].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-      return list.length > 12 ? list.slice(0, 11) : list;
-    },
     query() {
       return this.q.trim();
     },
-    hits() {
+    sugOpen() {
+      return this.layer.open === "rr-suggest" && !!this.query;
+    },
+    /* the suggestions: books by title, author or publisher (in the chosen category), then authors, categories and
+       publishers whose name holds the words */
+    sug() {
       const q = this.query.toLowerCase();
-      if (!q) return [];
+      if (!q) return { books: [], lines: [] };
+      void this.region.language;
+      const pool = this.scopeCat ? this.ly.products.filter((p) => p.category_id === this.scopeCat.id) : this.ly.products;
       const words = q.split(/\s+/).filter(Boolean);
       const score = (p) => {
         const title = String(p.title || "").toLowerCase();
-        const hay = (title + " " + String(p.sku || "") + " " + String(p.brand || "") + " " + catTitle(catOf(p.category_id)) + " " + Object.values(p.spec || {}).flat().join(" ")).toLowerCase();
+        const hay = (authorOf(p) + " " + String(p.brand || "")).toLowerCase();
         let s = 0;
         for (const w of words) {
           if (title.includes(w)) s += 3;
           else if (hay.includes(w)) s += 1;
           else return 0;
         }
-        return s;
+        return s + (title.startsWith(q) ? 2 : 0);
       };
-      return this.ly.products
+      const books = pool
         .map((p) => ({ p, s: score(p) }))
         .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s || (b.p.sells || 0) - (a.p.sells || 0))
-        .slice(0, 6)
+        .sort((a, b) => b.s - a.s || (b.p.sells || 0) - (a.p.sells || 0) || a.p.id - b.p.id)
+        .slice(0, 5)
         .map((x) => x.p);
+      const lines = [];
+      const authors = [];
+      for (const p of pool) {
+        const a = authorOf(p);
+        if (a && a.toLowerCase().includes(q) && !authors.includes(a)) authors.push(a);
+      }
+      for (const a of authors.slice(0, 3)) lines.push({ key: "a:" + a, icon: "user", title: a, kind: t("rr.sg.author", "Author"), to: this.searchTo(a) });
+      for (const c of this.cats.filter((x) => catTitle(x).toLowerCase().includes(q)).slice(0, 3)) lines.push({ key: "c:" + c.id, icon: "grid", title: catTitle(c), kind: t("rr.sg.category", "Category"), to: catTo(c) });
+      for (const b of brands().filter((x) => x.toLowerCase().includes(q)).slice(0, 2)) lines.push({ key: "b:" + b, icon: "feather", title: b, kind: t("rr.sg.publisher", "Publisher"), to: catalogueRoute({ brand: b }) });
+      return { books, lines };
     },
     r() {
       return window.$storefront.routes;
@@ -478,33 +428,37 @@ export default {
     shopTo() {
       return catalogueRoute({ sort: "featured" });
     },
-    newTo() {
-      return catalogueRoute({ sort: "newest" });
+    blogTo() {
+      return journalRoute();
     },
     savedTo() {
       return { name: this.r.USER_FAVORITES_PAGE };
     },
-    compareTo() {
-      return { name: this.r.COMPARISON_PAGE };
-    },
-    ordersTo() {
-      return { name: this.r.HISTORY_ORDERS_PHYSICAL };
-    },
     accountTo() {
       return { name: "KalioAccountHome" };
+    },
+    helpTo() {
+      return this.$router.hasRoute("ShopFAQ") ? { name: "ShopFAQ" } : { name: this.r.SHOP_CONTACT_US };
+    },
+    onSellers() {
+      return this.$route?.name === "RrSellers" || this.$route?.name === this.r.SHOP_VENDOR_PAGE;
+    },
+    onDeals() {
+      return String(this.$route?.query?.filter || "").includes("only_has_discount");
+    },
+    onJournal() {
+      return /blog/i.test(String(this.$route?.name || ""));
     },
   },
 
   watch: {
     "layer.open"(id) {
       if (id === "rgp") this.$nextTick(() => this.place());
+      if (id === "menu") this.$nextTick(() => setTimeout(() => this.$refs.menuX?.focus?.({ preventScroll: true }), 40));
       if (id !== "menu" && id !== "langsheet") this.moreOpen = false;
     },
     query() {
       this.cursor = -1;
-    },
-    cats() {
-      this.$nextTick(() => this.fitRow());
     },
     "$route.query.search": {
       handler(v) {
@@ -518,20 +472,18 @@ export default {
     loadDm();
     loadDepts();
     loadVendors();
+    loadPosts();
     wireLayers();
     closeOnRoute(this.$router);
   },
 
   mounted() {
     this.onResize = () => {
-      /* the account's and the cart's words only where they fit (an empty track that holds words is a squeeze) */
-      this.vw = window.innerWidth;
       if (this.layer.open === "rgp") this.place();
-      this.fitRow();
+      /* the phone menu belongs to the phone header only */
+      if (this.layer.open === "menu" && window.innerWidth > 760) closeLayer(true);
     };
     window.addEventListener("resize", this.onResize, { passive: true });
-    document.fonts?.ready?.then(() => this.fitRow());
-    this.$nextTick(() => this.fitRow());
     this.openBag = () => openLayer("drawer");
     EventBus.$on("bakini:open-cart", this.openBag);
     EventBus.$on("ly:open-bag", this.openBag);
@@ -548,67 +500,35 @@ export default {
     money,
     priceView,
     catTitle,
-    catOf,
+    catTo,
     productTo,
     openLayer,
     closeLayer,
-    wayIcon: wayIconOf,
-    catTo(c, query = null) {
-      const to = catRoute(c);
-      return query ? { ...to, query } : to;
-    },
-    brandTo(b) {
-      return catalogueRoute({ brand: b });
-    },
     is(id) {
       return this.layer.open === id;
     },
     toggle(id, e) {
       toggleLayer(id, e?.currentTarget || null);
     },
-    onCat(c) {
-      return this.$route?.params?.category_name === c.name;
+    onFormat(f) {
+      return this.$route?.name === this.r.SHOP_PAGE && this.$route?.query?.format === f;
     },
-    kidIcon(k) {
-      return catIcon(k, 128);
-    },
-    catImg(c) {
-      const own = catImage(c, 128);
-      if (own) return own;
-      const top = bySells(inCat(c.id))[0];
-      return top ? productImage(top, 128) : null;
+    /* the category's photo (the skin's col-<slug>), else the category's own picture from the shop */
+    catPic(c) {
+      return collectionPhoto(c) || catImage(c, 128);
     },
     thumb(p) {
       return productImage(p, 128);
     },
-    /* the full photo where it is shown wider than 64px (the 128px thumbnail would be stretched) */
-    full(p) {
-      return productImage(p);
-    },
-    /* Department links past the first row are hidden by CSS: also out of the tab order. */
-    fitRow() {
-      const row = this.$refs.row;
-      if (!row) return;
-      const links = [...row.children];
-      for (const a of links) {
-        a.style.visibility = "";
-        a.removeAttribute("tabindex");
-        a.removeAttribute("aria-hidden");
-      }
-      const top = links[0]?.offsetTop ?? 0;
-      for (const a of links)
-        if (a.offsetTop > top) {
-          a.style.visibility = "hidden";
-          a.setAttribute("tabindex", "-1");
-          a.setAttribute("aria-hidden", "true");
-        }
+    subOf(p) {
+      return [authorOf(p), formatLine(p)].filter(Boolean).join(" · ");
     },
     onFocus() {
-      if (this.query && this.layer.open !== "srch") openLayer("srch", this.$refs.q);
+      if (this.query && this.layer.open !== "rr-suggest") openLayer("rr-suggest", this.$refs.q);
     },
     onInput(v) {
       this.q = v;
-      if (this.query && this.layer.open !== "srch") openLayer("srch", this.$refs.q);
+      if (this.query && this.layer.open !== "rr-suggest") openLayer("rr-suggest", this.$refs.q);
     },
     place() {
       const btn = document.querySelector('[aria-controls="rgp"]');
@@ -617,26 +537,29 @@ export default {
       const r = btn.getBoundingClientRect();
       const w = el.offsetWidth || 300;
       const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w));
-      this.rgpPos = { top: `${r.bottom + 8}px`, left: `${left}px` };
+      this.rgpPos = { top: `${r.bottom + 6}px`, left: `${left}px` };
     },
     move(d) {
-      const n = this.hits.length;
+      const n = this.sug.books.length;
       if (!n) return;
-      if (this.layer.open !== "srch") openLayer("srch", this.$refs.q);
+      if (this.layer.open !== "rr-suggest") openLayer("rr-suggest", this.$refs.q);
       this.cursor = (this.cursor + d + n) % n;
     },
+    /* the search results: every book, or the chosen category's page, with the words */
     searchTo(q) {
+      if (this.scopeCat) return { ...catTo(this.scopeCat), query: { search: q } };
       return { name: this.r.SHOP_PAGE, query: { search: q } };
     },
     submit() {
-      if (this.cursor >= 0 && this.hits[this.cursor]) {
-        this.$router.push(productTo(this.hits[this.cursor]));
+      if (this.cursor >= 0 && this.sug.books[this.cursor]) {
+        this.$router.push(productTo(this.sug.books[this.cursor]));
         return;
       }
       const text = this.query;
       closeLayer(true);
       this.$refs.q?.blur();
       if (!text) return this.$emit("clear");
+      if (this.scopeCat) return this.$router.push(this.searchTo(text));
       this.$emit("search", { search: text, search_type: null });
     },
     skip() {

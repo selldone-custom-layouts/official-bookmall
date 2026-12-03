@@ -22,20 +22,33 @@ export function orderTone(basket: any): OrderTone {
 /* `type` is the order's way (delivery_info.type): a truck or a car order shows the truck on its "On the way" step */
 export function orderSteps(pickup = false, type = "") {
   return [
-    { key: "placed", label: t("ly.od.stPlaced", "Placed"), icon: "check", codes: ["CheckQueue", "OrderConfirm"] },
-    { key: "baking", label: t("ly.od.stBaking", "Baking"), icon: "gift", codes: ["PreparingOrder"] },
+    { key: "placed", label: t("rr.order.stPlaced", "Order placed"), icon: "bag", codes: ["CheckQueue", "OrderConfirm"] },
+    { key: "baking", label: t("rr.order.stPacked", "Being packed"), icon: "box", codes: ["PreparingOrder"] },
     pickup
-      ? { key: "ready", label: t("ly.od.stReady", "Ready to collect"), icon: "store", codes: ["SentOrder"] }
-      : { key: "way", label: t("ly.od.stWay", "On the way"), icon: type === "Truck" || type === "Car" ? "truck" : "bike", codes: ["SentOrder"] },
+      ? { key: "ready", label: t("rr.order.stReady", "Ready to collect"), icon: "store", codes: ["SentOrder"] }
+      : { key: "way", label: t("rr.order.stWay", "On the way"), icon: "truck", codes: ["SentOrder"] },
     pickup
-      ? { key: "done", label: t("ly.od.stCollected", "Collected"), icon: "home", codes: ["ToCustomer"] }
-      : { key: "done", label: t("ly.od.stDone", "Delivered"), icon: "home", codes: ["ToCustomer"] },
+      ? { key: "done", label: t("rr.order.stCollected", "Collected"), icon: "home", codes: ["ToCustomer"] }
+      : { key: "done", label: t("rr.order.stDone", "Delivered"), icon: "home", codes: ["ToCustomer"] },
   ];
 }
 
 export function orderStep(basket: any): number {
   const at = orderSteps().findIndex((s) => s.codes.includes(basket?.delivery_state));
   return at < 0 ? 0 : at;
+}
+
+/** The order in one sentence, without the date ("Your order is on the way."). */
+export function orderWords(basket: any): string {
+  const tone = orderTone(basket);
+  if (tone === "off") return t("ly.od.leadOff", "This order was cancelled.");
+  if (tone === "wait") return t("ly.od.leadWait", "Waiting for payment.");
+  return [
+    t("rr.order.leadPlaced", "Thank you. We have your order."),
+    t("rr.order.leadPacked", "Thank you. Your order is being packed."),
+    basket?.delivery_info?.type === "Pickup" ? t("rr.order.leadReady", "Your order is ready to collect.") : t("rr.order.leadWay", "Your order is on the way."),
+    t("rr.order.leadDone", "Thank you. Enjoy the read."),
+  ][orderStep(basket)];
 }
 
 /** The band's lead: "Thank you — it's in the oven." and the date. */
@@ -46,13 +59,21 @@ export function orderLead(basket: any): string {
   else if (tone === "wait") first = t("ly.od.leadWait", "Waiting for payment.");
   else
     first = [
-      t("ly.od.leadPlaced", "Thank you — we have it."),
-      t("ly.od.leadBaking", "Thank you — it’s in the oven."),
-      basket?.delivery_info?.type === "Pickup" ? t("ly.od.leadReady", "Thank you — it’s ready at the counter.") : t("ly.od.leadWay", "Thank you — it’s on the way."),
-      t("ly.od.leadDone", "Thank you — enjoy."),
+      t("rr.order.leadPlaced", "Thank you. We have your order."),
+      t("rr.order.leadPacked", "Thank you. Your order is being packed."),
+      basket?.delivery_info?.type === "Pickup" ? t("rr.order.leadReady", "Your order is ready to collect.") : t("rr.order.leadWay", "Your order is on the way."),
+      t("rr.order.leadDone", "Thank you. Enjoy the read."),
     ][orderStep(basket)];
   const at = placedAt(basket);
   return at ? `${first} ${t("ly.od.placed", "Placed {date}.", { date: at })}` : first;
+}
+
+/** Where the order stands, in a word or two: "Cancelled", "Waiting for payment", else the step it is at. */
+export function orderStateWord(basket: any): string {
+  const tone = orderTone(basket);
+  if (tone === "off") return t("rr.order.cancelled", "Cancelled");
+  if (tone === "wait") return t("rr.order.waiting", "Waiting for payment");
+  return orderSteps(basket?.delivery_info?.type === "Pickup", basket?.delivery_info?.type)[orderStep(basket)].label;
 }
 
 export function placedAt(basket: any): string {

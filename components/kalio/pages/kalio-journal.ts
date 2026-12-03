@@ -21,19 +21,26 @@ export interface JournalQuery {
   search?: string;
 }
 
-/* Selldone seeds a new shop's blog with another shop's sample posts
-   (molino's power tools, AI, microphones and MSI posts came from shop 839).
-   Once the shop has written posts of its own (7 November 2026: four grocery
-   articles), the samples are left out of every list: the journal, "Most
-   read", "More from the journal". They stay on Selldone, untouched, and
-   their own links still open. */
-let ownPosts = false;
+/* Selldone seeds a new shop's blog with another shop's sample posts (molino's power tools, AI, microphones and MSI
+   posts came from shop 839; Bookmall's four marketing posts from shop 10). They never count as the shop's journal
+   (Bookmall Reading Room, PORTING.md): every list leaves them out, so a shop without posts of its own has an empty
+   journal and the home's journal row hides. They stay on Selldone, untouched, and their own links still open.
+
+   A sample post is known by its picture, kept in another shop's folder. One of the seeded posts keeps its picture
+   outside any shop folder, so the posts seeded in the same second as a known sample count as samples too. */
+const demoStamps = new Set<string>();
+
+function demoByImage(article: any, shop: any): boolean {
+  const match = /\/shops\/(\d+)\//.exec(String(article?.image || ""));
+  return !!match && !!shop?.id && Number(match[1]) !== Number(shop.id);
+}
 
 function withoutSamples(list: any[]): any[] {
-  const shop = (window as any).shop;
-  if (!shop?.id || !Array.isArray(list)) return list || [];
-  if (list.some((article) => !isDemoPost(article, shop))) ownPosts = true;
-  return ownPosts ? list.filter((article) => !isDemoPost(article, shop)) : list;
+  const shop = (window as any).shop || (window as any).$storefront?.shop;
+  if (!Array.isArray(list)) return [];
+  if (!shop?.id) return list;
+  for (const article of list) if (article?.created_at && demoByImage(article, shop)) demoStamps.add(String(article.created_at));
+  return list.filter((article) => !isDemoPost(article, shop));
 }
 
 export function journalPage(q: JournalQuery): Promise<{ articles: any[]; total: number }> {
@@ -102,8 +109,7 @@ export function postRoute(article: any) {
  *  another shop's folder (molino's four posts are shop 839's). The page then
  *  says it is sample text, as the owner asked. */
 export function isDemoPost(article: any, shop: any): boolean {
-  const match = /\/shops\/(\d+)\//.exec(String(article?.image || ""));
-  return !!match && !!shop?.id && Number(match[1]) !== Number(shop.id);
+  return demoByImage(article, shop) || (!!article?.created_at && demoStamps.has(String(article.created_at)));
 }
 
 /* A date's parts in the visitor's language ("05", "Nov", "Nov 5, 2026" in

@@ -22,7 +22,23 @@
 -->
 <template>
   <div class="ly ly-order">
-    <ly-pt :crumbs="crumbs" :lead="lead" :title="title" art="whisk" art2="cupcake" cls="compact" />
+    <!-- Reading Room (bookmall-design/a/order.html): the crumbs, "Your order", the order label and where it stands -->
+    <section class="rr-ord-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="crumbs" />
+        <div class="rr-ord-head">
+          <div>
+            <p class="rr-eyebrow">{{ t("rr.order.eyebrow", "Your order") }}</p>
+            <h1 class="rr-h1">{{ title }}</h1>
+            <p v-if="basket" class="rr-ord-meta">
+              <span v-if="placed"><rr-icon name="clock" />{{ t("rr.order.placed", "Placed {date}", { date: placed }) }}</span>
+              <span><rr-icon name="book" />{{ t("rr.order.items", { one: "{n} item", other: "{n} items" }, { n: units }) }}</span>
+              <span class="rr-tag">{{ state }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
     <section v-if="!basket" :aria-label="title" class="sec-s">
       <div class="wrap">
         <ly-empty
@@ -34,8 +50,8 @@
           tag="h2"
         >
           <template #acts>
-            <button v-if="!USER()" class="btn" type="button" @click="signIn">{{ t("ly.od.signIn", "Sign in") }}</button>
-            <router-link :class="USER() ? 'btn' : 'btn quiet'" :to="buildReturnRoute(history_list_page_name || window.$storefront.routes.HISTORY_ORDERS_PHYSICAL)">{{ t("ly.od.yourOrders", "Your orders") }}</router-link>
+            <button v-if="!USER()" class="rr-btn rr-btn-primary" type="button" @click="signIn">{{ t("ly.od.signIn", "Sign in") }}</button>
+            <router-link :class="USER() ? 'rr-btn rr-btn-primary' : 'rr-btn rr-btn-quiet'" :to="buildReturnRoute(history_list_page_name || window.$storefront.routes.HISTORY_ORDERS_PHYSICAL)">{{ t("ly.od.yourOrders", "Your orders") }}</router-link>
           </template>
         </ly-empty>
         <div v-else :aria-label="t('ly.od.loading', 'Loading the order')" class="ly-od-load" role="status">
@@ -73,13 +89,15 @@ import {EventBus} from "@selldone/components-vue/utils/events/EventBus.ts";
 import { t } from "../../../components/kalio/i18n/kalio-i18n";
 import LyPt from "../../../components/ly/ui/LyPt.vue";
 import LyEmpty from "../../../components/ly/ui/LyEmpty.vue";
-import { orderLead } from "../../../components/ly/order/od";
+import { orderLead, orderStateWord, placedAt } from "../../../components/ly/order/od";
+import RrIcon from "../../../components/ly/room/shell/RrIcon.vue";
+import RdCrumbs from "../../../components/ly/read/RdCrumbs.vue";
 
 export default {
   name: "StorefrontPageBasketOrder",
   mixins: [RouteMixin, TemplateMixin],
 
-  components: { SOrderDeliveryStatusStepper, LyPt, LyEmpty },
+  components: { SOrderDeliveryStatusStepper, LyPt, LyEmpty, RrIcon, RdCrumbs },
   inject: ["$shop"],
   props: {},
 
@@ -102,6 +120,16 @@ export default {
     },
     lead() {
       return this.basket ? orderLead(this.basket) : "";
+    },
+    placed() {
+      return placedAt(this.basket);
+    },
+    units() {
+      return (this.basket?.items || []).reduce((n, it) => n + (it.count || 0), 0);
+    },
+    /* where the order stands, in one or two words (a pickup order has no courier words) */
+    state() {
+      return orderStateWord(this.basket);
     },
     crumbs() {
       const back = this.$route.query.return_id
@@ -201,7 +229,7 @@ export default {
     titleOrder() {
       if (!this.type || !this.basket) return;
       const code = this.getBasketOrderCode({ ...this.basket, type: this.basket.type || this.type.code });
-      this.setPageTitle(t("order.pageTitle", "Order {code}", { code })); // Set Page Title!
+      this.setPageTitle(t("ly.od.title", "Order {code}", { code })); // the tab says the label the page says
     },
 
     /** Kalio: sign in from the "can't open" message; the order is read

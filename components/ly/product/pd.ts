@@ -16,17 +16,17 @@ export function galleryOf(product: any, variant: any = null): { src: string; thu
   if (!product) return [];
   const out: { src: string; thumb: string; alt: string }[] = [];
   const seen = new Set<string>();
-  /* Only the product's main photo has a working 128px thumbnail: a gallery photo's ".png128.png" loads but draws
-     nothing (Toolino, 25 Nov 2026), so gallery thumbnails take the photo itself. */
-  const put = (path: string | null | undefined, alt = "", small = false) => {
+  /* Every thumbnail asks for the photo's 128px copy; the gallery swaps in the photo itself when that copy is missing
+     or draws nothing (LyProductOverview thumbCheck: a gallery photo's ".png128.png" was empty on another shop). */
+  const put = (path: string | null | undefined, alt = "") => {
     if (!path) return;
     const src = window.CDN.GET_SHOP_IMAGE_PATH(path);
     if (!src || seen.has(src)) return;
     seen.add(src);
-    out.push({ src, thumb: (small && window.CDN.GET_SHOP_IMAGE_PATH(path, 128)) || src, alt: alt || product.title || "" });
+    out.push({ src, thumb: window.CDN.GET_SHOP_IMAGE_PATH(path, 128) || src, alt: alt || product.title || "" });
   };
   if (variant?.image) put(variant.image);
-  put(product.icon, "", true);
+  put(product.icon);
   const images = [...(product.images || [])].sort((a: any, b: any) => (a?.order ?? 0) - (b?.order ?? 0));
   for (const im of images) {
     if (!im?.path) continue;
@@ -119,4 +119,179 @@ export function togetherFor(product: any): any[] {
     if (out.length === 2) break;
   }
   return out;
+}
+
+/* ━━━━━━━━━━━━ Reading Room: a book's own facts for the product page ━━━━━━━━━━━━
+   Everything below reads the live product (its type, spec rows, files, article, pros and cons, its category and the
+   sellers' offers). Nothing names a product, a seller or a price. */
+
+/** The category chain of a product, root first (the breadcrumb is the category chain, never the brand). */
+export function categoryChain(product: any): any[] {
+  const out: any[] = [];
+  const byId = new Map<number, any>();
+  for (const c of ly.cats) byId.set(c.id, c);
+  for (const c of product?.categories || []) if (c?.id && !byId.has(c.id)) byId.set(c.id, c);
+  let cur = product?.category || byId.get(product?.category_id) || null;
+  const seen = new Set<number>();
+  while (cur && cur.id && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    out.unshift(cur);
+    cur = cur.parent || (cur.parent_id ? byId.get(cur.parent_id) : null) || null;
+  }
+  return out;
+}
+
+export type BookKind = "print" | "ebook" | "audio" | "other";
+
+const AUDIO_EXT = /^(mp3|m4a|m4b|aac|wav|ogg|oga|flac|wma)$/i;
+
+function extOf(name: string): string {
+  const m = String(name || "").match(/\.([a-z0-9]{2,5})$/i);
+  return m ? m[1].toLowerCase() : "";
+}
+
+/** What kind of book this record is, from its own type, files and spec (never from its id): a physical product is
+    print; a file product is an audiobook when its files are audio or its Format row says so, else an ebook. */
+export function bookKind(product: any): BookKind {
+  const type = product?.type || "PHYSICAL";
+  if (type === "PHYSICAL") return "print";
+  if (type !== "FILE") return "other";
+  const files = (product.files || []).filter((f: any) => f && !f.sample);
+  if (files.length && files.every((f: any) => AUDIO_EXT.test(extOf(f.name)))) return "audio";
+  const row = specRow(product, /^(format|file type)$/i).join(" ");
+  return /audio|mp3/i.test(row) ? "audio" : "ebook";
+}
+
+function specRow(product: any, re: RegExp): string[] {
+  const spec = product?.spec;
+  if (!spec || typeof spec !== "object") return [];
+  const out: string[] = [];
+  for (const k of Object.keys(spec)) {
+    if (!re.test(k)) continue;
+    const v = spec[k];
+    if (v === "group" || v == null) continue;
+    out.push(...(Array.isArray(v) ? v : [v]).map((x: any) => String(x)).filter(Boolean));
+  }
+  return out;
+}
+
+export interface FileFacts {
+  /** "PDF" / "MP3" (the files' own extension, else the product's "File type" row) */
+  type: string;
+  /** the files' size together ("852 KB", "400 MB"), "" when unknown */
+  size: string;
+  count: number;
+  /** the product really has a sample file */
+  sample: boolean;
+}
+
+/** A file product's own facts. Selldone stores a file's size in kilobytes. */
+export function fileFacts(product: any): FileFacts {
+  const all = (product?.files || []).filter(Boolean);
+  const files = all.filter((f: any) => !f.sample);
+  const exts = [...new Set(files.map((f: any) => extOf(f.name)).filter(Boolean))] as string[];
+  const type = exts.length === 1 ? exts[0].toUpperCase() : specRow(product, /^file type$/i)[0] || exts.map((x) => x.toUpperCase()).join(", ");
+  const kb = files.reduce((n: number, f: any) => n + (Number(f.size) || 0), 0);
+  const size = !kb ? "" : kb >= 1024 * 1024 ? `${(kb / 1024 / 1024).toFixed(1).replace(/\.0$/, "")} GB` : kb >= 1024 ? `${Math.round(kb / 1024)} MB` : `${Math.round(kb)} KB`;
+  return { type, size, count: files.length, sample: all.some((f: any) => f.sample) };
+}
+
+export interface Glance {
+  icon: string;
+  label: string;
+  value: string;
+}
+
+/* the rows a reader looks for first, in this order; then whatever else the product's spec has */
+const GLANCE: [RegExp, string][] = [
+  [/^format$/i, "book"],
+  [/^pages?$|^page count$|^print length$/i, "grid"],
+  [/listening length|duration|running time/i, "clock"],
+  [/year|published/i, "clock"],
+  [/^language$/i, "globe"],
+  [/^genre$/i, "tag"],
+  [/reading age|age range|audience/i, "user"],
+  [/^file type$/i, "download"],
+  [/narrat/i, "audio"],
+  [/^publisher$/i, "feather"],
+];
+/* never in the short list: the author stands under the name, an ISBN is for the full table */
+const GLANCE_SKIP = /^author$|isbn|^sku$/i;
+
+/** "At a glance": up to `max` facts from the product's own spec rows (the chosen format in the Format row). */
+export function glanceOf(product: any, kind: BookKind, chosenFormat = "", max = 6): Glance[] {
+  const spec = product?.spec;
+  if (!spec || typeof spec !== "object") return [];
+  const order: string[] = Array.isArray(product.spec_order) && product.spec_order.length ? product.spec_order : Object.keys(spec);
+  const rows: [string, string][] = [];
+  for (const k of order) {
+    const v = spec[k];
+    if (v === "group" || v == null || v === "" || GLANCE_SKIP.test(k)) continue;
+    const text = (Array.isArray(v) ? v : [v]).map((x: any) => String(x)).filter(Boolean).join(", ");
+    if (text) rows.push([k, text]);
+  }
+  const out: Glance[] = [];
+  const used = new Set<string>();
+  for (const [re, icon] of GLANCE) {
+    const r = rows.find((x) => re.test(x[0]) && !used.has(x[0]));
+    if (!r) continue;
+    used.add(r[0]);
+    const isFormat = /^format$/i.test(r[0]);
+    out.push({ icon: isFormat ? (kind === "ebook" ? "ebook" : kind === "audio" ? "audio" : "book") : icon, label: r[0], value: isFormat && chosenFormat ? chosenFormat : r[1] });
+  }
+  for (const r of rows) {
+    if (out.length >= max) break;
+    if (!used.has(r[0])) out.push({ icon: "info", label: r[0], value: r[1] });
+  }
+  return out.slice(0, max);
+}
+
+/** The first paragraph of the product's own article, as plain text (the lead under "The story"). */
+export function premiseOf(product: any): string {
+  const body = String(product?.article_pack?.article?.body || "");
+  const m = body.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+  if (!m) return "";
+  const el = document.createElement("div");
+  el.innerHTML = m[1];
+  return String(el.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+/** Pros or cons as [title, text] pairs (Selldone stores them as { title: text } or a list). */
+export function pairsOf(src: any): [string, string][] {
+  if (!src) return [];
+  const list: [string, string][] = Array.isArray(src)
+    ? src.map((x: any) => (Array.isArray(x) ? [String(x[0] || ""), String(x[1] || "")] : typeof x === "string" ? [x, ""] : [String(x?.title || ""), String(x?.text || x?.body || "")]))
+    : Object.entries(src).map(([k, v]) => [k, String(v || "")]);
+  return list.filter((x) => x[0] || x[1]) as [string, string][];
+}
+
+/** The sellers' offers for the buy box: those with stock first, then the cheapest (the price each seller really
+    charges: price − discount, as Selldone bills it). */
+export function sortOffers(offers: any[]): any[] {
+  const final = (o: any) => (Number(o.price) || 0) - (Number(o.discount) || 0);
+  return [...(offers || [])].filter((o) => o && o.enable !== false).sort((a, b) => Number(b.quantity > 0) - Number(a.quantity > 0) || final(a) - final(b) || a.id - b.id);
+}
+
+/* a seller's other books (the storefront listing with vendor_id), read once per seller and kept for the visit */
+const shelves = new Map<number, Promise<any[]>>();
+export function sellerShelf(vendorId: number, n = 13): Promise<any[]> {
+  if (!vendorId) return Promise.resolve([]);
+  if (!shelves.has(vendorId)) {
+    const read = (tries: number): Promise<any[]> =>
+      window.$storefront.products
+        .list("*", 0, n, { vendor_id: vendorId, products_only: true })
+        .then((r: any) => (r?.products || []).filter((p: any) => p && p.id && p.icon))
+        .catch((e: any) => {
+          if (tries <= 1) throw e;
+          return new Promise<any[]>((ok, no) => setTimeout(() => read(tries - 1).then(ok, no), e?.response?.status === 429 ? 6000 : 900));
+        });
+    shelves.set(
+      vendorId,
+      read(3).catch(() => {
+        shelves.delete(vendorId);
+        return [];
+      }),
+    );
+  }
+  return shelves.get(vendorId)!;
 }

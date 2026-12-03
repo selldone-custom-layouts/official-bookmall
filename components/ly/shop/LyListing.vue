@@ -1,334 +1,345 @@
 <!--
-  A collection, a search, the deals and every pastry
-  (design/category-b.html, search-b.html, deals-b.html;
-  src/pages-shop.js listing()). From the live catalogue (ly.ts, one read):
+  Reading Room: every listing page (bookmall-design/a/list-kit.js with category.html, shop.html, search.html,
+  deals.html, seller.html, publisher.html). One component, six pages:
 
-  - the page-title band: the collection's name and line with the saving, or
-    "Results for “q”" with the search box, or "Deals";
-  - a collection: every collection as a chip (this one marked), the filter
-    panel (price range with two thumbs and short boxes, On offer, then every
-    spec group of the collection's own products: several values first, long
-    values four at a time with "Show N more"), a side sheet below 1200px;
-  - the bar: the active filters as chips, the sort (Featured, Best sellers,
-    Customer review, Price low/high, Newest; deals start on Biggest saving);
-  - the grid of cards; a change dims the cards in place with "Updating
-    results…", then the new ones fade up in steps (no motion when the
-    visitor asks for less); fewer results than columns keep the card width
-    and start the row (never centred);
-  - deals: the biggest saving today as a cocoa band with its round "Save";
-  - search: the collections it found as tabs, posts from the journal, and a
-    calm card with suggestions when nothing matches;
-  - a collection ends with the strip: the courier, the collection's photo,
-    pickup at the counter.
+  - a category (the round photo, the name, the category's own description), every book ("All books", with the
+    format shortcuts; ?tag= is a shelf, ?format=print|ebook|audio a format), a publisher (?brand=: the mark, the name,
+    the other publishers as chips, and "by author" under the list), the deals (Selldone's own discount rule), a search
+    (the title, the field, an honest "no results" state) and a seller's page (RrSellerHead, then every book of theirs);
+  - the products are read from Selldone, 120 at a time (products.list: the category as dir, "*" for the rest, with
+    vendor_id / search / tags / types / filter{only_has_discount, brands} and Selldone's own sort); the grid shows 20
+    and "Show more books" brings the next ones (no count);
+  - the filter panel (RrFilterPanel): Availability first, then the groups of the loaded books' own spec rows and brand
+    (rr-list.ts groupsOf), the price, the seller (Selldone's vendor_id). No option shows a count. Below 960px the
+    panel is a bottom sheet behind a "Filters" button;
+  - the bar: a line with the shopper's own result count (only when they filtered or searched), the active filters as
+    chips, the sort as the styled menu (RrSelect) with the sorts Selldone has;
+  - a change of sort or seller reads again while the grid stays in place (dimmed), so the page never jumps.
 
-  Nothing names a product, collection or price: another bakery gets its own.
+  Nothing names a product, a category, a seller, a publisher or a price: another shop gets its own.
 -->
 <template>
-  <div class="ly ly-listing">
-    <!-- Regent: the breadcrumb and the head (a department's name, line and photo; a search with its box; the deals,
-         a brand, every tool), then the deals band with the biggest savings -->
-    <div class="wrap rr-lwrap">
-      <nav :aria-label="t('rr.ls.crumbs', 'Breadcrumb')" class="rr-crumbs">
-        <router-link :to="{ path: '/' }">{{ t("rr.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" />
-        <template v-if="kind === 'category'"><router-link :to="allTo">{{ t("rr.hdr.shopAll", "Shop all") }}</router-link><ly-icon cls="sep" name="right" /></template>
-        <span aria-current="page"><bdi>{{ headTitle }}</bdi></span>
-      </nav>
-      <!-- a seller's own shopfront: its sign under the arch, its name and line, the way back to every seller -->
-      <div v-if="kind === 'vendor'" class="rr-vhead">
-        <span class="rr-vhead-w">
-          <img v-if="vendorIcon(vendor)" :src="vendorIcon(vendor)" alt="" />
-          <span v-else-if="vendor" aria-hidden="true">{{ vendorInitials(vendor) }}</span>
-        </span>
-        <div class="rr-vhead-t">
-          <span class="rr-kick">{{ t("rr.vd.kick", "A shop in the arcade") }}</span>
-          <h1 class="rr-lh1"><bdi>{{ headTitle }}</bdi></h1>
-          <p v-if="vendorLine(vendor)" class="rr-ld" data-shop-text><bdi>{{ vendorLine(vendor) }}</bdi></p>
+  <div :class="['ly', 'ly-listing', 'rr-list', 'rr-list-' + kind]">
+    <rr-seller-head v-if="kind === 'vendor'" :products="dressed" :profile="profile" :vendor="vendor" />
+
+    <section :id="kind === 'vendor' ? 'rr-books' : undefined" :aria-label="sectionLabel" :class="['rr-sec', 'rr-lk-sec', { 'rr-sr-sec': kind === 'search', 'rr-s-books': kind === 'vendor' }]">
+      <div class="rr-wrap">
+        <rr-head
+          v-if="kind === 'vendor'"
+          :eyebrow="t('rr.sl.booksKick', 'Their books')"
+          :sub="vendor ? t('rr.sl.booksP', 'Every book {name} sells here.', { name: vendor.name }) : ''"
+          :title="vendor ? t('rr.sl.booksH', 'Everything from {name}', { name: vendor.name }) : t('rr.sl.booksH0', 'Their books')"
+        />
+        <div v-else class="rr-lk-top">
+          <nav v-if="kind !== 'search'" :aria-label="t('rr.ls.crumbs', 'Breadcrumb')" class="rr-crumbs">
+            <template v-for="(c, i) in crumbs" :key="i">
+              <span v-if="i" class="rr-sep"><rr-icon :size="12" name="chevRight" /></span>
+              <router-link v-if="c.to" :to="c.to"><bdi>{{ c.label }}</bdi></router-link>
+              <span v-else aria-current="page"><bdi>{{ c.label }}</bdi></span>
+            </template>
+          </nav>
+
+          <!-- a search: the title and the field -->
+          <div v-if="kind === 'search'" class="rr-sr-head">
+            <h1 class="rr-sr-title">
+              {{ t("rr.ls.resultsFor", "Results for") }} <q>{{ search }}</q
+              ><template v-if="cat"> · <bdi>{{ catTitle(cat) }}</bdi></template>
+            </h1>
+            <form class="rr-sr-box" role="search" @submit.prevent="submitSearch">
+              <label class="rr-sr-field">
+                <rr-icon :size="20" name="search" />
+                <input :aria-label="t('rr.ls.searchBooks', 'Search books')" :value="q" autocomplete="off" enterkeyhint="search" type="search" @input="q = $event.target.value" />
+                <button v-if="q" :aria-label="t('rr.ls.clearSearch', 'Clear search')" class="rr-icon-btn rr-sr-clear" type="button" @click="q = ''"><rr-icon :size="20" name="close" /></button>
+                <button class="rr-btn rr-btn-primary rr-sr-go" type="submit">{{ t("rr.ls.searchBtn", "Search") }}</button>
+              </label>
+            </form>
+          </div>
+
+          <!-- a category -->
+          <div v-else-if="kind === 'category'" :class="['rr-title-band', 'rr-lk-band', { 'rr-cat-band': !!catPhoto }]">
+            <span v-if="catPhoto" aria-hidden="true" class="rr-cat-disc"><img :src="catPhoto" alt="" /></span>
+            <div>
+              <p class="rr-eyebrow">{{ t("rr.ls.category", "Category") }}</p>
+              <h1><bdi>{{ headTitle }}</bdi></h1>
+              <p v-if="catDesc" class="rr-cat-desc" data-shop-text>{{ catDesc }}</p>
+              <nav v-if="kids.length" :aria-label="t('rr.ls.kids', 'In this category')" class="rr-chip-row rr-lk-scroll">
+                <router-link v-for="k in kids" :key="k.id" :to="catTo(k)" class="rr-chip"><bdi>{{ catTitle(k) }}</bdi></router-link>
+              </nav>
+            </div>
+          </div>
+
+          <!-- a publisher (the product brand) -->
+          <div v-else-if="brandQ" class="rr-title-band rr-lk-band">
+            <div class="rr-pub-band">
+              <span aria-hidden="true" class="rr-pub-mark"
+                >{{ pubMark[0] }}<i>{{ pubMark[1] }}</i></span
+              >
+              <div>
+                <p class="rr-eyebrow">{{ t("rr.ls.publisher", "Publisher") }}</p>
+                <h1><bdi>{{ brandQ }}</bdi></h1>
+                <p class="rr-pub-desc">{{ t("rr.ls.pubLead", "Books from this publisher, sold here by independent booksellers.") }}</p>
+              </div>
+              <nav v-if="allBrands.length > 1" :aria-label="t('rr.ls.otherPubs', 'Other publishers')" class="rr-chip-row rr-pub-switch rr-lk-scroll">
+                <router-link v-for="b in allBrands" :key="b" :aria-current="b === brandQ ? 'page' : undefined" :to="brandTo(b)" class="rr-chip"><bdi>{{ b }}</bdi></router-link>
+              </nav>
+            </div>
+          </div>
+
+          <!-- the deals -->
+          <div v-else-if="kind === 'deals'" class="rr-title-band rr-lk-band rr-deal-band">
+            <div>
+              <p class="rr-eyebrow">{{ t("rr.ls.deals", "Deals") }}</p>
+              <h1>{{ t("rr.ls.dealsH", "Books on offer") }}</h1>
+              <p>{{ t("rr.ls.dealsP", "Each discount is set by the bookseller who offers it, and the saving is shown on every book.") }}</p>
+            </div>
+            <nav v-if="savingSteps.length" :aria-label="t('rr.ls.saving', 'Saving')" class="rr-deal-quick rr-lk-scroll">
+              <button :aria-pressed="!saving ? 'true' : 'false'" class="rr-chip" type="button" @click="setSaving('')">{{ t("rr.ls.allDeals", "All deals") }}</button>
+              <button v-for="n in savingSteps" :key="n" :aria-pressed="saving === String(n) ? 'true' : 'false'" class="rr-chip" type="button" @click="setSaving(String(n))">
+                <rr-icon :size="16" name="tag" />{{ t("rr.ls.offOrMore", "{n}% off or more", { n }) }}
+              </button>
+            </nav>
+          </div>
+
+          <!-- every book, a shelf (tag) or a format -->
+          <div v-else class="rr-title-band rr-lk-band rr-shop-band">
+            <div>
+              <p class="rr-eyebrow">{{ tagQ ? t("rr.ls.shelf", "Shelf") : t("rr.ls.shop", "Shop") }}</p>
+              <h1><bdi>{{ headTitle }}</bdi></h1>
+              <p v-if="!tagQ">{{ t("rr.ls.allLead", "Every book from every seller, in one place. Narrow it down by format, seller, publisher or price.") }}</p>
+            </div>
+            <nav v-if="formats.length > 1" :aria-label="t('rr.ls.formats', 'Formats')" class="rr-shop-fmts rr-lk-scroll">
+              <router-link :aria-current="!formatQ ? 'page' : undefined" :class="['rr-chip', { 'rr-is-on': !formatQ }]" :to="formatTo('')"><rr-icon :size="16" name="grid" />{{ t("rr.ls.allFormats", "All formats") }}</router-link>
+              <router-link v-for="f in formats" :key="f.id" :aria-current="formatQ === f.id ? 'page' : undefined" :class="['rr-chip', { 'rr-is-on': formatQ === f.id }]" :to="formatTo(f.id)"
+                ><rr-icon :name="f.icon" :size="16" />{{ f.label }}</router-link
+              >
+            </nav>
+          </div>
         </div>
-        <router-link :to="{ name: 'RrSellers' }" class="rr-more">{{ t("rr.home.allSellers", "All sellers") }}<ly-icon name="arrow" /></router-link>
-      </div>
-      <div v-else-if="kind === 'category'" :class="['rr-lhead', { plain: !catPhoto }]">
-        <div>
-          <h1 class="rr-lh1"><bdi>{{ headTitle }}</bdi></h1>
-          <p v-if="catLead" class="rr-ld" data-shop-text>{{ catLead }}</p>
+
+        <!-- nothing here at all (an empty category, a seller without books, no deals today) -->
+        <div v-if="nothing && kind !== 'search'" class="rr-empty">
+          <span class="rr-empty-ic"><rr-icon :size="24" name="book" /></span>
+          <h2 class="rr-empty-title">{{ emptyTitle }}</h2>
+          <p class="rr-empty-text">{{ t("rr.ls.emptyP", "Books show here as soon as a seller lists them. The rest of the shop is open.") }}</p>
+          <div class="rr-empty-act">
+            <router-link :to="allTo" class="rr-btn rr-btn-primary"><rr-icon :size="18" name="book" />{{ t("rr.ls.browseAll", "Browse all books") }}</router-link>
+          </div>
         </div>
-        <span v-if="catPhoto" class="rr-lhead-ph"><img :src="catPhoto" alt="" /></span>
-      </div>
-      <div v-else class="rr-lhead plain">
-        <h1 class="rr-lh1"><bdi>{{ headTitle }}</bdi></h1>
-        <p v-if="headLead" class="rr-ld">{{ headLead }}</p>
-        <form v-if="kind === 'search'" class="pt-srch rr-lsrch" role="search" @submit.prevent="submitSearch">
-          <label class="sr" for="ly-sq">{{ t("rr.hdr.searchLabel", "Search products, brands and sellers") }}</label>
-          <ly-icon name="search" />
-          <input id="ly-sq" :placeholder="t('rr.hdr.searchPh', 'Search the marketplace')" :value="q" autocomplete="off" enterkeyhint="search" type="search" @input="q = $event.target.value" />
-          <button class="btn sm" type="submit">{{ t("ly.ls.searchBtn", "Search") }}</button>
-        </form>
-      </div>
-      <nav v-if="kind !== 'category' && kind !== 'vendor' && !(kind === 'search' && ready && !base.length)" :aria-label="t('rr.hdr.departments', 'Departments')" class="rr-depchips">
-        <router-link v-for="c in deptChips" :key="c.id" :to="catTo(c)" class="chip"><bdi>{{ catTitle(c) }}</bdi></router-link>
-      </nav>
-      <!-- a department's own departments, as the arcade's arched windows -->
-      <nav v-if="kind === 'category' && kids.length" :aria-label="t('rr.ls.kids', 'In this department')" class="rr-kids">
-        <router-link v-for="k in kids" :key="k.id" :to="catTo(k)" class="rr-arch rr-kid"
-          ><span class="rr-arch-w"><img v-if="kidIcon(k)" :src="kidIcon(k)" alt="" loading="lazy" /></span><b><bdi>{{ catTitle(k) }}</bdi></b></router-link
-        >
-      </nav>
-    </div>
-    <section v-if="kind === 'deals' && dealTop.length" :aria-label="t('rr.home.liveOffers', 'Live offers')" class="rr-dealband">
-      <div class="wrap rr-dealband-in">
-        <div>
-          <span class="rr-kick">{{ t("rr.home.liveOffers", "Live offers") }}</span>
-          <h2 class="rr-h">{{ t("rr.ls.dealsH", "Price drops from sellers you'll use") }}</h2>
-          <p>{{ t("rr.ls.dealsP", "Prices drop when the shop opens an offer. Each one ends when the shop ends it.") }}</p>
-        </div>
-        <div class="rr-dealband-p">
-          <router-link v-for="p in dealTop" :key="p.id" :to="productTo(p)"><span class="rr-pic"><img :src="img(p, true)" alt="" /></span><b>{{ t("rr.card.off", "{n}% off", { n: pv(p).off }) }}</b></router-link>
+
+        <div v-else-if="!nothing" class="rr-lk">
+          <aside :aria-label="t('rr.ls.filters', 'Filters')" class="rr-lk-side">
+            <rr-filter-panel :active="activeCount" :groups="panelGroups" :price="pricePanel" :toggles="toggles" @clear="reset" @pick="pick" @price="setPrice" @toggle="setToggle" />
+          </aside>
+          <div class="rr-lk-main">
+            <div class="rr-lk-bar">
+              <button ref="fbtn" :aria-expanded="sheet ? 'true' : 'false'" aria-haspopup="dialog" class="rr-btn rr-btn-quiet rr-btn-sm rr-lk-fbtn" type="button" @click="openSheet">
+                <rr-icon :size="16" name="filter" />{{ t("rr.ls.filters", "Filters") }}<i class="rr-badge">{{ activeCount || "" }}</i>
+              </button>
+              <p aria-live="polite" class="rr-lk-count">
+                <template v-if="countLine"
+                  ><b>{{ countLine.n }}</b> {{ countLine.text }}</template
+                >
+              </p>
+              <router-link v-if="cmpN" :to="compareTo" class="rr-btn rr-btn-quiet rr-btn-sm rr-lk-cmp"><rr-icon :size="16" name="compare" />{{ t("rr.card.compare", "Compare") }}<i class="rr-badge">{{ cmpN }}</i></router-link>
+              <div class="rr-lk-sortwrap">
+                <span class="rr-lk-sortlbl">{{ t("rr.ls.sortBy", "Sort by") }}</span>
+                <rr-select :label="t('rr.ls.sortBy', 'Sort by')" :model-value="sort" :options="sorts" pill @update:model-value="setSort" />
+              </div>
+            </div>
+
+            <div v-if="chips.length" class="rr-lk-chips rr-chip-row">
+              <button v-for="c in chips" :key="c.id" :aria-label="t('rr.ls.removeFilter', 'Remove filter {name}', { name: c.label })" class="rr-chip" type="button" @click="c.clear()">
+                <bdi>{{ c.label }}</bdi><rr-icon :size="14" name="close" />
+              </button>
+              <button class="rr-text-btn" type="button" @click="reset">{{ t("rr.ls.clearAll", "Clear all") }}</button>
+            </div>
+
+            <div v-if="!ready" aria-hidden="true" class="rr-grid rr-lk-grid">
+              <div v-for="i in 10" :key="i" class="rr-card rr-skel"><div class="rr-card-plate"></div><div class="rr-card-body"><span></span><span></span><span></span></div></div>
+            </div>
+            <div v-else-if="shown.length" :aria-busy="busy ? 'true' : 'false'" :class="['rr-grid', 'rr-lk-grid', { 'rr-is-busy': busy }]">
+              <ly-card v-for="(p, i) in shown" :key="p.id" :eager="i < 10" :product="p" :vendor="cardVendor" compare />
+            </div>
+            <div v-else class="rr-lk-none">
+              <div class="rr-empty">
+                <span class="rr-empty-ic"><rr-icon :size="24" name="filter" /></span>
+                <h3 class="rr-empty-title">{{ t("rr.ls.noneT", "No books match these filters") }}</h3>
+                <p class="rr-empty-text">{{ t("rr.ls.noneP", "Remove a filter or widen the price range to see more.") }}</p>
+                <div class="rr-empty-act">
+                  <button class="rr-btn rr-btn-primary" type="button" @click="reset">{{ t("rr.ls.clearFilters", "Clear all filters") }}</button>
+                </div>
+              </div>
+            </div>
+            <div v-if="ready && canMore" class="rr-lk-more">
+              <button :disabled="remoteBusy" class="rr-btn rr-btn-outline" type="button" @click="more">{{ t("rr.ls.more", "Show more books") }}<rr-icon :size="18" name="chevDown" /></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section v-if="!(kind === 'category' && ready && !base.length && kids.length)" :aria-label="sectionLabel" class="sec-s">
-      <div class="wrap">
-        <!-- Search: nothing matches -->
-        <template v-if="kind === 'search' && ready && !base.length">
-          <ly-empty :text="noMatchLine" :title="search ? t('ly.ls.noMatchT', 'Nothing matches “{q}”', { q: search }) : t('ly.ls.searchT', 'Search the bakery')" cls="boxed" icon="search">
-            <template v-if="popular.length" #acts>
-              <router-link v-for="w in popular" :key="w" :to="searchTo(w)" class="chip">{{ w }}</router-link>
-            </template>
-          </ly-empty>
-          <nav :aria-label="t('ly.ls.collections', 'Collections')" class="cchips">
-            <ul>
-              <li v-for="c in ly.cats" :key="c.id">
-                <router-link :to="catTo(c)" class="cchip"><span class="cc-pl"><img v-if="topImg(c)" :src="topImg(c)" alt="" loading="lazy" /></span><span><bdi>{{ catTitle(c) }}</bdi></span></router-link>
-              </li>
-            </ul>
-          </nav>
-        </template>
-
-        <template v-else>
-          <div :class="['lst', { 'has-fp': filters }]">
-            <div v-if="tabCats.length > 1" :aria-label="t('ly.ls.collections', 'Collections')" class="tabs" role="group">
-              <button :aria-pressed="tab === 'all' ? 'true' : 'false'" class="tab" type="button" @click="setTab('all')">{{ t("ly.ls.allTab", "All") }}</button>
-              <button v-for="c in tabCats" :key="c.id" :aria-pressed="tab === c.id ? 'true' : 'false'" class="tab" type="button" @click="setTab(c.id)">
-                <bdi>{{ catTitle(c) }}</bdi>
-              </button>
-            </div>
-
-            <div class="lst-in">
-              <!-- The filter panel: a sidebar from 1200px, a side sheet below (teleported over the page). -->
-              <teleport v-if="filters" :disabled="wide" to="body">
-                <div :dir="rtl ? 'rtl' : 'ltr'" class="ly ly-fpw">
-                  <aside :id="fpId" :aria-label="t('ly.ls.filters', 'Filters')" :class="['panel', 'fp', { open: layer.open === fpId }]">
-                    <div class="pn-hd">
-                      <h2 class="pn-t">{{ t("ly.ls.filters", "Filters") }}</h2>
-                      <button :aria-label="t('ly.ls.closeFilters', 'Close filters')" class="ibtn x" type="button" @click="closeLayer()"><ly-icon name="close" /></button>
-                    </div>
-                    <div class="fp-body">
-                      <div class="fp-top">
-                        <h2 class="fp-h">{{ t("ly.ls.filters", "Filters") }}</h2>
-                        <button v-if="active.length" class="qlink" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
-                      </div>
-                      <details v-if="kind !== 'category' && deptList.length > 1" class="fg" open>
-                        <summary><span>{{ t("rr.hdr.departments", "Departments") }}</span><ly-icon cls="chev" name="down" /></summary>
-                        <div class="fg-body">
-                          <router-link v-for="c in deptList" :key="c.id" :to="catTo(c)" class="rr-fl"><bdi>{{ catTitle(c) }}</bdi></router-link>
-                        </div>
-                      </details>
-                      <details v-if="brandValues.length > 1" class="fg" open>
-                        <summary><span>{{ t("rr.ls.brand", "Brand") }}</span><ly-icon cls="chev" name="down" /></summary>
-                        <div class="fg-body">
-                          <div v-for="v in brandValues" :key="v" class="fg-row">
-                            <label class="ck-l"
-                              ><span class="cbx-w"><input :checked="brand.includes(v)" class="cbx" type="checkbox" @change="toggleBrand(v)" /><ly-icon cls="cbx-i" name="check" /></span
-                              ><span class="ck-t"><bdi>{{ v }}</bdi></span></label
-                            >
-                          </div>
-                        </div>
-                      </details>
-                      <details v-if="kitValues.length" class="fg" open>
-                        <summary><span>{{ t("rr.ls.kitOrBare", "Kit or bare tool") }}</span><ly-icon cls="chev" name="down" /></summary>
-                        <div class="fg-body">
-                          <div v-for="v in kitValues" :key="v" class="fg-row">
-                            <label class="ck-l"
-                              ><span class="cbx-w"><input :checked="kit === v" class="cbx" type="checkbox" @change="setKit(kit === v ? '' : v)" /><ly-icon cls="cbx-i" name="check" /></span
-                              ><span class="ck-t">{{ kitWord(v) }}</span></label
-                            >
-                          </div>
-                        </div>
-                      </details>
-                      <details v-for="(f, gi) in facets" :key="f.key" :open="gi < 3" class="fg" data-shop-text>
-                        <summary>
-                          <span><bdi>{{ f.key }}</bdi></span><ly-icon cls="chev" name="down" />
-                        </summary>
-                        <div :class="['fg-body', { long: f.long }]">
-                          <template v-for="(v, i) in f.values" :key="v">
-                            <div v-if="f.values.length <= 6 || i < 5 || moreOpen[f.key]" class="fg-row">
-                              <label class="ck-l"
-                                ><span class="cbx-w"><input :checked="picked(f.key, v)" class="cbx" type="checkbox" @change="toggle(f.key, v)" /><ly-icon cls="cbx-i" name="check" /></span
-                                ><span class="ck-t"><bdi>{{ v }}</bdi></span></label
-                              >
-                            </div>
-                          </template>
-                          <button v-if="f.values.length > 6" :aria-expanded="moreOpen[f.key] ? 'true' : 'false'" class="fg-more" type="button" @click="moreOpen = { ...moreOpen, [f.key]: !moreOpen[f.key] }">
-                            <span class="fm-ic"><ly-icon name="down" /></span
-                            ><span>{{ moreOpen[f.key] ? t("ly.ls.fewer", "Show fewer") : t("ly.ls.showMore", "Show more") }}</span>
-                          </button>
-                        </div>
-                      </details>
-                      <details v-if="hi > lo" class="fg fg-price" open>
-                        <summary><span>{{ t("ly.ls.price", "Price") }}</span><ly-icon cls="chev" name="down" /></summary>
-                        <div class="fg-body">
-                          <div v-for="b in bands" :key="b.min + '-' + b.max" class="fg-row">
-                            <label class="ck-l"
-                              ><span class="cbx-w"><input :checked="bandOn(b)" class="cbx" type="checkbox" @change="setBand(b)" /><ly-icon cls="cbx-i" name="check" /></span
-                              ><span class="ck-t">{{ bandLabel(b) }}</span></label
-                            >
-                          </div>
-                          <div class="rng-boxes">
-                            <label class="mbox"
-                              ><span>{{ sign }}</span
-                              ><input :aria-label="t('ly.ls.minPrice', 'Minimum price')" :max="hi" :min="lo" :value="min" inputmode="numeric" type="number" @change="boxMin($event.target.value)"
-                            /></label>
-                            <span class="rng-to">{{ t("ly.ls.to", "to") }}</span>
-                            <label class="mbox"
-                              ><span>{{ sign }}</span
-                              ><input :aria-label="t('ly.ls.maxPrice', 'Maximum price')" :max="hi" :min="lo" :value="max" inputmode="numeric" type="number" @change="boxMax($event.target.value)"
-                            /></label>
-                          </div>
-                        </div>
-                      </details>
-                      <div v-if="anyOffer && kind !== 'deals'" class="fg fg-sw">
-                        <span id="ly-offer-l" class="fg-l">{{ t("ly.ls.onOffer", "On offer") }}</span>
-                        <button :aria-checked="offer ? 'true' : 'false'" aria-labelledby="ly-offer-l" class="switch" role="switch" type="button" @click="setOffer(!offer)"><span></span></button>
-                      </div>
-                    </div>
-                    <div class="fp-ft">
-                      <button class="btn quiet sm" type="button" @click="reset">{{ t("ly.ls.clearAll", "Clear all") }}</button>
-                      <button class="btn sm" type="button" @click="closeLayer()">{{ t("ly.ls.showResults", "Show results") }}</button>
-                    </div>
-                  </aside>
-                </div>
-              </teleport>
-
-              <div class="lst-main">
-                <div class="lst-bar">
-                  <button v-if="filters" :aria-controls="fpId" :aria-expanded="layer.open === fpId ? 'true' : 'false'" class="btn quiet sm fbtn" type="button" @click="toggleLayer(fpId, $event.currentTarget)">
-                    <ly-icon name="filter" />{{ t("ly.ls.filterBtn", "Filter") }}<span v-if="active.length" class="fcount">{{ active.length }}</span>
-                  </button>
-                  <div class="actf">
-                    <button v-for="a in active" :key="a.id" :aria-label="t('ly.ls.removeFilter', 'Remove filter {name}', { name: a.label })" class="chip on" type="button" @click="a.clear()">
-                      <span><bdi>{{ a.label }}</bdi></span><ly-icon name="close" />
-                    </button>
-                  </div>
-                  <div ref="sortw" class="sortw">
-                    <button :aria-controls="'sm-' + id" :aria-expanded="sortOpen ? 'true' : 'false'" class="sort-btn" type="button" @click="sortOpen = !sortOpen">
-                      <ly-icon name="sort" /><span class="sb-l">{{ t("ly.ls.sortBy", "Sort:") }}</span><span class="sb-v">{{ sortLabel }}</span><ly-icon cls="chev" name="down" />
-                    </button>
-                    <ul :id="'sm-' + id" :aria-label="t('ly.ls.sort', 'Sort')" :class="['sortm', { open: sortOpen }]" role="listbox">
-                      <li v-for="s in sorts" :key="s[0]">
-                        <button :aria-selected="sort === s[0] ? 'true' : 'false'" class="so" role="option" type="button" @click="setSort(s[0])">{{ s[1] }}</button>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <p :class="['upd', { on: busy }]" aria-live="polite"><span aria-hidden="true" class="spin"></span>{{ t("ly.ls.updating", "Updating results…") }}</p>
-                <div v-if="!ready" class="grid">
-                  <div v-for="i in 10" :key="i" aria-hidden="true" class="pc ly-skel"><div class="pc-plate"></div><div class="pc-tx"><span class="sk-l"></span><span class="sk-l s"></span></div></div>
-                </div>
-                <div v-else ref="grid" :class="['grid', { dim: busy }]" :data-n="shown.length" :style="fitStyle">
-                  <ly-card v-for="(p, i) in shown" :key="p.id + ':' + drawn" :cls="animate ? 'fu' : ''" :delay="animate ? Math.min(i, 12) * 25 : null" :no-cat="kind === 'category'" :product="p" />
-                </div>
-                <div v-if="ready && remoteMore" class="rr-loadmore">
-                  <button :disabled="remoteBusy" class="btn quiet" type="button" @click="loadMore">{{ remoteBusy ? t("ly.ls.updating", "Updating results…") : t("rr.ls.more", "Show more products") }}</button>
-                </div>
-                <ly-empty v-if="ready && !shown.length" :text="t('ly.ls.noneP', 'Widen the price range or clear a filter to see more of the collection.')" :title="t('ly.ls.noneT', 'No pastries match these filters')" icon="search">
-                  <template #acts>
-                    <button class="btn sm" type="button" @click="reset">{{ t("ly.ls.clearFilters", "Clear filters") }}</button>
-                  </template>
-                </ly-empty>
+    <!-- a search that found nothing -->
+    <section v-if="nothing && kind === 'search'" aria-labelledby="rr-nr-h" class="rr-sec rr-band-tint">
+      <div class="rr-wrap">
+        <div class="rr-nr-wrap">
+          <div class="rr-nr-main">
+            <h2 id="rr-nr-h" class="rr-sr-title">
+              {{ t("rr.ls.noResultsFor", "No results for") }} <q>{{ search }}</q>
+            </h2>
+            <div class="rr-empty">
+              <span class="rr-empty-ic"><rr-icon :size="24" name="search" /></span>
+              <h3 class="rr-empty-title">{{ t("rr.ls.nrT", "Nothing on our shelves matches that yet") }}</h3>
+              <p class="rr-empty-text">{{ t("rr.ls.nrP", "We looked through titles, authors, publishers and descriptions. Try one of the next steps, or ask us to look for a book.") }}</p>
+              <div class="rr-empty-act">
+                <router-link :to="allTo" class="rr-btn rr-btn-primary"><rr-icon :size="18" name="book" />{{ t("rr.ls.browseAll", "Browse all books") }}</router-link>
+                <router-link :to="contactTo" class="rr-btn rr-btn-quiet"><rr-icon :size="18" name="mail" />{{ t("rr.ls.askUs", "Ask us to find it") }}</router-link>
               </div>
             </div>
           </div>
-
-          <!-- Search: posts from the journal -->
-          <div v-if="kind === 'search' && postHits.length" class="sr-posts">
-            <h2 class="h3x">{{ t("ly.ls.fromJournal", "From the journal") }}</h2>
-            <ul class="jl">
-              <li v-for="b in postHits" :key="b.id">
-                <router-link :to="postRoute(b)" class="jl-a"
-                  ><span class="jl-th"><img v-if="b.image" :src="postImg(b)" alt="" loading="lazy" /></span
-                  ><span class="jl-tx"><time v-if="b.created_at" :datetime="b.created_at">{{ fmtDate(b.created_at) }}</time><b>{{ b.title }}</b></span><ly-icon cls="chev" name="right"
-                /></router-link>
-              </li>
-            </ul>
+          <div class="rr-nr-steps">
+            <h3>{{ t("rr.ls.nextSteps", "Next steps") }}</h3>
+            <div v-for="(s, i) in steps" :key="s.id" class="rr-nr-step">
+              <span class="rr-nr-n">{{ i + 1 }}</span>
+              <div>
+                <h4>{{ s.title }}</h4>
+                <p>{{ s.text }}</p>
+                <div v-if="s.chips" class="rr-chip-row">
+                  <router-link v-for="c in s.chips" :key="c.label" :aria-current="undefined" :to="c.to" class="rr-chip"><rr-icon v-if="c.icon" :name="c.icon" :size="16" /><bdi>{{ c.label }}</bdi></router-link>
+                </div>
+              </div>
+            </div>
           </div>
-        </template>
+        </div>
       </div>
     </section>
 
+    <!-- a category: the next three categories -->
+    <section v-if="kind === 'category' && neighbours.length" aria-labelledby="rr-nb-h" class="rr-sec rr-band-tint">
+      <div class="rr-wrap">
+        <rr-head :eyebrow="t('rr.ls.keep', 'Keep browsing')" :more="t('rr.ls.allBooks', 'All books')" :title="t('rr.ls.neighbours', 'Neighbouring shelves')" :to="allTo" id="rr-nb-h" />
+        <div class="rr-nb">
+          <router-link v-for="c in neighbours" :key="c.id" :to="catTo(c)" class="rr-nb-i">
+            <span class="rr-nb-i-ph"><img v-if="photoOf(c)" :src="photoOf(c)" alt="" loading="lazy" /></span>
+            <span class="rr-nb-i-body"
+              ><span
+                ><b class="rr-nb-i-t"><bdi>{{ catTitle(c) }}</bdi></b
+                ><span v-if="c.description" class="rr-nb-i-p" data-shop-text>{{ c.description }}</span></span
+              ><span aria-hidden="true" class="rr-nb-i-go"><rr-icon :size="18" name="arrowRight" /></span
+            ></span>
+          </router-link>
+        </div>
+      </div>
+    </section>
+
+    <!-- a publisher: its writers, A to Z by surname -->
+    <section v-if="brandQ && authorGroups.length" aria-labelledby="rr-au-h" class="rr-sec rr-band-tint">
+      <div class="rr-wrap">
+        <rr-head :eyebrow="t('rr.ls.byAuthor', 'By author')" :sub="t('rr.ls.byAuthorP', 'Sorted by surname. Pick a letter to jump.')" :title="t('rr.ls.writersOf', 'The writers of {name}', { name: brandQ })" id="rr-au-h" />
+        <nav :aria-label="t('rr.ls.byLetter', 'Authors by letter')" class="rr-az">
+          <template v-for="L in letters" :key="L.l">
+            <a v-if="L.on" :aria-label="t('rr.ls.letter', 'Authors starting with {l}', { l: L.l })" :href="'#rr-au-' + L.l" @click.prevent="jump('rr-au-' + L.l)">{{ L.l }}</a>
+            <span v-else aria-hidden="true">{{ L.l }}</span>
+          </template>
+        </nav>
+        <div class="rr-au-groups">
+          <section v-for="g in authorGroups" :id="'rr-au-' + g.l" :key="g.l" :aria-label="g.l" class="rr-au-group">
+            <p aria-hidden="true" class="rr-au-letter">{{ g.l }}</p>
+            <div v-for="p in g.list" :key="p.id" class="rr-au">
+              <router-link :to="productTo(p)" aria-hidden="true" class="rr-mini-plate" tabindex="-1"><img :src="img(p)" alt="" loading="lazy" /></router-link>
+              <div class="rr-au-b">
+                <p class="rr-au-name"><bdi>{{ authorOf(p) }}</bdi></p>
+                <p class="rr-au-book">
+                  <router-link :to="productTo(p)"><bdi>{{ p.title }}</bdi></router-link>
+                </p>
+                <p class="rr-au-meta">
+                  {{ [specList(p, "Genre")[0], formatOf(p)].filter(Boolean).join(" · ") }} · <b>{{ money(pv(p).now) }}</b>
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- the phone's filter sheet -->
+    <teleport to="body">
+      <div v-if="sheet" :dir="rtl ? 'rtl' : 'ltr'" class="ly rr-lk-sheethost">
+        <div :aria-label="t('rr.ls.filters', 'Filters')" aria-modal="true" class="rr-lk-sheet" role="dialog">
+          <div class="rr-lk-scrim" @click="closeSheet()"></div>
+          <div class="rr-lk-sheet-panel">
+            <div class="rr-lk-sheet-head">
+              <h2>{{ t("rr.ls.filters", "Filters") }}</h2>
+              <button ref="sheetx" :aria-label="t('rr.ls.closeFilters', 'Close filters')" class="rr-icon-btn" type="button" @click="closeSheet()"><rr-icon :size="20" name="close" /></button>
+            </div>
+            <div class="rr-lk-sheet-body">
+              <rr-filter-panel :active="activeCount" :groups="panelGroups" :price="pricePanel" :toggles="toggles" @clear="reset" @pick="pick" @price="setPrice" @toggle="setToggle" />
+            </div>
+            <div class="rr-lk-sheet-foot">
+              <button class="rr-btn rr-btn-quiet" type="button" @click="reset">{{ t("rr.ls.clearAll", "Clear all") }}</button>
+              <button class="rr-btn rr-btn-primary" type="button" @click="closeSheet()">{{ list.length ? t("rr.ls.done", "Done") : t("rr.ls.noMatches", "No matches") }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </teleport>
   </div>
 </template>
 
 <script>
-import LyIcon from "../LyIcon.vue";
-import LyPt from "../ui/LyPt.vue";
-import LyEmpty from "../ui/LyEmpty.vue";
 import LyCard from "../ui/LyCard.vue";
-import LyStrip from "./LyStrip.vue";
-import { bySells, catOf, catTitle, catTo, closeLayer, ly, fmtDate, inCat, layer, loadDm, money, priceView, productImage, productTo, specGroups, specValue, toggleLayer } from "../ly";
-import { percentOff } from "../../kalio/kalio-catalog";
-import { journalPage, postRoute } from "../../kalio/pages/kalio-journal";
+import RrIcon from "../room/shell/RrIcon.vue";
+import RrSelect from "../room/ui/RrSelect.vue";
+import RrHead from "../room/home/RrHead.vue";
+import RrFilterPanel from "../room/list/RrFilterPanel.vue";
+import RrSellerHead from "../room/list/RrSellerHead.vue";
+import { catOf, catTitle, catTo, ly, loadDm, lockPage, money, priceView, productImage, productTo, scrollBehavior } from "../ly";
+import { catalogueRoute } from "../../kalio/kalio-catalog";
 import { currentCurrency, isRtl, regionState, signOf } from "../../region-switcher/region";
-import { breakable, fitInCircle } from "../../bakini/fit-in-circle";
-import { fitOnResize } from "../ly-fit";
 import { t } from "../../kalio/i18n/kalio-i18n";
 import { collectionPhoto } from "../ly-photos";
-import { catIcon, loadDepts, market, vendorIcon, vendorInitials, vendorLine } from "../room/rr-market";
+import { catIcon, loadVendors, market } from "../room/rr-market";
+import { brands as shopBrands } from "../room/rr";
+import { authorOf, groupsOf, groupValues, inStock, kindOf, sellerProfile, specList } from "../room/list/rr-list";
+import { liveTags, loadTags, tagLabel } from "../room/home/rr-home";
 
-/* one read brings this many products; "Show more products" reads the next ones */
+/* one read brings this many products; the grid shows SHOW of them and "Show more books" the next ones */
 const PAGE = 120;
-import { brands as allBrands, facetsOf, kitOf, priceBands } from "../room/rr";
-import { catalogueRoute } from "../../kalio/kalio-catalog";
-
-/* A spec key whose every value reads like a paragraph is a note, not a filter. */
-const NOTE = 80;
-/* A group with a value this long shows four values, then "Show N more". */
-const LONG = 30;
+const SHOW = 20;
+/* Selldone's own sorts (products.list sort) */
+const SORTS = ["newest", "bestselling", "cheapest", "most_expensive", "most_visited"];
+const SORT_ALIAS = { most_sales: "bestselling", best: "bestselling", new: "newest", low: "cheapest", high: "most_expensive", most_popular: "most_visited" };
+const SAVINGS = [10, 15, 20, 25, 30, 40, 50, 60, 70];
+/* what a card and the filters need that Selldone's product list does not send */
+const RICH = ["spec", "spec_order", "brand", "product_variants", "title_en", "pros", "cons", "tags"];
 
 export default {
   name: "LyListing",
-  components: { LyIcon, LyPt, LyEmpty, LyCard, LyStrip },
+  components: { LyCard, RrIcon, RrSelect, RrHead, RrFilterPanel, RrSellerHead },
   props: {
     categoryName: { type: String, default: null },
     search: { type: String, default: "" },
     deals: Boolean,
     initialSort: { type: String, default: "" },
   },
-  /* fetched: the page's search-engine data (StorefrontSeo.updateProducts). */
-  emits: ["fetched"],
+  /* fetched: the page's search-engine data (StorefrontSeo.updateProducts). ready: the first list is drawn. */
+  emits: ["fetched", "ready"],
 
   data: () => ({
     ly,
-    layer,
+    market,
     region: regionState,
     q: "",
-    tab: "all",
-    sort: "featured",
-    f: {},
-    brand: [],
-    kit: "",
-    offer: false,
+    sort: "",
+    sel: {},
+    stock: false,
+    deal: false,
+    saving: "",
+    sellerPick: "",
     min: 0,
     max: 0,
-    sortOpen: false,
+    limit: SHOW,
     busy: false,
-    animate: false,
-    drawn: 0,
-    snapshot: null,
-    moreOpen: {},
-    wide: true,
-    posts: [],
-    fitStyle: null,
-    market,
+    sheet: false,
     remote: null,
     remoteKey: "",
     remoteCat: null,
@@ -336,6 +347,10 @@ export default {
     remoteMore: false,
     remoteBusy: false,
     vendor: null,
+    augment: null,
+    tagsReady: false,
+    /* id -> the full record of a product the catalogue kept for the home does not hold */
+    extra: {},
   }),
 
   computed: {
@@ -352,113 +367,154 @@ export default {
       void this.region.language;
       return isRtl();
     },
-    ready() {
-      return this.remoteKind ? this.remote !== null : this.ly.ready;
-    },
     vendorId() {
-      return this.$route?.params?.vendor_id || this.$route?.query?.vendor_id || null;
-    },
-    /* the pages whose products are read from Selldone (all of them, not only the catalogue kept for the home) */
-    remoteKind() {
-      return ["category", "vendor", "search", "deals"].includes(this.kind);
-    },
-    remoteCtx() {
-      return [this.kind, this.categoryName || "", this.vendorId || "", this.search || ""].join("|");
-    },
-    kids() {
-      return (this.remoteKids || []).filter((k) => !k.is_empty && ((k.products || 0) > 0 || (k.categories || 0) > 0));
-    },
-    deptChips() {
-      return this.market.deptsReady ? this.market.depts : this.ly.cats.filter((c) => !c.is_empty);
-    },
-    id() {
-      return this.kind === "category" ? "cat" : this.kind === "search" ? "sr" : this.kind === "deals" ? "dl" : this.kind === "vendor" ? "vd" : "all";
-    },
-    fpId() {
-      return "fp-" + this.id;
+      return this.$route?.params?.vendor_id || (!this.categoryName ? this.$route?.query?.vendor_id : null) || null;
     },
     kind() {
-      if (this.categoryName) return "category";
       if (this.search) return "search";
+      if (this.categoryName) return "category";
       if (this.vendorId) return "vendor";
       if (this.deals) return "deals";
       return "all";
     },
-    /* Regent: the filter sidebar on every listing (a search that found nothing has none) */
-    filters() {
-      return !(this.kind === "search" && this.ready && !this.base.length);
+    brandQ() {
+      if (this.kind !== "all") return "";
+      const q = this.$route?.query || {};
+      if (q.brand) return String(q.brand).trim();
+      /* Selldone's own brand filter in the address (?filter={"brands":["…"]}) opens the same page */
+      try {
+        return String((q.filter ? JSON.parse(q.filter) : null)?.brands?.[0] || "").trim();
+      } catch {
+        return "";
+      }
+    },
+    tagQ() {
+      const q = this.$route?.query || {};
+      return this.kind === "all" ? String(q.tag || q.tags || "").trim() : "";
+    },
+    formatQ() {
+      const f = String(this.$route?.query?.format || "");
+      return this.kind === "all" && ["print", "ebook", "audio"].includes(f) ? f : "";
+    },
+    /* what a full read depends on (a new one shows the placeholder cards) */
+    remoteCtx() {
+      return [this.kind, this.categoryName || "", this.vendorId || "", this.search || "", this.brandQ, this.tagQ, this.formatQ].join("|");
+    },
+    ready() {
+      return this.remote !== null && this.ly.ready;
+    },
+    /* the catalogue's records by id: they carry the spec rows, the brand and the options the list read leaves out */
+    byId() {
+      return new Map(this.ly.products.map((p) => [p.id, p]));
+    },
+    cat() {
+      if (!this.categoryName) return null;
+      return this.ly.cats.find((c) => c.name === this.categoryName) || (this.remoteCat && this.remoteCat.name === this.categoryName ? this.remoteCat : null);
+    },
+    kids() {
+      return this.kind === "category" ? (this.remoteKids || []).filter((k) => !k.is_empty && ((k.products || 0) > 0 || (k.categories || 0) > 0)) : [];
+    },
+    catPhoto() {
+      return this.cat ? collectionPhoto(this.cat) || catIcon(this.cat, 256) || "" : "";
+    },
+    catDesc() {
+      return String(this.cat?.description || "").trim();
+    },
+    profile() {
+      return sellerProfile(this.augment);
     },
     allTo() {
       return catalogueRoute({ sort: "featured" });
     },
+    contactTo() {
+      return { name: window.$storefront.routes.SHOP_CONTACT_US };
+    },
     headTitle() {
-      if (this.kind === "category") return catTitle(this.cat) || this.categoryName || "";
-      if (this.kind === "search") return this.search ? t("ly.ls.resultsFor", "Results for “{q}”", { q: this.search }) : t("ly.ls.search", "Search");
+      if (this.kind === "category") return catTitle(this.cat) || "";
       if (this.kind === "vendor") return this.vendor?.name || "";
-      if (this.kind === "deals") return t("ly.ls.deals", "Deals");
-      if (this.brandQ) return this.brandQ;
-      if (this.kitQ === "kit") return t("rr.ftr.kits", "Kits");
-      if (this.kitQ === "bare") return t("rr.home.bare", "Bare tools");
-      if (String(this.$route?.query?.sort || "") === "newest") return t("rr.hdr.whatsNew", "What's new");
-      return t("rr.ls.all", "Everything");
+      if (this.tagQ) return tagLabel(this.tagQ);
+      if (this.formatQ) return this.formatWord(this.formatQ);
+      return t("rr.ls.allBooks", "All books");
     },
-    headLead() {
-      if (this.kind === "deals") return this.dealsLead;
-      if (this.kind === "search") return "";
-      if (this.brandQ) return t("rr.ls.brandLead", "Everything from {brand} in the marketplace.", { brand: this.brandQ });
-      if (this.kitQ === "kit") return t("rr.ls.kitLead", "Cordless tools with the battery and charger in the box.");
-      if (this.kitQ === "bare") return t("rr.ls.bareLead", "The tool alone: the battery and charger are sold separately.");
-      return t("rr.ls.allLead", "Everything in the marketplace, by department, brand, seller and price.");
+    sectionLabel() {
+      if (this.kind === "search") return t("rr.ls.searchAria", "Search results");
+      if (this.kind === "deals") return t("rr.ls.dealsH", "Books on offer");
+      return this.headTitle || t("rr.ls.allBooks", "All books");
     },
-    kitQ() {
-      return String(this.$route?.query?.kit || "");
+    crumbs() {
+      const out = [{ label: t("rr.ls.home", "Home"), to: { path: "/" } }];
+      if (this.kind === "category") out.push({ label: t("rr.ls.allBooks", "All books"), to: this.allTo }, { label: this.headTitle });
+      else if (this.kind === "deals") out.push({ label: t("rr.ls.deals", "Deals") });
+      else if (this.brandQ) out.push({ label: t("rr.ls.publishers", "Publishers"), to: { name: "RrBrands" } }, { label: this.brandQ });
+      else if (this.tagQ || this.formatQ) out.push({ label: t("rr.ls.allBooks", "All books"), to: this.allTo }, { label: this.headTitle });
+      else out.push({ label: t("rr.ls.allBooks", "All books") });
+      return out;
     },
-    deptList() {
-      const ids = new Set(this.base.map((p) => p.category_id));
-      return this.ly.cats.filter((c) => ids.has(c.id));
+    emptyTitle() {
+      if (this.kind === "deals") return t("rr.ls.noDeals", "No books are on offer right now");
+      if (this.kind === "vendor") return t("rr.ls.noSellerBooks", "This seller has no books listed yet");
+      return t("rr.ls.emptyT", "No books on this shelf yet");
     },
-    brandValues() {
+    /* the publisher's two-letter mark ("Hp" for Harborvine Press) */
+    pubMark() {
+      const w = this.brandQ.split(/\s+/).filter(Boolean);
+      return [(w[0] || "").charAt(0).toUpperCase(), (w[1] || "").charAt(0).toLowerCase()];
+    },
+    allBrands() {
       void this.ly.products;
-      const set = new Set(this.base.map((p) => String(p.brand || "").trim()).filter(Boolean));
-      return allBrands().filter((b) => set.has(b));
+      const list = shopBrands();
+      return list.includes(this.brandQ) || !this.brandQ ? list : [this.brandQ, ...list];
     },
-    kitValues() {
-      return ["kit", "bare"].filter((k) => this.base.some((p) => kitOf(p)?.kind === k));
+    /* the formats the shop really has (the catalogue kept for the home), for the shortcuts */
+    formats() {
+      const seen = new Set(this.ly.products.map((p) => kindOf(p)));
+      return [
+        { id: "print", icon: "book", label: t("rr.ls.fPrint", "Print") },
+        { id: "ebook", icon: "ebook", label: t("rr.ls.fEbooks", "Ebooks") },
+        { id: "audio", icon: "audio", label: t("rr.ls.fAudio", "Audiobooks") },
+      ].filter((f) => seen.has(f.id));
     },
-    bands() {
-      return priceBands(this.prices).filter((b) => b.min < this.hi && (b.max == null || b.max > this.lo));
-    },
-    dealTop() {
-      return this.kind === "deals" ? [...this.base].sort((a, b) => this.pv(b).off - this.pv(a).off || a.id - b.id).slice(0, 3) : [];
-    },
-    cat() {
-      return this.ly.cats.find((c) => c.name === this.categoryName) || (this.remoteCat && this.remoteCat.name === this.categoryName ? this.remoteCat : null);
-    },
-    /* The products this page starts from. */
-    base() {
-      if (this.remoteKind) {
-        if (this.remote === null) return [];
-        if (this.kind !== "search") return this.remote;
-        /* a search: Selldone's matches first, then the catalogue's own (names, departments, spec words) */
-        const seen = new Set(this.remote.map((p) => p.id));
-        return [...this.remote, ...this.matches(this.search).filter((p) => !seen.has(p.id))];
+
+    /* ── the books ── */
+    /* each book read from Selldone with its own spec rows, brand and options (Selldone's list leaves them out) */
+    dressed() {
+      const out = [];
+      for (const p of this.remote || []) {
+        const rich = this.extra[p.id] || this.byId.get(p.id);
+        if (!rich || rich === p) {
+          out.push(p);
+          continue;
+        }
+        let d = this.dress.get(p);
+        if (!d || d.rich !== rich) {
+          const rec = { ...p };
+          for (const k of RICH) if (rec[k] == null && rich[k] != null) rec[k] = rich[k];
+          d = { rich, rec };
+          this.dress.set(p, d);
+        }
+        out.push(d.rec);
       }
-      const all = this.ly.products;
-      if (this.kind === "category") return this.cat ? inCat(this.cat.id) : all.filter((p) => String(p.category_id) === String(this.categoryName));
-      if (this.kind === "search") return this.matches(this.search);
-      if (this.kind === "deals") return all.filter((p) => this.pv(p).save > 0);
-      /* ?brand= (a Brands menu, the home's brand tiles): only that brand */
-      if (this.brandQ) return all.filter((p) => String(p.brand || "").trim() === this.brandQ);
-      return all;
+      return out;
     },
-    brandQ() {
-      return this.kind === "all" ? String(this.$route?.query?.brand || "").trim() : "";
+    base() {
+      if (!this.ready) return [];
+      let l = this.dressed;
+      if (this.kind === "search" && !this.sort && !this.sellerPick) {
+        /* Selldone's matches first, then the catalogue's own (authors, publishers, genres: the spec words) */
+        const seen = new Set(l.map((p) => p.id));
+        l = [...l, ...this.matches(this.search).filter((p) => !seen.has(p.id))];
+      }
+      if (this.formatQ) l = l.filter((p) => kindOf(p) === this.formatQ);
+      return l;
     },
-    brandLead() {
-      return t("ly.ls.brandLead", { one: "{n} piece from {brand}.", other: "{n} pieces from {brand}." }, { n: this.base.length, brand: this.brandQ });
+    nothing() {
+      return this.ready && !this.base.length && !this.sellerPick && !this.busy;
+    },
+    groups() {
+      return groupsOf(this.base).filter((g) => !(g.kind === "brand" && this.brandQ));
     },
     prices() {
-      return this.base.map((p) => this.pv(p).now);
+      return this.base.map((p) => this.pv(p).now).filter((x) => x > 0);
     },
     lo() {
       return this.prices.length ? Math.floor(Math.min(...this.prices)) : 0;
@@ -466,246 +522,219 @@ export default {
     hi() {
       return this.prices.length ? Math.ceil(Math.max(...this.prices)) : 0;
     },
-    pctA() {
-      const span = this.hi - this.lo || 1;
-      return ((this.min - this.lo) / span) * 100;
+    priceOn() {
+      return this.hi > this.lo && (this.min > this.lo || this.max < this.hi);
     },
-    pctB() {
-      const span = this.hi - this.lo || 1;
-      return ((this.max - this.lo) / span) * 100;
+    pricePanel() {
+      return this.hi > this.lo ? { lo: this.lo, hi: this.hi, min: Math.max(this.lo, Math.min(this.min, this.hi)), max: Math.min(this.hi, Math.max(this.max, this.lo)), sign: this.sign } : null;
     },
-    anyOffer() {
-      return this.base.some((p) => this.pv(p).save > 0);
+    savingSteps() {
+      if (this.kind !== "deals") return [];
+      const offs = this.base.map((p) => this.pv(p).off).filter((x) => x > 0);
+      return SAVINGS.filter((n) => offs.some((x) => x >= n) && offs.some((x) => x < n)).slice(-3);
     },
-    /* Regent: a department's filters from its products' own spec (rr.ts facetsOf): keys most of them share, with a
-       few values each; other listings filter by department, brand, kit and price. */
-    facets() {
-      if (this.kind !== "category") return [];
-      return facetsOf(this.base).map((x) => ({ ...x, long: x.values.some((v) => v.length > LONG) }));
-    },
-    sorts() {
-      const s = [
-        ["featured", t("ly.ls.sFeatured", "Featured")],
-        ["best", t("ly.ls.sBest", "Best sellers")],
-        ["review", t("ly.ls.sReview", "Customer review")],
-        ["low", t("ly.ls.sLow", "Price: low to high")],
-        ["high", t("ly.ls.sHigh", "Price: high to low")],
-        ["new", t("ly.ls.sNew", "Newest")],
-      ];
-      if (this.kind === "deals") return [["saving", t("ly.ls.sSaving", "Biggest saving")], ...s.filter((x) => x[0] !== "featured" && x[0] !== "review")];
-      if (this.kind === "search") return s.filter((x) => x[0] !== "review").sort((a, b) => (a[0] === "best" ? -1 : b[0] === "best" ? 1 : 0));
-      return s;
-    },
-    sortLabel() {
-      return (this.sorts.find((s) => s[0] === this.sort) || this.sorts[0])[1];
-    },
-    list() {
-      const l = this.base.filter((p) => {
-        if (this.tab !== "all" && p.category_id !== this.tab) return false;
-        const now = this.pv(p).now;
-        if (this.hi > this.lo && (now < this.min - 0.001 || now > this.max + 0.001)) return false;
-        if (this.offer && !(this.pv(p).save > 0)) return false;
-        if (this.brand.length && !this.brand.includes(String(p.brand || "").trim())) return false;
-        if (this.kit && kitOf(p)?.kind !== this.kit) return false;
-        for (const k of Object.keys(this.f)) if (this.f[k].length && !this.f[k].includes(String(specValue(p, k)))) return false;
-        return true;
-      });
-      return this.sorted(l);
-    },
-    shown() {
-      return this.snapshot || this.list;
-    },
-    active() {
+    toggles() {
       const out = [];
-      for (const k of Object.keys(this.f)) for (const v of this.f[k]) out.push({ id: k + ":" + v, label: v, clear: () => this.toggle(k, v) });
-      if (this.offer) out.push({ id: "offer", label: t("ly.ls.onOffer", "On offer"), clear: () => this.setOffer(false) });
-      for (const b of this.brand) out.push({ id: "brand:" + b, label: b, clear: () => this.toggleBrand(b) });
-      if (this.kit) out.push({ id: "kit", label: this.kitWord(this.kit), clear: () => this.setKit("") });
-      if (this.hi > this.lo && (this.min > this.lo || this.max < this.hi))
+      out.push({ id: "stock", label: t("rr.ls.inStockOnly", "In stock only"), on: this.stock });
+      if (this.kind !== "deals") out.push({ id: "deal", label: t("rr.ls.discountedOnly", "Discounted only"), on: this.deal });
+      return out;
+    },
+    panelGroups() {
+      const out = [];
+      if (this.savingSteps.length)
         out.push({
-          id: "price",
-          label: `${money(this.min, true)}–${money(this.max, true)}`,
-          clear: () => {
-            this.min = this.lo;
-            this.max = this.hi;
-            this.update();
-          },
+          id: "saving",
+          label: t("rr.ls.saving", "Saving"),
+          single: true,
+          values: this.savingSteps.map((n) => ({ value: String(n), label: t("rr.ls.offOrMore", "{n}% off or more", { n }), on: this.saving === String(n) })),
+        });
+      for (const g of this.groups) out.push({ id: g.key, label: this.groupLabel(g), values: g.values.map((v) => ({ value: v, label: v, on: (this.sel[g.key] || []).includes(v) })) });
+      if (this.kind !== "vendor" && this.market.vendors.length > 1)
+        out.push({
+          id: "seller",
+          label: t("rr.opt.seller", "Seller"),
+          single: true,
+          last: true,
+          values: this.market.vendors.map((v) => ({ value: String(v.id), label: v.name, on: String(this.sellerPick) === String(v.id) })),
         });
       return out;
     },
-    /* "25% off every piece" / "Up to 30% off", from the live deals. */
-    offs() {
-      void this.currency;
-      return this.ly.products.map((p) => percentOff(this.shop, p)).filter((x) => x > 0);
-    },
-    offLine() {
-      if (!this.offs.length) return "";
-      const max = Math.max(...this.offs);
-      const every = this.offs.length === this.ly.products.length && Math.min(...this.offs) === max;
-      return every ? t("ly.ls.offEvery", "{off}% off every piece", { off: max }) : t("ly.ls.offUpTo", "Up to {off}% off", { off: max });
-    },
-    /* the collection's own photo for the title band, else its three best sellers */
-    catPhoto() {
-      return this.cat ? collectionPhoto(this.cat) || "" : "";
-    },
-    catCuts() {
-      return this.cat ? bySells(inCat(this.cat.id)).slice(0, 3) : [];
-    },
-    catLead() {
-      const desc = this.cat?.description || "";
-      const off = this.offLine ? this.offLine.charAt(0).toUpperCase() + this.offLine.slice(1) + "." : "";
-      return [desc, off].filter(Boolean).join(" ");
-    },
-    dealsLead() {
-      if (!this.offLine) return t("ly.ls.dealsNone", "Offers show here when the bakery has some.");
-      return t("ly.ls.dealsLead", "{off}, already in the price. No code to enter.", { off: this.offLine.charAt(0).toUpperCase() + this.offLine.slice(1) });
-    },
-    allLead() {
-      return t("ly.ls.allLead", "Every piece on the counter, collection by collection.");
-    },
-    sectionLabel() {
-      if (this.kind === "category") return catTitle(this.cat) || "";
-      if (this.kind === "deals") return t("ly.ls.dealsAria", "Every piece on offer");
-      return t("ly.ls.pastries", "Pastries");
-    },
-    tabCats() {
-      if (this.kind === "category") return [];
-      const ids = new Set(this.base.map((p) => p.category_id));
-      return this.ly.cats.filter((c) => ids.has(c.id));
-    },
-    topSave() {
-      return [...this.base].filter((p) => p.quantity > 0).sort((a, b) => this.pv(b).save - this.pv(a).save || a.id - b.id)[0] || null;
-    },
-    /* "Popular": the words most products share, from the live catalogue. */
-    popular() {
-      const count = new Map();
-      const catWords = new Set(this.ly.cats.flatMap((c) => catTitle(c).toLowerCase().split(/\s+/)));
-      for (const p of this.ly.products) {
-        const seen = new Set();
-        for (const w of String(p.title || "").split(/[^\p{L}]+/u)) {
-          const k = w.toLowerCase();
-          if (k.length < 4 || catWords.has(k) || catWords.has(k + "s") || seen.has(k)) continue;
-          seen.add(k);
-          count.set(k, (count.get(k) || 0) + 1);
+    list() {
+      const l = this.base.filter((p) => {
+        for (const g of this.groups) {
+          const s = this.sel[g.key];
+          if (!s || !s.length) continue;
+          const vals = groupValues(p, g);
+          if (!s.some((x) => vals.includes(x))) return false;
         }
+        const pv = this.pv(p);
+        if (this.priceOn && (pv.now < this.min - 0.001 || pv.now > this.max + 0.001)) return false;
+        if (this.stock && !inStock(p)) return false;
+        if (this.deal && !(pv.save > 0)) return false;
+        if (this.saving && !(pv.off >= Number(this.saving))) return false;
+        return true;
+      });
+      /* a book out of stock comes last whatever the sort */
+      return [...l.filter(inStock), ...l.filter((p) => !inStock(p))];
+    },
+    shown() {
+      return this.list.slice(0, this.limit);
+    },
+    canMore() {
+      return this.list.length > this.limit || this.remoteMore;
+    },
+    chips() {
+      const out = [];
+      for (const g of this.groups) for (const v of this.sel[g.key] || []) out.push({ id: g.key + ":" + v, label: v, clear: () => this.pick(g.key, v, false) });
+      if (this.saving) out.push({ id: "saving", label: t("rr.ls.offOrMore", "{n}% off or more", { n: this.saving }), clear: () => this.setSaving("") });
+      if (this.priceOn) out.push({ id: "price", label: `${money(this.min, true)} – ${money(this.max, true)}`, clear: () => this.setPrice({ min: this.lo, max: this.hi }) });
+      if (this.stock) out.push({ id: "stock", label: t("rr.ls.inStock", "In stock"), clear: () => this.setToggle("stock", false) });
+      if (this.deal) out.push({ id: "deal", label: t("rr.ls.discounted", "Discounted"), clear: () => this.setToggle("deal", false) });
+      if (this.sellerPick && this.pickedVendor) out.push({ id: "seller", label: this.pickedVendor.name, clear: () => this.pick("seller", String(this.sellerPick), false) });
+      return out;
+    },
+    activeCount() {
+      return this.chips.length;
+    },
+    /* the shopper's own result count: only after they searched or filtered, and only when every match is loaded */
+    countLine() {
+      if (!this.ready || this.remoteMore) return null;
+      const n = this.list.length;
+      if (this.kind === "search") return { n, text: t("rr.ls.nResultsFor", { one: "result for “{q}”", other: "results for “{q}”" }, { n, q: this.search }) };
+      if (!this.activeCount) return null;
+      return { n, text: t("rr.ls.nBooks", { one: "book", other: "books" }, { n }) };
+    },
+    sorts() {
+      const first = this.kind === "search" ? t("rr.ls.sBest", "Best match") : t("rr.ls.sFeatured", "Featured");
+      return [
+        { value: "", label: first },
+        { value: "newest", label: t("rr.ls.sNew", "Newest") },
+        { value: "bestselling", label: t("rr.ls.sSelling", "Bestselling") },
+        { value: "cheapest", label: t("rr.ls.sLow", "Price: low to high") },
+        { value: "most_expensive", label: t("rr.ls.sHigh", "Price: high to low") },
+        { value: "most_visited", label: t("rr.ls.sVisited", "Most visited") },
+      ];
+    },
+    pickedVendor() {
+      return this.sellerPick ? this.market.vendors.find((v) => String(v.id) === String(this.sellerPick)) || null : null;
+    },
+    cardVendor() {
+      return this.kind === "vendor" ? this.vendor : this.pickedVendor;
+    },
+    cmpList() {
+      return this.$store.getters.getProductsComparison || [];
+    },
+    cmpN() {
+      return this.cmpList.length;
+    },
+    compareTo() {
+      return { name: window.$storefront.routes.COMPARISON_PAGE, query: { list: this.cmpList.map((p) => "p" + p.id + (p.variant?.id ? "v" + p.variant.id : "")).join("_") } };
+    },
+
+    /* ── a category's neighbours, a publisher's writers, a failed search's next steps ── */
+    neighbours() {
+      const cats = this.ly.cats.filter((c) => c && !c.is_empty && (c.products || 0) + (c.categories || 0) > 0);
+      const i = cats.findIndex((c) => c.id === this.cat?.id);
+      if (i < 0 || cats.length < 2) return [];
+      const out = [];
+      for (let n = 1; n <= 3 && n < cats.length; n++) out.push(cats[(i + n) % cats.length]);
+      return out;
+    },
+    authorGroups() {
+      if (!this.brandQ) return [];
+      const surname = (a) => a.split(/\s+/).filter(Boolean).pop() || "";
+      const map = new Map();
+      for (const p of this.base) {
+        const a = authorOf(p);
+        const l = surname(a).charAt(0).toUpperCase();
+        if (!a || !l) continue;
+        if (!map.has(l)) map.set(l, []);
+        map.get(l).push(p);
       }
-      return [...count.entries()]
-        .filter(([, n]) => n >= 2)
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-        .slice(0, 3)
-        .map(([w]) => w.charAt(0).toUpperCase() + w.slice(1));
+      return [...map.keys()]
+        .sort((a, b) => a.localeCompare(b))
+        .map((l) => ({ l, list: map.get(l).sort((a, b) => surname(authorOf(a)).localeCompare(surname(authorOf(b))) || authorOf(a).localeCompare(authorOf(b)) || String(a.title).localeCompare(String(b.title))) }));
     },
-    noMatchLine() {
-      const ex = [...this.ly.cats.slice(0, 2).map((c) => catTitle(c).toLowerCase().replace(/s$/, "")), ...this.popular.map((w) => w.toLowerCase())].slice(0, 5);
-      return ex.length ? t("ly.ls.noMatchP", "Search by pastry or flavour — {examples} — or start from a collection.", { examples: ex.join(", ") }) : t("ly.ls.noMatchP0", "Try another word, or start from a collection.");
+    letters() {
+      const on = new Set(this.authorGroups.map((g) => g.l));
+      const az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const extra = [...on].filter((l) => !az.includes(l));
+      return [...az, ...extra].map((l) => ({ l, on: on.has(l) }));
     },
-    searchPh() {
-      const names = this.ly.cats.slice(0, 2).map((c) => catTitle(c).toLowerCase());
-      return names.length ? t("ly.hdr.searchPh", "Search {examples}, flavours…", { examples: names.join(", ") }) : t("ly.hdr.searchPh0", "Search the bakery…");
-    },
-    /* Posts whose title or line has every word. */
-    postHits() {
-      const words = String(this.search || "").toLowerCase().split(/\s+/).filter(Boolean);
-      if (!words.length) return [];
-      return this.posts.filter((b) => words.every((w) => (String(b.title || "") + " " + String(b.description || "")).toLowerCase().includes(w))).slice(0, 3);
+    steps() {
+      const out = [{ id: "spell", title: t("rr.ls.st1", "Check the spelling"), text: t("rr.ls.st1p", "One wrong letter is enough to miss a book. Try fewer words, or only the author’s last name.") }];
+      const tags = this.tagsReady ? liveTags().slice(0, 8) : [];
+      if (tags.length)
+        out.push({
+          id: "mood",
+          title: t("rr.ls.st2", "Search by mood"),
+          text: t("rr.ls.st2p", "Not sure of the title? Start from the kind of book you want."),
+          chips: tags.map((x) => ({ label: tagLabel(x), to: catalogueRoute({ tag: x }) })),
+        });
+      if (this.formats.length > 1)
+        out.push({
+          id: "format",
+          title: t("rr.ls.st3", "Try another format"),
+          text: t("rr.ls.st3p", "Many books come in more than one format."),
+          chips: this.formats.map((f) => ({ label: f.label, icon: f.icon, to: this.formatTo(f.id) })),
+        });
+      return out;
     },
   },
 
   watch: {
-    base: {
-      handler(list) {
-        this.resetRange();
-        this.snapshot = null;
-        if (this.ready && (this.kind !== "category" || this.cat)) this.$emit("fetched", { parent: this.cat || null, products: list });
-        this.$nextTick(() => this.fit());
-      },
-      immediate: true,
-    },
     remoteCtx: {
       handler() {
-        this.fetchRemote();
+        this.fetchRemote(false);
       },
       immediate: true,
     },
     search: {
       handler(v) {
         this.q = v || "";
-        this.tab = "all";
       },
       immediate: true,
     },
-    categoryName() {
-      this.f = {};
-      this.offer = false;
-      this.tab = "all";
-      this.animate = false;
-      this.moreOpen = {};
+    initialSort(v) {
+      const s = this.sortOf(v);
+      if (s !== this.sort) this.setSort(s);
     },
-    shown() {
-      this.$nextTick(() => this.fit());
-    },
-    topSave() {
-      this.$nextTick(() => fitInCircle(this.$refs.dtsv));
-    },
-    currency() {
-      this.$nextTick(() => fitInCircle(this.$refs.dtsv));
+    nothing: {
+      handler(v) {
+        if (v && this.kind === "search") loadTags().then(() => (this.tagsReady = true));
+      },
+      immediate: true,
     },
   },
 
   created() {
+    this.dress = new WeakMap();
     loadDm();
-    loadDepts();
-    /* ?kit=kit|bare, ?brand= (on any listing but a brand's own page), ?f=Key:Value|Key:Value (the mega menu's quick links) */
-    if (this.kitQ === "kit" || this.kitQ === "bare") this.kit = this.kitQ;
-    const bq = String(this.$route?.query?.brand || "").trim();
-    if (bq && this.kind !== "all") this.brand = [bq];
-    const fq = String(this.$route?.query?.f || "");
-    if (fq)
-      for (const part of fq.split("|")) {
-        const i = part.indexOf(":");
-        if (i > 0) {
-          const k = part.slice(0, i);
-          this.f = { ...this.f, [k]: [...(this.f[k] || []), part.slice(i + 1)] };
-        }
-      }
-    this.sort = this.kind === "deals" ? "saving" : this.kind === "search" ? "best" : { most_sales: "best", newest: "new", cheapest: "low", most_expensive: "high" }[this.initialSort] || "featured";
+    loadVendors();
+    this.sort = this.sortOf(this.initialSort);
+    const q = this.$route?.query || {};
+    /* a category narrowed from another page: ?brand= (the publishers page), ?vendor_id= (a seller's shelves) */
+    if (this.kind !== "all" && q.brand) this.sel = { brand: [String(q.brand).trim()] };
+    if (this.categoryName && q.vendor_id) this.sellerPick = String(q.vendor_id);
+    if (q.instock === "1") this.stock = true;
   },
 
   mounted() {
-    this.unfit = fitOnResize(() => fitInCircle(this.$refs.dtsv));
-    this.mq = window.matchMedia("(min-width: 1200px)");
-    this.wide = this.mq.matches;
-    this.onMq = () => {
-      this.wide = this.mq.matches;
-      if (this.wide && this.layer.open === this.fpId) closeLayer(true);
-    };
-    this.mq.addEventListener?.("change", this.onMq);
-    this.onDoc = (e) => {
-      if (this.sortOpen && this.$refs.sortw && !this.$refs.sortw.contains(e.target)) this.sortOpen = false;
-    };
     this.onKey = (e) => {
-      if (e.key === "Escape" && this.sortOpen) this.sortOpen = false;
+      if (e.key === "Escape" && this.sheet) this.closeSheet();
     };
-    this.onResize = () => this.fit();
-    document.addEventListener("click", this.onDoc, true);
+    this.mq = window.matchMedia("(min-width: 961px)");
+    this.onMq = () => {
+      if (this.mq.matches && this.sheet) this.closeSheet(true);
+    };
     document.addEventListener("keydown", this.onKey);
-    window.addEventListener("resize", this.onResize, { passive: true });
-    if (this.kind === "search")
-      journalPage({ page: 1, limit: 30 })
-        .then(({ articles }) => (this.posts = articles || []))
-        .catch(() => (this.posts = []));
-    this.$nextTick(() => fitInCircle(this.$refs.dtsv));
-    document.fonts?.ready?.then(() => fitInCircle(this.$refs.dtsv));
+    this.mq.addEventListener?.("change", this.onMq);
   },
 
   beforeUnmount() {
-    this.unfit?.();
-    this.mq?.removeEventListener?.("change", this.onMq);
-    document.removeEventListener("click", this.onDoc, true);
     document.removeEventListener("keydown", this.onKey);
-    window.removeEventListener("resize", this.onResize);
-    clearTimeout(this.timer);
-    if (this.layer.open === this.fpId) closeLayer(true);
+    this.mq?.removeEventListener?.("change", this.onMq);
+    if (this.sheet) lockPage(false);
   },
 
   methods: {
@@ -714,77 +743,147 @@ export default {
     catTitle,
     catTo,
     productTo,
-    postRoute,
-    fmtDate,
-    breakable,
-    toggleLayer,
-    closeLayer,
+    authorOf,
+    specList,
     pv(p) {
       void this.currency;
       return priceView(this.shop, p);
     },
-    img(p, big = false) {
-      return productImage(p, big ? null : 128);
+    img(p) {
+      return productImage(p);
     },
-    topImg(c) {
-      const top = bySells(inCat(c.id))[0];
-      return top ? productImage(top, 128) : null;
+    photoOf(c) {
+      return collectionPhoto(c) || catIcon(c, 512);
     },
-    postImg(b) {
-      return b.image ? window.CDN.GET_SHOP_IMAGE_PATH(b.image, null) : null;
+    formatOf(p) {
+      return specList(p, "Format").join(", ");
     },
-    vendorIcon,
-    vendorInitials,
-    vendorLine,
-    kidIcon(k) {
-      return catIcon(k, 256);
+    formatWord(f) {
+      return f === "print" ? t("rr.ls.fPrint", "Print") : f === "ebook" ? t("rr.ls.fEbooks", "Ebooks") : t("rr.ls.fAudio", "Audiobooks");
     },
+    formatTo(f) {
+      return f ? catalogueRoute({ format: f }) : this.allTo;
+    },
+    brandTo(b) {
+      return catalogueRoute({ brand: b });
+    },
+    sortOf(v) {
+      const s = SORT_ALIAS[v] || v;
+      return SORTS.includes(s) ? s : "";
+    },
+    groupLabel(g) {
+      if (g.kind === "brand") return t("rr.ls.publisher", "Publisher");
+      const k = g.key;
+      if (/^format$/i.test(k)) return t("rr.ls.format", "Format");
+      if (/^author$/i.test(k)) return t("rr.ls.author", "Author");
+      if (/^genre$/i.test(k)) return t("rr.ls.genre", "Genre");
+      if (/^language$/i.test(k)) return t("rr.ls.language", "Language");
+      if (/^reading age$/i.test(k)) return t("rr.ls.age", "Reading age");
+      if (/^(publication )?year( published)?$/i.test(k)) return t("rr.ls.year", "Year");
+      return k;
+    },
+
+    /* ── reading from Selldone ── */
     remoteOpts() {
       const o = {};
-      if (this.kind === "category") o.with_parent = true;
-      if (this.kind === "vendor") o.vendor_id = this.vendorId;
-      if (this.kind === "search") o.search = this.search;
-      if (this.kind === "deals") o.filter = JSON.stringify({ only_has_discount: true });
+      const filter = {};
+      if (this.kind === "category" || (this.kind === "search" && this.categoryName)) o.with_parent = true;
+      const vid = this.kind === "vendor" ? this.vendorId : this.sellerPick;
+      if (vid) o.vendor_id = vid;
+      if (this.search) o.search = this.search;
+      if (this.kind === "deals") filter.only_has_discount = true;
+      if (this.brandQ) filter.brands = [this.brandQ];
+      if (this.tagQ) o.tags = [this.tagQ];
+      if (this.formatQ) o.types = [this.formatQ === "print" ? "PHYSICAL" : "FILE"];
+      if (this.sort) o.sort = this.sort;
+      if (Object.keys(filter).length) o.filter = JSON.stringify(filter);
       return o;
     },
     read(offset) {
-      const dir = this.kind === "category" ? this.categoryName : null;
+      /* a category's own listing; "*" reads every category (the root alone holds no books on a shop with categories) */
+      const dir = this.categoryName || "*";
       const go = (tries) =>
         window.$storefront.products.list(dir, offset, PAGE, this.remoteOpts()).catch((e) => {
           if (tries <= 1) throw e;
-          return new Promise((ok) => setTimeout(ok, e?.response?.status === 429 ? 4000 : 800)).then(() => go(tries - 1));
+          return new Promise((ok) => setTimeout(ok, e?.response?.status === 429 ? 5000 : 800)).then(() => go(tries - 1));
         });
       return go(3);
     },
-    async fetchRemote() {
-      const key = this.remoteCtx;
+    /* soft: the sort or the seller changed. The grid stays in place (dimmed) until the new books are in. */
+    async fetchRemote(soft) {
+      const key = this.remoteCtx + "#" + this.sort + "#" + this.sellerPick;
       this.remoteKey = key;
-      this.remoteMore = false;
-      if (!this.remoteKind) {
+      if (soft && this.remote !== null) this.busy = true;
+      else {
         this.remote = null;
-        return;
+        this.remoteKids = [];
+        this.remoteMore = false;
+        this.limit = SHOW;
       }
-      this.remote = null;
-      this.remoteKids = [];
       if (this.kind === "vendor" && this.vendorId && String(this.vendor?.id) !== String(this.vendorId)) {
         this.vendor = null;
+        this.augment = null;
         window.$storefront.vendor
           .getVendor(this.vendorId)
-          .then(({ vendor }) => {
-            if (this.remoteKey === key) this.vendor = vendor || null;
+          .then((r) => {
+            if (String(this.vendorId) !== String(r?.vendor?.id)) return;
+            this.vendor = r.vendor || null;
+            this.augment = r.augment || null;
           })
           .catch(() => {});
       }
+      let list = [];
+      let r = null;
       try {
-        const r = await this.read(0);
-        if (this.remoteKey !== key) return;
-        this.remote = (r?.products || []).filter((p) => p && p.id);
-        this.remoteCat = r?.parent || null;
-        this.remoteKids = (r?.folders || []).filter((x) => x && x.id);
-        this.remoteMore = this.remote.length >= PAGE;
+        r = await this.read(0);
+        list = (r?.products || []).filter((p) => p && p.id);
       } catch (e) {
-        if (this.remoteKey === key) this.remote = [];
+        /* nothing read: an empty list, the page says so */
       }
+      if (this.remoteKey !== key) return;
+      const first = this.remote === null;
+      /* a price range the shopper has not narrowed follows the new list's own range */
+      const wide = first || !this.priceOn;
+      if (first) this.whenReady(() => this.$nextTick(() => this.setPrice({ min: this.lo, max: this.hi })));
+      this.remote = list;
+      this.remoteCat = r?.parent || this.remoteCat;
+      if (!soft) this.remoteKids = (r?.folders || []).filter((x) => x && x.id);
+      this.remoteMore = list.length >= PAGE;
+      this.busy = false;
+      if (wide) {
+        this.min = this.lo;
+        this.max = this.hi;
+      }
+      this.readExtra(list);
+      if (first) this.whenReady(() => this.$nextTick(() => this.$emit("ready")));
+      if (this.kind !== "category" || this.cat) this.$emit("fetched", { parent: this.cat || null, products: list });
+    },
+    whenReady(fn) {
+      if (this.ly.ready) return fn();
+      const stop = this.$watch(
+        () => this.ly.ready,
+        (v) => {
+          if (!v) return;
+          stop();
+          fn();
+        },
+      );
+    },
+    /* a shop bigger than the catalogue kept for the home: the full records of the books just read, 60 at a time */
+    readExtra(list) {
+      this.whenReady(async () => {
+        const need = list.filter((p) => p.spec == null && !this.byId.has(p.id) && !this.extra[p.id]).map((p) => p.id);
+        for (let i = 0; i < need.length; i += 60) {
+          try {
+            const { data } = await window.axios.get(window.XAPI.GET_PRODUCTS_LIST(window.$storefront.name), { params: { list: need.slice(i, i + 60) } });
+            const next = { ...this.extra };
+            for (const p of data?.products || []) if (p && p.id) next[p.id] = p;
+            this.extra = next;
+          } catch (e) {
+            return;
+          }
+        }
+      });
     },
     async loadMore() {
       if (this.remoteBusy || !this.remote) return;
@@ -795,21 +894,37 @@ export default {
         if (this.remoteKey !== key) return;
         const seen = new Set(this.remote.map((p) => p.id));
         const more = (r?.products || []).filter((p) => p && p.id && !seen.has(p.id));
+        const wide = this.min <= this.lo && this.max >= this.hi;
         this.remote = [...this.remote, ...more];
         this.remoteMore = (r?.products || []).length >= PAGE;
+        this.readExtra(more);
+        if (wide) {
+          this.min = this.lo;
+          this.max = this.hi;
+        }
       } catch (e) {
         /* keep what is shown; the button stays for another try */
       } finally {
         this.remoteBusy = false;
       }
     },
+    more() {
+      if (this.list.length > this.limit) {
+        this.limit += SHOW;
+        return;
+      }
+      if (this.remoteMore) this.loadMore().then(() => (this.limit += SHOW));
+    },
+    /* the catalogue's own matches for a search: every word in the title, the author, the publisher or a spec value */
     matches(q) {
       const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
       if (!words.length) return [];
+      const inCat = this.categoryName ? this.cat?.id : null;
       return this.ly.products
+        .filter((p) => !inCat || p.category_id === inCat)
         .map((p) => {
           const title = String(p.title || "").toLowerCase();
-          const hay = (title + " " + catTitle(catOf(p.category_id)) + " " + Object.values(p.spec || {}).flat().join(" ")).toLowerCase();
+          const hay = (title + " " + String(p.brand || "") + " " + catTitle(catOf(p.category_id)) + " " + Object.values(p.spec || {}).flat().join(" ")).toLowerCase();
           let s = 0;
           for (const w of words) {
             if (title.includes(w)) s += 3;
@@ -819,141 +934,75 @@ export default {
           return { p, s };
         })
         .filter((x) => x.s > 0)
-        .sort((a, b) => b.s - a.s || (b.p.sells || 0) - (a.p.sells || 0))
+        .sort((a, b) => b.s - a.s || String(a.p.title).localeCompare(String(b.p.title)))
         .map((x) => x.p);
     },
-    sorted(l) {
-      const out = [...l];
-      const key = this.sort;
-      if (key === "best") return bySells(out);
-      if (key === "review") return out.sort((a, b) => (b.rate || 0) - (a.rate || 0) || (b.rate_count || 0) - (a.rate_count || 0));
-      if (key === "low") return out.sort((a, b) => this.pv(a).now - this.pv(b).now || a.id - b.id);
-      if (key === "high") return out.sort((a, b) => this.pv(b).now - this.pv(a).now || a.id - b.id);
-      if (key === "new") return out.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || b.id - a.id);
-      if (key === "saving") return out.sort((a, b) => this.pv(b).save - this.pv(a).save || a.id - b.id);
-      return out;
-    },
-    resetRange() {
-      this.min = this.lo;
-      this.max = this.hi;
-      /* ?price=lo-hi (a mega menu's price bands, a home tile) */
-      const m = String(this.$route?.query?.price || "").match(/^([0-9]*)-([0-9]*)$/);
-      if (m && this.hi > this.lo) {
-        if (m[1]) this.min = Math.max(this.lo, Math.min(this.hi, Number(m[1])));
-        if (m[2]) this.max = Math.min(this.hi, Math.max(this.min, Number(m[2])));
-      }
-    },
-    /* Fewer results than columns: the cards keep their width and start the row (the owner, 23 Nov 2026: a lone result sat in the middle). */
-    fit() {
-      const g = this.$refs.grid;
-      if (!g) return;
-      const n = this.shown.length;
-      const cs = getComputedStyle(g);
-      const cols = parseInt(cs.getPropertyValue("--ly-cols"), 10) || 5;
-      const gap = parseFloat(cs.columnGap) || 0;
-      this.fitStyle = n && n < cols ? { gridTemplateColumns: `repeat(${n}, calc((100% - ${(cols - 1) * gap}px) / ${cols}))`, justifyContent: "start" } : null;
-    },
-    /* Dim, say "Updating results…", then draw the new list fading up. */
-    update() {
-      const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      if (still) {
-        this.animate = false;
-        this.snapshot = [...this.list];
+
+    /* ── the filters ── */
+    pick(id, value, on) {
+      if (id === "saving") return this.setSaving(on ? value : "");
+      if (id === "seller") {
+        this.sellerPick = on ? value : "";
+        this.fetchRemote(true);
         return;
       }
-      this.busy = true;
-      clearTimeout(this.timer);
-      this.timer = setTimeout(() => {
-        this.busy = false;
-        this.animate = true;
-        this.drawn++;
-        this.snapshot = [...this.list];
-      }, 300);
+      const cur = (this.sel[id] || []).filter((x) => x !== value);
+      if (on) cur.push(value);
+      this.sel = { ...this.sel, [id]: cur };
+      this.limit = SHOW;
     },
-    picked(k, v) {
-      return !!(this.f[k] && this.f[k].includes(v));
+    setSaving(v) {
+      this.saving = v;
+      this.limit = SHOW;
     },
-    toggle(k, v) {
-      const cur = [...(this.f[k] || [])];
-      const i = cur.indexOf(v);
-      if (i >= 0) cur.splice(i, 1);
-      else cur.push(v);
-      this.f = { ...this.f, [k]: cur };
-      this.update();
+    setToggle(id, on) {
+      if (id === "stock") this.stock = !!on;
+      if (id === "deal") this.deal = !!on;
+      this.limit = SHOW;
     },
-    toggleBrand(b) {
-      this.brand = this.brand.includes(b) ? this.brand.filter((x) => x !== b) : [...this.brand, b];
-      this.update();
+    setPrice(r) {
+      this.min = r.min;
+      this.max = r.max;
+      this.limit = SHOW;
     },
-    setKit(k) {
-      this.kit = k;
-      this.update();
-    },
-    kitWord(k) {
-      return k === "kit" ? t("rr.ls.kits", "Kits (battery and charger)") : t("rr.ls.bares", "Bare tools (no battery)");
-    },
-    bandOn(b) {
-      return this.min === Math.max(this.lo, b.min) && this.max === (b.max == null ? this.hi : Math.min(this.hi, b.max)) && !(this.min === this.lo && this.max === this.hi);
-    },
-    setBand(b) {
-      if (this.bandOn(b)) {
-        this.min = this.lo;
-        this.max = this.hi;
-      } else {
-        this.min = Math.max(this.lo, b.min);
-        this.max = b.max == null ? this.hi : Math.min(this.hi, b.max);
-      }
-      this.update();
-    },
-    bandLabel(b) {
-      if (!b.min) return t("rr.ls.under", "Under {v}", { v: money(b.max, true) });
-      if (b.max == null) return t("rr.ls.over", "{v} and up", { v: money(b.min, true) });
-      return `${money(b.min, true)} – ${money(b.max, true)}`;
-    },
-    setOffer(v) {
-      this.offer = v;
-      this.update();
-    },
-    setSort(s) {
-      this.sort = s;
-      this.sortOpen = false;
-      this.update();
-    },
-    setTab(id) {
-      this.tab = id;
-      this.update();
-    },
-    onMin(v) {
-      this.min = Math.min(Number(v), this.max);
-    },
-    onMax(v) {
-      this.max = Math.max(Number(v), this.min);
-    },
-    boxMin(v) {
-      const n = parseFloat(v);
-      this.min = isNaN(n) ? this.lo : Math.max(this.lo, Math.min(Math.round(n), this.max));
-      this.update();
-    },
-    boxMax(v) {
-      const n = parseFloat(v);
-      this.max = isNaN(n) ? this.hi : Math.min(this.hi, Math.max(Math.round(n), this.min));
-      this.update();
+    setSort(v) {
+      if (v === this.sort) return;
+      this.sort = v;
+      this.fetchRemote(true);
     },
     reset() {
-      this.f = {};
-      this.brand = [];
-      this.kit = "";
-      this.offer = false;
-      this.resetRange();
-      this.update();
+      const hadSeller = !!this.sellerPick;
+      this.sel = {};
+      this.stock = false;
+      this.deal = false;
+      this.saving = "";
+      this.sellerPick = "";
+      this.min = this.lo;
+      this.max = this.hi;
+      this.limit = SHOW;
+      if (hadSeller) this.fetchRemote(true).then(() => this.setPrice({ min: this.lo, max: this.hi }));
     },
-    searchTo(q) {
-      return { name: window.$storefront.routes.SHOP_PAGE, query: { search: q } };
+
+    /* ── the phone's filter sheet ── */
+    openSheet() {
+      this.sheet = true;
+      lockPage(true);
+      this.$nextTick(() => this.$refs.sheetx?.focus?.({ preventScroll: true }));
+    },
+    closeSheet(silent) {
+      if (!this.sheet) return;
+      this.sheet = false;
+      lockPage(false);
+      if (!silent) this.$nextTick(() => this.$refs.fbtn?.focus?.({ preventScroll: true }));
+    },
+
+    jump(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     },
     submitSearch() {
       const q = this.q.trim();
-      if (!q) return;
-      this.$router.push(this.searchTo(q));
+      if (!q || q === this.search) return;
+      this.$router.push({ ...(this.cat ? catTo(this.cat) : { name: window.$storefront.routes.SHOP_PAGE }), query: { search: q } });
     },
   },
 };

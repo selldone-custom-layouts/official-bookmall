@@ -239,14 +239,14 @@
               <input v-model.trim="form.city" autocomplete="address-level2" :placeholder="t('address.field.city', 'City')" type="text" />
             </label>
             <label class="k-addr__field">
-              <span>{{ t("address.field.state", "County or state") }}</span>
-              <input v-model.trim="form.state" autocomplete="address-level1" :placeholder="t('address.field.stateHint', 'County')" type="text" />
+              <span>{{ t("rr.addr.state", "State") }}</span>
+              <input v-model.trim="form.state" autocomplete="address-level1" :placeholder="t('rr.addr.state', 'State')" type="text" />
             </label>
           </div>
           <div class="k-addr__two">
             <label class="k-addr__field">
-              <span>{{ t("address.field.postcode", "Postcode") }}</span>
-              <input v-model.trim="form.postal" autocomplete="postal-code" :placeholder="t('address.field.postcode', 'Postcode')" type="text" />
+              <span>{{ t("rr.addr.zip", "ZIP code") }}</span>
+              <input v-model.trim="form.postal" autocomplete="postal-code" :placeholder="t('rr.addr.zip', 'ZIP code')" type="text" />
             </label>
             <label class="k-addr__field">
               <span>{{ t("address.field.country", "Country") }}</span>

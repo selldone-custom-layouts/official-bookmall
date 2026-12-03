@@ -1,62 +1,101 @@
 <!--
-  Regent: who sells this product, in the buy box. Every seller's offer for the chosen variant as a radio card: the
-  seller's sign (icon, else initials), its name, its stock, its price in the shopper's currency; the chosen offer is
-  the one the cart line comes from (Selldone's own rule, SSmartSelectVendor). Under the list, a link to the chosen
-  seller's shopfront. One seller: "Sold by" with that seller alone.
+  Reading Room: who sells this book, in the buy box (bookmall-design/a/product.html renderBuy(), ".so" rows).
+
+  Every seller's offer for the chosen format as a selectable row: the seller's logo (else initials), its name, its own
+  stock ("N in stock" / "Out of stock"), its price, the struck price and the saving as text. The sellers with stock
+  come first, then the cheapest. The chosen row is ringed and tinted; picking a row only changes the page's choice
+  (the price, the saving, the stock and the Add control follow): what is already in the basket is never moved here.
+  A book sold by one seller shows that one row, not a chooser. No counts of sellers anywhere.
+
+  The offers and the price maths are Selldone's (SSmartSelectVendor; the same numbers the basket bills).
 -->
 <template>
-  <section :aria-labelledby="headingId" class="rr-offers">
-    <h3 :id="headingId" class="rr-buy-h">
-      {{ items_show.length > 1 ? t("rr.pd.sellersOffer", "Sellers offering this") : t("rr.pd.soldBy", "Sold by") }}
-    </h3>
-    <div :aria-labelledby="headingId" class="rr-offers-l" role="radiogroup">
-      <div
-        v-for="offer in items_show"
-        :key="offer.id"
-        :aria-checked="offer.id === modelValue ? 'true' : 'false'"
-        :class="['rr-offer', { on: offer.id === modelValue, off: disabled }]"
-        :tabindex="offer.id === modelValue || (!modelValue && offer === items_show[0]) ? 0 : -1"
+  <section :aria-labelledby="headingId" class="rr-so-box">
+    <h2 :id="headingId" class="rr-buy-h">{{ many ? t("rr.pd.chooseSeller", "Choose a seller") : t("rr.pd.soldBy", "Sold by") }}</h2>
+    <div v-if="many" :aria-labelledby="headingId" class="rr-so-list" role="radiogroup">
+      <button
+        v-for="row in rows"
+        :key="row.offer.id"
+        :aria-checked="row.offer.id === chosenId ? 'true' : 'false'"
+        :class="['rr-so', { 'rr-is-out': row.out }]"
+        :data-offer="row.offer.id"
         role="radio"
-        @click="pick(offer)"
-        @keydown.enter.prevent="pick(offer)"
-        @keydown.space.prevent="pick(offer)"
+        type="button"
+        @click="pick(row.offer)"
       >
-        <span aria-hidden="true" class="rr-offer-sign">
-          <img v-if="offer.vendor && vendorIcon(offer.vendor)" :src="vendorIcon(offer.vendor)" alt="" />
-          <span v-else>{{ vendorInitials(offer.vendor) }}</span>
-        </span>
-        <span class="rr-offer-n">
-          <b><bdi>{{ offer.vendor ? offer.vendor.name : "" }}</bdi></b>
-          <small>{{ offer.quantity > 0 ? (offer.quantity <= 5 ? t("rr.stock.low", "Only {n} left", { n: offer.quantity }) : t("rr.stock.in", "In stock")) : t("rr.stock.out", "Out of stock") }}</small>
-        </span>
-        <span class="rr-offer-p money">{{ money(calcVendorPrice(offer)) }}</span>
+        <span :class="['rr-seller-logo', { 'rr-is-loaded': loaded[row.offer.id] }]" aria-hidden="true"
+          >{{ vendorInitials(row.offer.vendor) }}<img v-if="vendorIcon(row.offer.vendor)" :src="vendorIcon(row.offer.vendor)" alt="" height="38" width="38" @error="$event.target.remove()" @load="loaded[row.offer.id] = true"
+        /></span>
+        <span class="rr-so-name"
+          ><b><bdi>{{ row.name }}</bdi></b
+          ><small>{{ row.stockWord }}</small></span
+        >
+        <span class="rr-so-price"
+          ><span class="rr-so-now"><s v-if="row.pv.was" class="money">{{ money(row.pv.was) }}</s><b class="money">{{ money(row.pv.now) }}</b></span
+          ><em v-if="row.pv.save > 0">{{ t("rr.pd.saveAmount", "Save {amount}", { amount: money(row.pv.save) }) }}</em
+          ><em v-else class="rr-so-none">{{ t("rr.pd.noDiscount", "No discount") }}</em></span
+        >
+      </button>
+    </div>
+    <div v-else-if="rows.length" class="rr-so-list">
+      <div :class="['rr-so', 'rr-is-one', { 'rr-is-out': rows[0].out }]" :data-offer="rows[0].offer.id">
+        <span :class="['rr-seller-logo', { 'rr-is-loaded': loaded[rows[0].offer.id] }]" aria-hidden="true"
+          >{{ vendorInitials(rows[0].offer.vendor) }}<img v-if="vendorIcon(rows[0].offer.vendor)" :src="vendorIcon(rows[0].offer.vendor)" alt="" height="38" width="38" @error="$event.target.remove()" @load="loaded[rows[0].offer.id] = true"
+        /></span>
+        <span class="rr-so-name"
+          ><b><bdi>{{ rows[0].name }}</bdi></b
+          ><small>{{ rows[0].stockWord }}</small></span
+        >
+        <span class="rr-so-price"
+          ><span class="rr-so-now"><s v-if="rows[0].pv.was" class="money">{{ money(rows[0].pv.was) }}</s><b class="money">{{ money(rows[0].pv.now) }}</b></span
+          ><em v-if="rows[0].pv.save > 0">{{ t("rr.pd.saveAmount", "Save {amount}", { amount: money(rows[0].pv.save) }) }}</em></span
+        >
       </div>
     </div>
-    <router-link v-if="chosen && chosen.vendor" :to="vendorTo(chosen.vendor)" class="rr-offers-go"
-      >{{ t("rr.pd.visitSeller", "Visit {name}'s shop", { name: chosen.vendor.name }) }}<ly-icon name="arrow"
-    /></router-link>
   </section>
 </template>
 
 <script>
 import SSmartSelectVendor from "@selldone/components-vue/storefront/vendor/selector/SSmartSelectVendor.vue";
-import LyIcon from "../LyIcon.vue";
-import { money } from "../ly";
+import { money, priceView } from "../ly";
+import { sortOffers } from "../product/pd";
 import { t } from "../../kalio/i18n/kalio-i18n";
 import { regionState } from "../../region-switcher/region";
-import { vendorIcon, vendorInitials, vendorTo } from "./rr-market";
+import { vendorIcon, vendorInitials } from "./rr-market";
 
 let n = 0;
 export default {
   name: "RrSellerOffers",
   extends: SSmartSelectVendor,
-  components: { LyIcon },
+  props: {
+    /** A file product: its stock is not a count of copies, so no "N in stock" line. */
+    digital: { type: Boolean, default: false },
+  },
   data() {
-    return { headingId: "rr-offers-" + ++n, region: regionState };
+    return { headingId: "rr-so-h-" + ++n, region: regionState, loaded: {} };
   },
   computed: {
-    chosen() {
-      return this.items_show.find((o) => o.id === this.modelValue) || this.items_show[0] || null;
+    /* every enabled offer of the chosen format: in stock first, then the cheapest */
+    rows() {
+      void this.region.currency;
+      void this.region.language;
+      return sortOffers(this.vendorProducts || []).map((offer) => {
+        const q = Number(offer.quantity) || 0;
+        const out = !this.digital && q <= 0;
+        return {
+          offer,
+          out,
+          name: offer.vendor ? offer.vendor.name : "",
+          pv: priceView(this.getShop(), offer, null),
+          stockWord: this.digital ? t("rr.pd.fileDownload", "File download") : out ? t("rr.stock.out", "Out of stock") : t("rr.stock.n", "{n} in stock", { n: q }),
+        };
+      });
+    },
+    many() {
+      return this.rows.length > 1;
+    },
+    chosenId() {
+      return this.rows.some((r) => r.offer.id === this.modelValue) ? this.modelValue : this.rows[0]?.offer.id;
     },
   },
   methods: {
@@ -68,12 +107,13 @@ export default {
       void this.region.currency;
       return money(v);
     },
-    vendorIcon,
+    vendorIcon(v) {
+      return vendorIcon(v);
+    },
     vendorInitials,
-    vendorTo,
-    /* a click always picks that seller (SSmartSelectVendor's force-show-all events) */
+    /* a click picks that seller for the page; the basket is untouched (LyPdAdd asks before a line changes seller) */
     pick(offer) {
-      if (this.disabled) return;
+      if (this.disabled || offer.id === this.modelValue) return;
       this.$emit("update:modelValue", offer.id);
       this.$emit("change", offer.id);
     },

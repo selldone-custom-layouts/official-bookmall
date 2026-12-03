@@ -1,125 +1,118 @@
 <!--
-  A journal post (design/article-b.html, pages-read.js
-  article): the title band (Home · Journal · Post; the post's title; the
-  date and "<shop> journal"), the cover rising out of the band, then one
-  centred reading column: the post's own description as the lead, its text
-  (its links are the only underlined words on the site), ONE panel with
-  the pastries the post links to (its /product/<id> links, read live; at
-  most four, "Add all" in the panel's head), the Share row (Copy link,
-  Email, More), the journal's card with the shop's mark, the comments
-  (Selldone's; signing in opens the sheet), and "More from the journal".
+  Reading Room: a journal post (bookmall-design/a/article.html). One reading column (760px): the breadcrumb, the
+  head (Journal, the post's title, its own description as the lead, the byline with the post's date), the cover on
+  top (once: Selldone makes the body's first picture the post's cover, so a body that opens with that picture loses
+  that copy and its caption goes under the cover), the post's text in .rr-prose (the only underlined links of the
+  site), ONE panel with the books the post links to (its /product/<id> links, else the books it names; at most four,
+  one row; "Add all to basket"), the Share row, the comments (Selldone's; signing in opens the sheet), and "More
+  from the journal" (the shop's own other posts; hidden without any).
 -->
 <template>
-  <div class="ly ly-article">
-    <template v-if="article">
-      <!-- Regent: the breadcrumb, "The journal", the title and the date, then the wide cover. Selldone makes the body's
-           first picture the post's cover, so a body that opens with it would show it twice: that copy leaves the body
-           and its caption goes under the cover (marketplace-guide.md, the owner's rule of 25 Nov 2026). -->
-      <div class="wrap rr-lwrap rr-art-h">
-        <nav :aria-label="t('rr.ls.crumbs', 'Breadcrumb')" class="rr-crumbs">
-          <router-link :to="{ path: '/' }">{{ t("rr.ls.home", "Home") }}</router-link><ly-icon cls="sep" name="right" /><router-link :to="journalRoute()">{{ t("rr.ftr.journal", "The journal") }}</router-link
-          ><ly-icon cls="sep" name="right" /><span aria-current="page"><bdi>{{ article.title }}</bdi></span>
-        </nav>
-        <span class="rr-kick">{{ t("rr.ftr.journal", "The journal") }}</span>
-        <h1 class="rr-art-t"><bdi>{{ article.title }}</bdi></h1>
-        <p class="art-m"><time v-if="article.created_at" :datetime="article.created_at">{{ fmtDate(article.created_at) }}</time></p>
-      </div>
-      <article :aria-label="article.title" class="artl rr-artl">
-        <div class="wrap">
-          <figure v-if="cover" class="art-cov rr-art-cov">
-            <img :alt="lead.alt" :src="cover" :srcset="coverSrcset" fetchpriority="high" height="900" sizes="(max-width: 1160px) 96vw, 1040px" width="1600" @error="dropSrcset" />
-            <figcaption v-if="lead.cap" data-shop-text dir="auto">{{ lead.cap }}</figcaption>
-          </figure>
-          <div class="art-col">
-            <p v-if="lede" class="art-lead">{{ lede }}</p>
-            <div v-if="body" class="art-body" @click="bodyClick" v-html="body"></div>
-            <ly-sample-tag v-else :text="t('ly.rd.onlySummary', 'Only this post’s summary is in the shop for now.')" />
-
-            <section v-if="products.length" :class="['ap', { one: products.length === 1 }]" aria-labelledby="ap-h">
-              <div class="ap-hd">
-                <div>
-                  <p class="eyebrow">{{ t("ly.rd.named", "Named in this post") }}</p>
-                  <h2 id="ap-h" class="ap-t">{{ t("ly.rd.shopPost", "Shop this post") }}</h2>
-                </div>
-                <button v-if="products.length > 1" :aria-disabled="adding ? 'true' : undefined" class="btn sm" type="button" @click="adding || addAll()">
-                  <ly-icon :name="added ? 'check' : 'bag'" /><span>{{ added ? t("ly.rd.inBag", "In your bag") : t("ly.rd.addAll", "Add all") }}</span>
-                </button>
-              </div>
-              <ul class="ap-l">
-                <li v-for="p in products" :key="p.id" class="apc">
-                  <router-link :to="productTo(p)" aria-hidden="true" class="apc-pl" tabindex="-1"><img :src="productImage(p)" alt="" loading="lazy" /></router-link>
-                  <router-link :to="productTo(p)" class="apc-n">{{ p.title }}</router-link>
-                  <p class="apc-p">
-                    <span class="now money">{{ money(pv(p).now) }}</span><template v-if="pv(p).was">{{ " " }}<s class="was money">{{ money(pv(p).was) }}</s></template>
-                  </p>
-                  <div class="apc-a"><ly-add :label="t('ly.rd.add', 'Add')" :product="p" /></div>
-                </li>
-              </ul>
-            </section>
-
-            <div :aria-label="t('ly.rd.share', 'Share')" class="share" role="group">
-              <span class="share-k">{{ t("ly.rd.share", "Share") }}</span>
-              <button class="btn quiet sm" type="button" @click="copyLink">
-                <ly-icon :name="copied ? 'check' : 'link'" />{{ copied ? t("ly.rd.copied", "Link copied") : t("ly.rd.copy", "Copy link") }}
-              </button>
-              <a :href="mailto" class="btn quiet sm"><ly-icon name="mail" />{{ t("ly.rd.email", "Email") }}</a>
-              <button v-if="canShare" class="btn quiet sm" type="button" @click="shareMore"><ly-icon name="share" />{{ t("ly.rd.more", "More") }}</button>
+  <div class="ly rr-rd rr-ar">
+    <article v-if="article" :aria-label="article.title">
+      <section class="rr-sec rr-rd-top rr-rd-flush">
+        <div class="rr-wrap-text">
+          <rd-crumbs :items="[{ label: t('rr.read.journal', 'Journal'), to: journalRoute() }, { label: article.title }]" />
+          <header class="rr-ar-head">
+            <p class="rr-eyebrow">{{ t("rr.read.journal", "Journal") }}</p>
+            <h1><bdi>{{ article.title }}</bdi></h1>
+            <p v-if="lede" class="rr-lead" data-shop-text dir="auto">{{ lede }}</p>
+            <div class="rr-ar-by">
+              <span class="rr-ar-av"><rr-icon name="feather" :size="20" /></span>
+              <span
+                ><b>{{ t("rr.read.byline", "{shop} Journal", { shop: shopName }) }}</b
+                ><time v-if="article.created_at" :datetime="article.created_at">{{ fmtDate(article.created_at) }}</time></span
+              >
             </div>
-
-            <div class="auth">
-              <ly-mark />
-              <div>
-                <b>{{ t("rr.ftr.journal", "The journal") }}</b>
-                <p>{{ t("rr.art.about", "Notes and guides from the marketplace.") }}</p>
-                <router-link :to="journalRoute()" class="qlink">{{ t("ly.rd.allPosts", "All posts") }}<ly-icon cls="flip-rtl" name="arrow" /></router-link>
-              </div>
-            </div>
-
-            <section aria-labelledby="cm-h" class="cmts">
-              <h2 id="cm-h" class="ap-t">{{ t("ly.rd.comments", "Comments") }}</h2>
-              <s-article-comments :article-id="article.id" :article-user-id="article.user_id" class="ly-comments" is-selldone is-shop>
-                <template v-slot:login>
-                  <ly-empty :text="t('ly.rd.comFirstP', 'Sign in to leave the first comment on this post.')" :title="t('ly.rd.comFirstT', 'No comments yet')" icon="chat">
-                    <template #acts
-                      ><button class="btn sm" type="button" @click="signIn">{{ t("ly.rd.comSignIn", "Sign in to comment") }}</button></template
-                    >
-                  </ly-empty>
-                </template>
-              </s-article-comments>
-            </section>
-          </div>
+          </header>
         </div>
-      </article>
-    </template>
+        <figure v-if="cover" class="rr-ar-cover">
+          <span class="rr-scene"><img :alt="lead.alt" :src="cover" decoding="async" fetchpriority="high" @error="hide" /></span>
+          <figcaption v-if="lead.cap" data-shop-text dir="auto">{{ lead.cap }}</figcaption>
+        </figure>
+        <div class="rr-wrap-text rr-ar-body">
+          <div v-if="body" class="rr-prose" data-shop-text @click="bodyClick" v-html="body"></div>
+          <p v-else class="rr-ar-note"><rr-icon name="info" :size="18" /><span>{{ t("rr.read.onlySummary", "Only this post’s summary is in the shop for now.") }}</span></p>
 
-    <template v-else-if="busy">
-      <ly-pt :crumbs="[{ label: t('ly.rd.journal', 'Journal'), to: journalRoute() }, { label: t('ly.rd.post', 'Post') }]" art="whisk" art2="croissant" cls="art-pt" />
-      <div class="artl" role="status">
-        <div class="wrap"><div class="art-cov ly-cov-none"></div></div>
-      </div>
-    </template>
+          <section v-if="products.length" aria-labelledby="ap-h" class="rr-ar-picks">
+            <div class="rr-ar-picks-h">
+              <div>
+                <h2 id="ap-h">{{ t("rr.read.picksH", "Books in this post") }}</h2>
+                <p>{{ t("rr.read.picksP", "Each one sold and sent by its bookseller.") }}</p>
+              </div>
+              <button v-if="products.length > 1" :aria-disabled="adding ? 'true' : undefined" :class="['rr-btn', 'rr-btn-sm', added ? 'rr-btn-quiet' : 'rr-btn-primary']" type="button" @click="adding || addAll()">
+                <rr-icon :name="added ? 'check' : 'bag'" :size="16" /><span>{{ added ? t("rr.read.inBasket", "In your basket") : t("rr.read.addAll", "Add all to basket") }}</span>
+              </button>
+            </div>
+            <div class="rr-grid rr-grid-4">
+              <ly-card v-for="p in products" :key="p.id" :product="p" />
+            </div>
+          </section>
 
-    <template v-else>
-      <ly-pt :crumbs="[{ label: t('ly.rd.journal', 'Journal'), to: journalRoute() }, { label: t('ly.rd.post', 'Post') }]" :title="t('ly.rd.goneT', 'We can’t find this post')" art="whisk" art2="croissant" cls="compact" />
-      <section class="sec-s">
-        <div class="wrap">
-          <ly-empty :text="t('ly.rd.goneP', 'The link may be old, or the post has moved. Every other post is in the journal.')" :title="t('ly.rd.goneT', 'We can’t find this post')" cls="boxed" icon="search" tag="h2">
-            <template #acts
-              ><router-link :to="journalRoute()" class="btn">{{ t("ly.rd.backJournal", "Back to the journal") }}</router-link></template
-            >
-          </ly-empty>
+          <div class="rr-ar-share">
+            <span class="rr-eyebrow">{{ t("rr.read.share", "Share this post") }}</span>
+            <div class="rr-chip-row">
+              <button class="rr-chip" type="button" @click="copyLink">
+                <rr-icon :name="copied ? 'check' : 'feather'" :size="16" /><span>{{ copied ? t("rr.read.copied", "Link copied") : t("rr.read.copy", "Copy link") }}</span>
+              </button>
+              <a :href="mailto" class="rr-chip"><rr-icon name="mail" :size="16" />{{ t("rr.read.email", "Email") }}</a>
+              <router-link :to="journalRoute()" class="rr-chip"><rr-icon name="arrowLeft" :size="16" />{{ t("rr.read.allPosts", "All posts") }}</router-link>
+            </div>
+          </div>
+
+          <section aria-labelledby="cm-h" class="rr-ar-com">
+            <h2 id="cm-h">{{ t("rr.read.comments", "Comments") }}</h2>
+            <s-article-comments :article-id="article.id" :article-user-id="article.user_id" class="ly-comments" is-selldone is-shop>
+              <template v-slot:login>
+                <div class="rr-empty">
+                  <span class="rr-empty-ic"><rr-icon name="chat" :size="24" /></span>
+                  <h3 class="rr-empty-title">{{ t("rr.read.comFirstT", "No comments yet") }}</h3>
+                  <p class="rr-empty-text">{{ t("rr.read.comFirstP", "Have a book to add? Sign in and leave a comment for other readers.") }}</p>
+                  <div class="rr-empty-act">
+                    <button class="rr-btn rr-btn-outline" type="button" @click="signIn">{{ t("rr.read.comSignIn", "Sign in to comment") }}</button>
+                  </div>
+                </div>
+              </template>
+            </s-article-comments>
+          </section>
         </div>
       </section>
-    </template>
+    </article>
 
-    <section v-if="more.length" aria-labelledby="mp-h" class="sec-s more-p">
-      <div class="wrap">
-        <header class="sec-hd sm">
-          <p class="eyebrow">{{ t("ly.rd.keepReading", "Keep reading") }}</p>
-          <h2 id="mp-h" class="h2">{{ t("ly.rd.moreH", "More from the journal") }}</h2>
-        </header>
-        <div class="bgrid">
-          <ly-post v-for="b in more" :key="b.id" :post="b" />
+    <section v-else-if="busy" :aria-label="t('rr.read.loadingPost', 'Loading the post')" class="rr-sec rr-rd-top" role="status">
+      <div class="rr-wrap-text">
+        <rd-crumbs :items="[{ label: t('rr.read.journal', 'Journal'), to: journalRoute() }, { label: t('rr.read.post', 'Post') }]" />
+        <div class="rr-rd-skel rr-rd-body"></div>
+      </div>
+    </section>
+
+    <section v-else class="rr-sec rr-rd-top">
+      <div class="rr-wrap">
+        <rd-crumbs :items="[{ label: t('rr.read.journal', 'Journal'), to: journalRoute() }, { label: t('rr.read.post', 'Post') }]" />
+        <div class="rr-empty rr-rd-body">
+          <span class="rr-empty-ic"><rr-icon name="search" :size="24" /></span>
+          <h1 class="rr-empty-title">{{ t("rr.read.goneT", "We can’t find this post") }}</h1>
+          <p class="rr-empty-text">{{ t("rr.read.goneP", "The link may be old, or the post has moved. Every other post is in the journal.") }}</p>
+          <div class="rr-empty-act">
+            <router-link :to="journalRoute()" class="rr-btn rr-btn-primary">{{ t("rr.read.backJournal", "Back to the journal") }}</router-link>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="more.length" aria-labelledby="mp-h" class="rr-sec rr-band-tint rr-ar-more">
+      <div class="rr-wrap">
+        <div class="rr-sec-head">
+          <div>
+            <p class="rr-eyebrow">{{ t("rr.read.journal", "Journal") }}</p>
+            <h2 id="mp-h" class="rr-sec-title">{{ t("rr.read.moreH", "More from the journal") }}</h2>
+          </div>
+          <div class="rr-sec-tools">
+            <router-link :to="journalRoute()" class="rr-link-arrow">{{ t("rr.read.allPosts", "All posts") }}<rr-icon name="arrowRight" :size="16" /></router-link>
+          </div>
+        </div>
+        <div class="rr-ar-posts">
+          <ly-post v-for="b in more" :key="b.id" :post="b" variant="more" />
         </div>
       </div>
     </section>
@@ -130,20 +123,14 @@
 import SArticleComments from "@selldone/components-vue/article/comment/SArticleComments.vue";
 import { EventBus } from "@selldone/components-vue/utils/events/EventBus.ts";
 import { StorefrontSeo } from "../../../helpers/StorefrontSeo";
-import LyIcon from "@app-storefront/components/ly/LyIcon.vue";
-import LyArt from "@app-storefront/components/ly/LyArt.vue";
-import LyAdd from "@app-storefront/components/ly/LyAdd.vue";
+import RrIcon from "@app-storefront/components/ly/room/shell/RrIcon.vue";
+import RdCrumbs from "@app-storefront/components/ly/read/RdCrumbs.vue";
+import LyCard from "@app-storefront/components/ly/ui/LyCard.vue";
 import LyPost from "@app-storefront/components/ly/read/LyPost.vue";
-import LyPt from "@app-storefront/components/ly/ui/LyPt.vue";
-import LyEmpty from "@app-storefront/components/ly/ui/LyEmpty.vue";
-import LyMark from "@app-storefront/components/ly/ui/LyMark.vue";
-import LySampleTag from "@app-storefront/components/ly/ui/LySampleTag.vue";
-import { ly, fmtDate, loadDm, money, priceView, productImage, productTo, shopFacts } from "@app-storefront/components/ly/ly";
-import { plainText, shortAddress } from "@app-storefront/components/ly/read/rd";
+import { ly, fmtDate, loadDm, productTo } from "@app-storefront/components/ly/ly";
+import { plainText } from "@app-storefront/components/ly/read/rd";
 import { addCount, basketLine, mayBuy } from "@app-storefront/components/kalio/kalio-basket";
-import { dropSrcset, photoSrcset } from "@app-storefront/components/kalio/kalio-catalog";
-import { journalPage, journalPost, journalRoute, postRoute, productsIn } from "@app-storefront/components/kalio/pages/kalio-journal";
-import { currentCurrency } from "@app-storefront/components/region-switcher/region";
+import { isDemoPost, journalPage, journalPost, journalRoute, postRoute, productsIn } from "@app-storefront/components/kalio/pages/kalio-journal";
 import { t } from "@app-storefront/components/kalio/i18n/kalio-i18n";
 
 /** The product ids a story's text links to, in order, once each. */
@@ -158,7 +145,7 @@ function linkedIds(html: string): number[] {
 
 export default {
   name: "StorefrontPageBlogsView",
-  components: { SArticleComments, LyIcon, LyArt, LyAdd, LyPost, LyPt, LyEmpty, LyMark, LySampleTag },
+  components: { SArticleComments, RrIcon, RdCrumbs, LyCard, LyPost },
   inject: ["$shop"],
 
   data: () => ({
@@ -169,7 +156,6 @@ export default {
     added: false,
     copied: false,
     ly,
-    canShare: typeof navigator !== "undefined" && !!navigator.share,
     seoNavigation: StorefrontSeo.captureNavigation(),
   }),
 
@@ -214,9 +200,6 @@ export default {
       const image = this.article?.image;
       return image ? window.CDN.GET_SHOP_IMAGE_PATH(image, null) : null;
     },
-    coverSrcset() {
-      return photoSrcset(this.cover);
-    },
     /* The description, unless it is only the first words of the text. */
     lede() {
       const d = plainText(this.article?.description);
@@ -239,14 +222,6 @@ export default {
       const n = String(this.shop?.title || "");
       return n.charAt(0).toUpperCase() + n.slice(1);
     },
-    crumbs() {
-      return [{ label: t("ly.rd.journal", "Journal"), to: journalRoute() }, { label: t("ly.rd.post", "Post") }];
-    },
-    /* "Notes from the counter at 1 The Embarcadero, San Francisco." */
-    counterLine() {
-      const at = shortAddress(shopFacts(this.shop));
-      return at ? t("ly.rd.notesAt", "Notes from the counter at {place}.", { place: at }) : t("ly.rd.notes", "Notes from the counter.");
-    },
     mailto() {
       return `mailto:?subject=${encodeURIComponent(this.article?.title || "")}&body=${encodeURIComponent(location.href)}`;
     },
@@ -268,15 +243,10 @@ export default {
 
   methods: {
     t,
-    money,
     fmtDate,
-    productImage,
-    productTo,
     journalRoute,
-    dropSrcset,
-    pv(p: any) {
-      void currentCurrency();
-      return priceView(this.shop, p);
+    hide(e: Event) {
+      (e.target as HTMLElement).classList.add("rr-is-missing");
     },
     load() {
       const asked = this.blogId;
@@ -305,7 +275,9 @@ export default {
           StorefrontSeo.updateArticle(data.article, this.$store.getters.getShop, this.seoNavigation);
           journalPage({ page: 1, limit: 4 })
             .then(({ articles }: any) => {
-              if (asked === this.blogId) this.more = (articles || []).filter((a: any) => a.id !== data.article.id).slice(0, 3);
+              /* the shop's own other posts (Selldone's demo posts never count), three at most */
+              const shop = this.$store.getters.getShop || (window as any).shop;
+              if (asked === this.blogId) this.more = (articles || []).filter((a: any) => a.id !== data.article.id && !isDemoPost(a, shop)).slice(0, 3);
             })
             .catch(() => {});
         })
@@ -355,9 +327,6 @@ export default {
       } catch {
         done();
       }
-    },
-    shareMore() {
-      navigator.share?.({ title: document.title, url: location.href }).catch(() => {});
     },
     signIn() {
       EventBus.$emit("need-login", true);

@@ -1,12 +1,10 @@
 /*
- * What the content pages share (journal, article, About,
- * Terms, Privacy, Contact, FAQ, 404): the shop's own page texts (Selldone's
- * shop profiles), and the sample copy that stands in while the shop has not
- * written a page, built only from the shop's live facts (shopFacts(): its
- * address, open days, counter hours, collections, delivery ways and windows,
- * the way to pay). No invented history, awards, names, counts or reviews.
- * Every sample is shown with the label "Sample text — the shop has not
- * written this page yet" (LySampleTag.vue).
+ * What the reading pages share (journal, article, About, Terms, Privacy, Contact, FAQ, 404): the shop's own page
+ * texts (Selldone's shop profiles), and the sample copy that stands in while the shop has not written a page. The
+ * sample is general wording for a marketplace of booksellers (how one basket is split by seller, how each seller
+ * sends their own books), with the shop's live facts where a sentence needs one (shopFacts(): its delivery ways,
+ * the way to pay, its email). No invented history, awards, names, counts or reviews. Every sample is shown under
+ * the "Sample text" tag (the mockup's .rr-tag) and a notice saying the shop has not written the page yet.
  */
 import { isLocalWay, shopFacts, type ShopFacts } from "../ly";
 import { t } from "../../kalio/i18n/kalio-i18n";
@@ -85,125 +83,167 @@ export function cityLine(f: ShopFacts): string {
 export function openLine(f: ShopFacts): string {
   if (!f.ready || (!f.days.length && !f.hours)) return "";
   if (!f.days.length) return f.hours;
-  const days = f.everyDay ? t("bakini.n.rd.openEvery", "Open every day") : f.days.map((d) => d.slice(0, 3)).join(", ");
+  const days = f.everyDay ? t("rr.rd.openEvery", "Open every day") : f.days.map((d) => d.slice(0, 3)).join(", ");
   return f.hours ? `${days} · ${f.hours}` : days;
 }
 
-/** How each delivery way reaches the buyer, in one sentence each. */
+/** How each delivery way reaches the buyer, in one sentence each (from the shop's own delivery ways). */
 export function waySentences(f: ShopFacts, money: (n: number) => string): string[] {
   const out: string[] = [];
   const c = f.courier;
   if (c) {
-    const near = isLocalWay(c) ? t("bakini.n.rd.within", " within {km} km of the bakery", { km: c.distance }) : "";
-    const win = c.windows.length ? t("bakini.n.rd.inWindow", " in the window you choose: {windows}", { windows: list(c.windows) }) : "";
-    out.push(t("bakini.n.rd.courierSays", "The {name} delivers{near}{win}.", { name: c.title, near, win }));
+    const near = isLocalWay(c) ? t("rr.rd.within", " within {km} km", { km: c.distance }) : "";
+    const win = c.windows.length ? t("rr.rd.inWindow", " in the window you choose: {windows}", { windows: list(c.windows) }) : "";
+    out.push(t("rr.rd.courierSays", "{name} delivers{near}{win}.", { name: c.title, near, win }));
   }
   const s = f.shipping;
   if (s) {
-    const fee = s.fee ? t("bakini.n.rd.costs", "costs {fee}", { fee: money(s.fee) }) : t("bakini.n.rd.isFree", "is free");
-    const free = s.freeOver ? t("bakini.n.rd.freeOver", " and is free on orders over {amount}", { amount: money(s.freeOver) }) : "";
-    out.push(t("bakini.n.rd.shippingSays", "{name} {fee}{free}.", { name: s.title, fee, free }));
+    const fee = s.fee ? t("rr.rd.costs", "costs {fee}", { fee: money(s.fee) }) : t("rr.rd.isFree", "is free");
+    const free = s.freeOver ? t("rr.rd.freeOver", " and is free on orders over {amount}", { amount: money(s.freeOver) }) : "";
+    out.push(t("rr.rd.shippingSays", "{name} {fee}{free}.", { name: s.title, fee, free }));
   }
   const p = f.pickup;
   if (p) {
-    const at = f.pickupPoint?.address ? t("bakini.n.rd.pickupAtPlace", " at {place}", { place: f.pickupPoint.address }) : "";
-    const hrs = f.hours ? `, ${f.hours}` : "";
-    out.push(p.fee ? t("bakini.n.rd.pickupPaid", "Pickup{at}{hrs}.", { at, hrs }) : t("bakini.n.rd.pickupFree", "Pickup is free{at}{hrs}.", { at, hrs }));
+    const at = f.pickupPoint?.address ? t("rr.rd.pickupAtPlace", " at {place}", { place: f.pickupPoint.address }) : "";
+    out.push(p.fee ? t("rr.rd.pickupPaid", "You can also collect your order{at}.", { at }) : t("rr.rd.pickupFree", "Collecting your order{at} is free.", { at }));
   }
   return out;
 }
 
-/** How a buyer pays, in one sentence. */
+/** How a buyer pays, in one sentence (from the shop's own payment methods). */
 export function paySentence(f: ShopFacts): string {
   const g = f.gateway;
-  if (!g) return t("bakini.n.rd.payNone", "The ways to pay are shown at checkout.");
-  if (g.cod) return t("bakini.n.rd.payCod", "Orders are paid by cash on delivery: you pay the courier when the order arrives. No card is charged online.");
-  return t("bakini.n.rd.payWay", "Orders are paid with {name}, at checkout.", { name: g.name });
+  if (!g) return t("rr.rd.payNone", "The ways to pay are shown at checkout.");
+  if (g.cod) return t("rr.rd.payCod", "Orders are paid by cash on delivery: you pay when the parcel arrives. No card is charged online.");
+  return t("rr.rd.payWay", "Orders are paid with {name}, at checkout.", { name: g.name });
 }
 
 export interface Section {
   title: string;
-  text: string;
-  icon?: string;
+  /** the section's paragraphs */
+  text: string[];
+  /** a short list after the paragraphs */
+  list?: string[];
 }
 
-/** Sample terms, numbered (Terms of use). */
+/** Sample terms (Terms of use): a marketplace of booksellers, in plain words. */
 export function sampleTerms(shop: any, f: ShopFacts, money: (n: number) => string, currency: string): Section[] {
   const name = shopName(shop);
-  const contact = [name, f.address, f.phone, f.email].filter(Boolean).join(" · ");
   const ways = waySentences(f, money);
   return [
-    { title: t("bakini.n.rd.tUseT", "Using this site"), text: t("bakini.n.rd.tUse", "These sample terms describe how the {shop} online shop works. By placing an order you agree to them. They will be replaced by the shop's own terms.", { shop: name }) },
-    { title: t("bakini.n.rd.tOrdersT", "Orders"), text: t("bakini.n.rd.tOrders", "An order is a request to buy individual pastries at the prices shown at checkout. The bakery confirms each order on the order page. If a pastry is no longer available, the bakery contacts you before preparing the order.") },
-    { title: t("bakini.n.rd.tPricesT", "Prices"), text: t("bakini.n.rd.tPrices", "Prices are in {currency} and include any saving shown on the product. The total you pay is the price of the items, less any saving, plus the delivery fee of the method you choose.", { currency: currencyWords(currency) }) },
-    ...(ways.length ? [{ title: t("bakini.n.rd.tDeliveryT", "Delivery and pickup"), text: ways.join(" ") }] : []),
-    { title: t("bakini.n.rd.tPayT", "Payment"), text: paySentence(f) },
-    { title: t("bakini.n.rd.tFreshT", "Freshness and allergens"), text: t("bakini.n.rd.tFresh", "Pastries are fresh products. Ingredients and allergen information are available from the bakery on request; contact {shop} before ordering if you have a dietary requirement.", { shop: name }) },
-    { title: t("bakini.n.rd.tCancelT", "Cancellations"), text: t("bakini.n.rd.tCancel", "To change or cancel an order, write to the bakery from your order page or by email as early as possible, before the order is prepared.") },
-    ...(contact ? [{ title: t("bakini.n.rd.tContactT", "Contact"), text: contact + "." }] : []),
+    {
+      title: t("rr.rd.tWhoT", "Who sells to you"),
+      text: [
+        t("rr.rd.tWho1", "{shop} is a marketplace. The books on it are sold by independent booksellers, each running their own shop. When you buy a book, your contract of sale is with the seller named on the book page and in your order.", { shop: name }),
+        t("rr.rd.tWho2", "{shop} runs the website, the basket and the checkout, and passes your order to each seller.", { shop: name }),
+      ],
+    },
+    {
+      title: t("rr.rd.tAccountT", "Your account"),
+      text: [t("rr.rd.tAccount", "You sign in with a one-time code sent to your email or phone. Keep access to it safe, because anyone who can read the code can sign in. You can ask for your account to be closed at any time.")],
+    },
+    {
+      title: t("rr.rd.tOrdersT", "Orders and prices"),
+      text: [
+        t("rr.rd.tOrders1", "Each seller sets the price of their books and any discount. Prices are in {currency}. The price shown in your basket at checkout is the price you pay for the books.", { currency: currencyWords(currency) }),
+        t("rr.rd.tOrders2", "An order with books from several sellers is split into one part per seller, and each part is confirmed by its seller. If a seller cannot send a book, they tell you and you do not pay for it."),
+      ],
+    },
+    {
+      title: t("rr.rd.tDeliveryT", "Delivery"),
+      text: [t("rr.rd.tDelivery", "Every seller packs and sends their own books. The delivery ways and their prices are shown at checkout before you pay; delivery times are the seller’s estimates."), ...(ways.length ? [ways.join(" ")] : [])],
+    },
+    {
+      title: t("rr.rd.tDigitalT", "Ebooks and audiobooks"),
+      text: [t("rr.rd.tDigital", "Digital books can be downloaded from your order page once the order is confirmed. They are for your own reading and listening; please do not share the files.")],
+    },
+    { title: t("rr.rd.tPayT", "Payment"), text: [paySentence(f)] },
+    {
+      title: t("rr.rd.tReturnsT", "Returns and refunds"),
+      text: [],
+      list: [
+        t("rr.rd.tReturns1", "To return a book, start from your order page and message the seller."),
+        t("rr.rd.tReturns2", "The seller replies with the next steps for that parcel."),
+        t("rr.rd.tReturns3", "Refunds go back the way you paid, once the seller has the book back."),
+      ],
+    },
+    {
+      title: t("rr.rd.tReviewsT", "Comments and ratings"),
+      text: [t("rr.rd.tReviews", "You can rate books you bought and leave comments. Please keep them about the book, honest and kind. Comments that break the law or these terms may be removed.")],
+    },
+    {
+      title: t("rr.rd.tChangesT", "Changes to these terms"),
+      text: [t("rr.rd.tChanges", "These terms may be updated from time to time. The version that applies to an order is the one shown when you placed it.")],
+    },
   ];
 }
 
-/** Sample privacy notice: the sections, each with an icon. */
+/** Sample privacy notice. */
 export function samplePrivacy(f: ShopFacts): Section[] {
-  const ask = f.email ? t("bakini.n.rd.pChoicesMail", " by writing to {email}", { email: f.email }) : "";
+  const ask = f.email ? t("rr.rd.pChoicesMail", " by writing to {email}", { email: f.email }) : "";
   return [
-    { icon: "doc", title: t("bakini.n.rd.pWhatT", "What we collect"), text: t("bakini.n.rd.pWhat", "When you order: your email, phone, the receiver's name and the delivery address you enter or set on the map, and any note you add. If you sign in, your account email.") },
-    { icon: "box", title: t("bakini.n.rd.pWhyT", "Why we use it"), text: t("bakini.n.rd.pWhy", "To prepare, deliver and confirm your order, to contact you about it, and to keep your saved addresses if you have an account.") },
-    { icon: "user", title: t("bakini.n.rd.pWhoT", "Who sees it"), text: t("bakini.n.rd.pWho", "The bakery and the courier who delivers your order. Your details are not sold.") },
-    { icon: "clock", title: t("bakini.n.rd.pKeepT", "How long we keep it"), text: t("bakini.n.rd.pKeep", "Order records are kept as long as needed for the order and for the bakery's records. You can ask for your account details to be removed.") },
-    { icon: "grid", title: t("bakini.n.rd.pCookiesT", "Cookies and storage"), text: t("bakini.n.rd.pCookies", "The shop remembers your bag and your colour theme in your own browser so they are there when you come back.") },
-    { icon: "shield", title: t("bakini.n.rd.pChoicesT", "Your choices"), text: t("bakini.n.rd.pChoices", "You can check out as a guest, ask what details the bakery holds about you, and ask for them to be corrected or deleted{ask}.", { ask }) },
+    {
+      title: t("rr.rd.pWhatT", "What we collect"),
+      text: [t("rr.rd.pWhat", "When you order, we collect what is needed to deliver it: your name, email, phone number and delivery address, and the books you bought. If you have an account, your saved addresses and order history are kept with it.")],
+    },
+    {
+      title: t("rr.rd.pWhyT", "Why we use it"),
+      text: [],
+      list: [t("rr.rd.pWhy1", "To pass your order to the sellers who send it."), t("rr.rd.pWhy2", "To show your orders, downloads and messages in your account."), t("rr.rd.pWhy3", "To contact you about an order when a seller needs to.")],
+    },
+    {
+      title: t("rr.rd.pSellersT", "What sellers see"),
+      text: [t("rr.rd.pSellers", "Each seller sees only the part of your order they send: your name, delivery address, phone number and the books they sold you. They use it to pack, post and answer your messages. Your details are not sold.")],
+    },
+    {
+      title: t("rr.rd.pCookiesT", "Cookies and your device"),
+      text: [t("rr.rd.pCookies", "A few small files in your browser remember your basket, your colour theme, your currency and whether you are signed in.")],
+    },
+    {
+      title: t("rr.rd.pKeepT", "How long we keep it"),
+      text: [t("rr.rd.pKeep", "Order records are kept for as long as they are needed for the order and for the shop’s records. Your account details stay until the account is closed.")],
+    },
+    {
+      title: t("rr.rd.pChoicesT", "Your choices"),
+      text: [t("rr.rd.pChoices", "You can see and correct your details in your account, and you can ask for them to be removed{ask}.", { ask })],
+    },
   ];
 }
 
 export interface Faq {
   group: string;
+  icon: string;
   q: string;
   a: string;
 }
 
-/** Sample questions (labelled sample), from the shop's facts. */
+/** Sample questions (shown under the Sample text tag): how a marketplace of booksellers works, with the shop's
+    own delivery ways and way to pay where an answer needs them. */
 export function sampleFaq(shop: any, f: ShopFacts, money: (n: number) => string, guest: boolean): Faq[] {
   const G = {
-    order: t("bakini.n.rd.gOrdering", "Ordering"),
-    deliver: t("bakini.n.rd.gDelivery", "Delivery & pickup"),
-    pay: t("bakini.n.rd.gPayment", "Payment"),
-    allergen: t("bakini.n.rd.gAllergens", "Allergens"),
+    order: t("rr.rd.gOrdering", "Ordering"),
+    deliver: t("rr.rd.gDelivery", "Delivery"),
+    digital: t("rr.rd.gDigital", "Ebooks and audiobooks"),
+    pay: t("rr.rd.gReturns", "Returns and payment"),
   };
-  const reach = [f.phone, f.email].filter(Boolean).join(t("bakini.n.rd.or", " or "));
+  const ways = waySentences(f, money);
   const out: Faq[] = [
-    { group: G.order, q: t("bakini.n.rd.fq1", "Can I order a single pastry?"), a: t("bakini.n.rd.fa1", "Yes. Every pastry is sold individually, so you add exactly the pieces you want.") },
-    { group: G.order, q: t("bakini.n.rd.fq2", "How do I order several of the same pastry?"), a: t("bakini.n.rd.fa2", "Tap + on the pastry; it turns into a − n + counter. Each tap adds one more piece, up to the number the bakery has in stock.") },
+    { group: G.order, icon: "bag", q: t("rr.rd.fq1", "Can I buy from more than one seller in one order?"), a: t("rr.rd.fa1", "Yes. Add books from any seller to the same basket and check out once. Your order is split into one part per seller, and each seller packs and sends their own books.") },
+    { group: G.order, icon: "bag", q: t("rr.rd.fq2", "Two sellers offer the same book. How do I choose?"), a: t("rr.rd.fa2", "On the book page you see each seller’s price and any discount side by side. Pick the one you like; the basket remembers which seller and which format you chose.") },
   ];
-  if (guest) out.push({ group: G.order, q: t("bakini.n.rd.fq3", "Do I need an account?"), a: t("bakini.n.rd.fa3", "No. Checkout works as a guest. An account only keeps your addresses and past orders together.") });
-  if (f.courier) {
-    const c = f.courier;
-    const win = c.windows.length ? t("bakini.n.rd.fWin", " Choose a {windows} window at checkout.", { windows: list(c.windows, "disjunction") }) : "";
-    const near = isLocalWay(c) ? t("bakini.n.rd.within", " within {km} km of the bakery", { km: c.distance }) : "";
-    const fee = c.fee ? "" : t("bakini.n.rd.fFree", " Courier delivery is free.");
-    out.push({ group: G.deliver, q: t("bakini.n.rd.fq4", "When can the courier deliver?"), a: t("bakini.n.rd.fa4", "The {name} delivers{near}{days}.{win}{fee}", { name: c.title, near, days: c.days.length >= 7 ? t("bakini.n.rd.everyDayComma", ", every day") : "", win, fee }) });
-  }
-  if (f.shipping) {
-    const s = f.shipping;
-    const fee = s.fee ? t("bakini.n.rd.fCosts", " It costs {fee}", { fee: money(s.fee) }) : t("bakini.n.rd.fNoFee", " It is free");
-    const free = s.freeOver ? t("bakini.n.rd.fFreeOver", " and is free on orders over {amount}", { amount: money(s.freeOver) }) : "";
-    out.push({ group: G.deliver, q: t("bakini.n.rd.fq5", "Do you ship further away?"), a: t("bakini.n.rd.fa5", "Yes, with {name}.{fee}{free}. Pastries are delicate, so consider the distance.", { name: s.title.toLowerCase(), fee, free }) });
-  }
-  if (f.pickup) {
-    const where = [f.pickupNote || "", f.address ? t("bakini.n.rd.fAt", "The counter is at {address}.", { address: f.address }) : ""].filter(Boolean).join(" ");
-    out.push({ group: G.deliver, q: t("bakini.n.rd.fq6", "Where do I pick up my order?"), a: (where + " " + (f.pickup.fee ? "" : t("bakini.n.rd.fPickupFree", "Pickup is free."))).trim() });
-  }
-  out.push({ group: G.pay, q: t("bakini.n.rd.fq7", "How do I pay?"), a: paySentence(f) });
-  out.push({ group: G.pay, q: t("bakini.n.rd.fq8", "Are the savings already in the price?"), a: t("bakini.n.rd.fa8", "Yes. Every price on the site already includes the current saving, and the receipt shows the full price, the saving and the total.") });
+  if (guest) out.push({ group: G.order, icon: "bag", q: t("rr.rd.fq3", "Do I need an account to order?"), a: t("rr.rd.fa3", "No. You can check out as a guest. An account makes it easier to follow orders and find your downloads later.") });
+  out.push({ group: G.deliver, icon: "truck", q: t("rr.rd.fq4", "Why did my books arrive in separate parcels?"), a: t("rr.rd.fa4", "Each bookseller sends their own books, so an order with two sellers arrives as two parcels. Your order page shows each parcel with its own progress.") });
   out.push({
-    group: G.allergen,
-    q: t("bakini.n.rd.fq9", "Do your pastries contain allergens?"),
-    a: reach
-      ? t("bakini.n.rd.fa9", "Allergen information is not yet verified on the site, and no pastry is claimed to be allergen-free. Please contact the bakery before ordering: {reach}.", { reach })
-      : t("bakini.n.rd.fa9b", "Allergen information is not yet verified on the site, and no pastry is claimed to be allergen-free. Please contact the bakery before ordering."),
+    group: G.deliver,
+    icon: "truck",
+    q: t("rr.rd.fq5", "How much does delivery cost?"),
+    a: [t("rr.rd.fa5", "The delivery ways and their prices are shown at checkout, and you see the total before you pay."), ...ways].join(" "),
   });
-  out.push({ group: G.allergen, q: t("bakini.n.rd.fq10", "Where can I see the ingredients?"), a: t("bakini.n.rd.fa10", "Ask the bakery for the verified ingredient list of the pastry you are interested in before you order.") });
+  out.push({ group: G.deliver, icon: "truck", q: t("rr.rd.fq6", "How do I ask about a delivery?"), a: t("rr.rd.fa6", "Open the order in your account and message the seller of that parcel. They see your message with the order details.") });
+  out.push({ group: G.digital, icon: "ebook", q: t("rr.rd.fq7", "When can I download an ebook or audiobook?"), a: t("rr.rd.fa7", "As soon as the order is confirmed. The download button appears on the order page.") });
+  out.push({ group: G.digital, icon: "ebook", q: t("rr.rd.fq8", "Which formats are the files?"), a: t("rr.rd.fa8", "Ebooks are PDF files and audiobooks are MP3 files, as the book page says. They open on phones, tablets and computers.") });
+  out.push({ group: G.pay, icon: "returns", q: t("rr.rd.fq9", "How do returns work?"), a: t("rr.rd.fa9", "Start a return from the order page by messaging the seller of that parcel. The seller replies with the next steps.") });
+  out.push({ group: G.pay, icon: "returns", q: t("rr.rd.fq10", "How can I pay?"), a: paySentence(f) });
   return out;
 }
 

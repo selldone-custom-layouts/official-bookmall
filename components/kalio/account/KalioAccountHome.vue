@@ -45,7 +45,7 @@
           ><template v-else>{{ t("ly.acc.viewOrder", "View the order") }}<ly-icon cls="flip-rtl" name="arrow" /></template
         ></router-link>
         <button v-if="['ok', 'off'].includes(tone.tone)" :aria-disabled="busy_again ? 'true' : undefined" class="qlink" type="button" @click="busy_again || buyAgain()">
-          <ly-icon :name="again_done ? 'check' : 'bag'" />{{ again_done ? t("ly.acc.inBag", "In your bag") : t("ly.acc.buyAgain", "Buy again") }}
+          <ly-icon :name="again_done ? 'check' : 'bag'" />{{ again_done ? t("rr.acct.inBasket", "In your basket") : t("ly.acc.buyAgain", "Buy again") }}
         </button>
       </div>
     </article>

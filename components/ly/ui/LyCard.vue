@@ -1,167 +1,140 @@
 <!--
-  Regent: the product card of a tool superstore (design depot.js card()). Three shapes, one look:
+  Reading Room: the product card, the "plate" (bookmall-design/a/shell.js card(), shell.css part 7). One component
+  everywhere: home rows, listings, a seller's page, cross-sells.
 
-  - grid (default): the brand plate and the save heart on top, the tool on a white plate, the name (two lines), the
-    SKU, the stock and "Kit" / "Bare tool" (only from the product's own spec), the price with its cents raised and the
-    struck was-price, the saving, then "Add to cart" (− n + in place) beside a Compare tick (Selldone's comparison);
-  - h: the Explore band's horizontal card: the brand plate and a flag, the name, then the photo beside the SKU, the
-    stock, the price with the saving and a small Add;
-  - row: a compact line (photo, name, price) for the home's popular list and the mega menu.
+  - the cover on its own square plate (the plate's ground, 24px corners, the picture contained, a thin shelf line
+    under the book), the wishlist heart in the plate's corner (Selldone's wishlist) and, when the page asks for it
+    (compare), the compare toggle under it;
+  - the title (two lines, then an ellipsis), the author (the book's own "Author" row), a quiet format line
+    ("Paperback · Hardcover", "Ebook · PDF", "Audiobook · MP3 file");
+  - the price, the price before struck through, the saving as words in the accent colour (never a badge on the cover);
+  - "Sold by <seller>" ("<seller> & more sellers" when several sell it): Selldone's product list carries no sellers,
+    so the line shows when rr-list.ts has read who sells what (the card never waits for it). vendor: the seller whose
+    page the card is on;
+  - the basket control (LyAdd): "Add to basket" -> "− 1 in basket +" in place, "See options" for a book with
+    options, and a quiet "Out of stock" line under the price.
 
-  The brand plate opens the brand's tools. Nothing names a product, brand or price: all from the live record.
+  variant "row": the small horizontal card (the kit's mini). Nothing names a product, a seller or a price.
 -->
 <template>
-  <a v-if="variant === 'row'" :class="['rr-row', cls]" :href="href" @click.prevent="go">
-    <span class="rr-pic"><img :src="thumb" alt="" decoding="async" loading="lazy" /></span>
-    <span class="rr-row-b"
-      ><span class="rr-row-t"><bdi>{{ product.title }}</bdi></span
-      ><span class="rr-row-p"><rr-money :amount="pv.now" /><span v-if="pv.off > 0" class="rr-off sm">{{ t("rr.card.off", "{n}% off", { n: pv.off }) }}</span></span></span
-    >
-  </a>
-
-  <article v-else-if="variant === 'h'" :class="['rr-hc', cls]" :style="delay != null ? { '--d': delay + 'ms' } : null">
-    <div class="rr-hc-top">
-      <router-link v-if="brand" :to="brandTo" class="brand-plate"><bdi>{{ brand }}</bdi></router-link>
-      <span v-if="pv.off > 0" class="rr-flag">{{ t("rr.card.priceDrop", "Price drop") }}</span>
-      <span v-else-if="kit" class="rr-flag rr-flag-m">{{ kitWord }}</span>
+  <div v-if="variant === 'row'" :class="['rr-mini', cls]">
+    <router-link :to="to" aria-hidden="true" class="rr-mini-plate" tabindex="-1"><img :src="img" alt="" decoding="async" loading="lazy" /></router-link>
+    <div class="rr-mini-body">
+      <p class="rr-mini-title">
+        <router-link :to="to"><bdi>{{ product.title }}</bdi></router-link>
+      </p>
+      <p v-if="author || format" class="rr-mini-meta">{{ [author, format].filter(Boolean).join(" · ") }}</p>
+      <p class="rr-mini-price"><rr-price :product="product" /></p>
     </div>
-    <h3 class="rr-hc-t">
-      <router-link :to="to"><bdi>{{ product.title }}</bdi></router-link>
-    </h3>
-    <div class="rr-hc-g">
-      <router-link :to="to" aria-hidden="true" class="rr-pic" tabindex="-1"><img :loading="eager ? 'eager' : 'lazy'" :src="img" alt="" decoding="async" height="320" width="320" @error="dropSrcset" /></router-link>
-      <div class="rr-hc-i">
-        <span v-if="sku" class="rr-sku" dir="ltr">{{ t("rr.card.sku", "SKU") }}# {{ sku }}</span>
-        <span :class="['rr-stock', stockCls]"><ly-icon v-if="stock > 0" name="check" />{{ stockWord }}</span>
-        <div class="rr-pr"><rr-money :amount="pv.now" /><span v-if="pv.off > 0" class="rr-off"><ly-icon name="tag" />{{ t("rr.card.off", "{n}% off", { n: pv.off }) }}</span></div>
-        <div class="rr-hc-add"><ly-add :label="t('rr.card.add', 'Add')" :product="product" /></div>
+  </div>
+
+  <article v-else :class="['rr-card', cls]" :data-id="product.id" @click="onCard">
+    <div class="rr-card-plate">
+      <router-link :to="to" aria-hidden="true" class="rr-card-img" tabindex="-1">
+        <img :loading="eager ? 'eager' : 'lazy'" :src="img" alt="" decoding="async" draggable="false" height="640" width="640" />
+      </router-link>
+      <div class="rr-card-corner">
+        <button
+          :aria-label="isSaved ? t('rr.card.unsave', 'Remove {name} from your wishlist', { name: product.title }) : t('rr.card.save', 'Save {name} to your wishlist', { name: product.title })"
+          :aria-pressed="isSaved ? 'true' : 'false'"
+          class="rr-card-icon"
+          type="button"
+          @click.stop="save"
+        >
+          <rr-icon :name="isSaved ? 'heartFill' : 'heart'" :size="17" />
+        </button>
+        <button
+          v-if="compare"
+          :aria-label="comparing ? t('rr.card.uncompare', 'Remove {name} from the comparison', { name: product.title }) : t('rr.card.compareAria', 'Compare {name}', { name: product.title })"
+          :aria-pressed="comparing ? 'true' : 'false'"
+          :title="t('rr.card.compare', 'Compare')"
+          class="rr-card-icon"
+          type="button"
+          @click.stop="toggleCompare"
+        >
+          <rr-icon :size="17" name="compare" />
+        </button>
       </div>
     </div>
-  </article>
-
-  <article v-else :class="['pc', 'rr-card', cls]" :style="delay != null ? { '--d': delay + 'ms' } : null">
-    <div class="rr-card-top">
-      <router-link v-if="brand" :to="brandTo" class="brand-plate"><bdi>{{ brand }}</bdi></router-link>
-      <span v-else></span>
-      <button
-        :aria-label="isSaved ? t('rr.card.unsave', 'Remove {name} from saved', { name: product.title }) : t('rr.card.save', 'Save {name}', { name: product.title })"
-        :aria-pressed="isSaved ? 'true' : 'false'"
-        :class="['rr-heart', { on: isSaved }]"
-        type="button"
-        @click="save"
-      >
-        <ly-icon name="heart" />
-      </button>
-    </div>
-    <router-link :to="to" aria-hidden="true" class="rr-pic" tabindex="-1">
-      <img
-        :loading="eager ? 'eager' : 'lazy'"
-        :src="img"
-        :srcset="srcset"
-        alt=""
-        decoding="async"
-        draggable="false"
-        height="640"
-        sizes="(max-width: 760px) 44vw, 240px"
-        width="640"
-        @error="dropSrcset"
-      />
-    </router-link>
-    <button :aria-label="t('ly.card.quick', 'Quick view: {name}', { name: product.title })" aria-controls="qv" class="rr-qv" type="button" @click="quick($event)">
-      <ly-icon name="eye" />
-    </button>
-    <h3 class="pc-t rr-card-t">
-      <router-link :to="to"><bdi>{{ product.title }}</bdi></router-link>
-    </h3>
-    <span v-if="sku" class="rr-sku" dir="ltr">{{ t("rr.card.sku", "SKU") }}# {{ sku }}</span>
-    <div class="rr-card-m">
-      <span :class="['rr-stock', stockCls]"><ly-icon v-if="stock > 0" name="check" />{{ stockWord }}</span>
-      <span v-if="kit" :class="['rr-kit', kit.kind]">{{ kitWord }}</span>
-    </div>
-    <div class="rr-pr"><rr-money :amount="pv.now" /><s v-if="pv.was" class="was money">{{ money(pv.was) }}</s></div>
-    <div class="rr-card-off">
-      <span v-if="pv.off > 0" class="rr-off"><ly-icon name="tag" />{{ t("rr.card.saveAmt", "Save {amount}", { amount: money(pv.save) }) }}</span>
-    </div>
-    <div class="rr-card-b">
-      <div class="pc-add"><ly-add :label="t('rr.card.addCart', 'Add to cart')" :product="product" /></div>
-      <label class="rr-cmp">
-        <span class="cbx-w"><input :checked="comparing" class="cbx" type="checkbox" @change="toggleCompare" /><ly-icon cls="cbx-i" name="check" /></span>
-        <span>{{ t("rr.card.compare", "Compare") }}</span>
-      </label>
+    <div class="rr-card-body">
+      <h3 class="rr-card-title">
+        <router-link :to="to"><bdi>{{ product.title }}</bdi></router-link>
+      </h3>
+      <p class="rr-card-author">
+        <bdi>{{ author }}</bdi>
+      </p>
+      <p class="rr-card-format">{{ format }}</p>
+      <p class="rr-card-price">
+        <span class="rr-price-line"
+          ><span v-if="from" class="rr-price-from">{{ t("rr.card.from", "From") }}</span><span class="rr-price">{{ money(pv.now) }}</span><s v-if="pv.was" class="rr-price-was">{{ money(pv.was) }}</s></span
+        ><span v-if="pv.save > 0" class="rr-price-save">{{ t("rr.card.saveAmt", "Save {amount}", { amount: money(pv.save) }) }}</span>
+      </p>
+      <p class="rr-card-seller">
+        <template v-if="vendor"
+          >{{ t("rr.card.soldBy", "Sold by") }} <router-link :to="vendorTo(vendor)" @click.stop><bdi>{{ vendor.name }}</bdi></router-link></template
+        >
+        <template v-else-if="sellers.length > 1"
+          ><router-link :to="vendorTo(sellers[0])" @click.stop><bdi>{{ sellers[0].name }}</bdi></router-link> {{ t("rr.card.moreSellers", "& more sellers") }}</template
+        >
+        <template v-else-if="sellers.length === 1"
+          >{{ t("rr.card.soldBy", "Sold by") }} <router-link :to="vendorTo(sellers[0])" @click.stop><bdi>{{ sellers[0].name }}</bdi></router-link></template
+        >
+      </p>
+      <div class="rr-cta"><ly-add :product="product" /></div>
     </div>
   </article>
 </template>
 
 <script>
-import LyIcon from "../LyIcon.vue";
 import LyAdd from "../LyAdd.vue";
-import RrMoney from "../room/RrMoney.vue";
-import { money, openQuick, priceView, productImage, productTo } from "../ly";
-import { catalogueRoute, dropSrcset, productSrcset } from "../../kalio/kalio-catalog";
-import { saved, toggleSaved } from "../../bakini/bakini";
+import RrIcon from "../room/shell/RrIcon.vue";
+import RrPrice from "../room/home/RrPrice.vue";
+import { money, priceView, productImage, productTo } from "../ly";
 import { currentCurrency } from "../../region-switcher/region";
-import { kitOf, skuOf } from "../room/rr";
+import { saved, toggleSaved } from "../../bakini/bakini";
+import { vendorTo } from "../room/rr-market";
+import { authorOf, formatLine, loadSoldBy, sellersOf } from "../room/list/rr-list";
 import { t } from "../../kalio/i18n/kalio-i18n";
 
 export default {
   name: "LyCard",
-  components: { LyIcon, LyAdd, RrMoney },
+  components: { LyAdd, RrIcon, RrPrice },
   props: {
     product: { type: Object, required: true },
     variant: { type: String, default: "grid" },
+    /** the compare toggle in the plate's corner (the listings) */
+    compare: Boolean,
+    /** the seller whose page this card is on: "Sold by" names it */
+    vendor: { type: Object, default: null },
     noCat: Boolean,
     eager: Boolean,
     cls: { type: [String, Array, Object], default: "" },
     delay: { type: Number, default: null },
   },
   computed: {
-    shop() {
-      return this.$store.getters.getShop;
-    },
-    pv() {
-      void currentCurrency();
-      return priceView(this.shop, this.product);
-    },
     to() {
       return productTo(this.product);
-    },
-    href() {
-      return this.$router.resolve(this.to).href;
     },
     img() {
       return productImage(this.product);
     },
-    thumb() {
-      return productImage(this.product, 128);
+    /* Selldone's own price rules, in the shopper's currency */
+    pv() {
+      void currentCurrency();
+      return priceView(this.$store.getters.getShop, this.product);
     },
-    srcset() {
-      return productSrcset(this.product);
+    /* "From": a book with options, or one several sellers price */
+    from() {
+      return (this.product.product_variants || this.product.variants || []).length > 1 || this.sellers.length > 1;
     },
-    brand() {
-      return String(this.product.brand || "").trim();
+    author() {
+      return authorOf(this.product);
     },
-    brandTo() {
-      return catalogueRoute({ brand: this.brand });
+    format() {
+      return formatLine(this.product, (type) => t("rr.card.fileOf", "{type} file", { type }));
     },
-    sku() {
-      return skuOf(this.product);
-    },
-    kit() {
-      return kitOf(this.product);
-    },
-    kitWord() {
-      return this.kit?.kind === "kit" ? t("rr.kit.kit", "Kit") : t("rr.kit.bare", "Bare tool");
-    },
-    stock() {
-      return Number(this.product.quantity) || 0;
-    },
-    stockCls() {
-      return this.stock <= 0 ? "out" : this.stock <= 5 ? "low" : "in";
-    },
-    stockWord() {
-      if (this.stock <= 0) return t("rr.stock.out", "Out of stock");
-      if (this.stock <= 5) return t("rr.stock.low", "Only {n} left", { n: this.stock });
-      return t("rr.stock.in", "In stock");
+    sellers() {
+      return this.vendor ? [] : sellersOf(this.product.id);
     },
     isSaved() {
       return saved[this.product.id] ?? !!this.product.wishlist;
@@ -170,15 +143,17 @@ export default {
       return (this.$store.getters.getProductsComparison || []).some((p) => p.id === this.product.id);
     },
   },
+  created() {
+    if (!this.vendor && this.variant !== "row") loadSoldBy();
+  },
   methods: {
     t,
     money,
-    dropSrcset,
-    go() {
+    vendorTo,
+    /* the whole card opens the book; its own links and buttons keep their job */
+    onCard(e) {
+      if (e.defaultPrevented || e.target?.closest?.("a, button, input, label, [role=group]")) return;
       this.$router.push(this.to);
-    },
-    quick(e) {
-      openQuick(this.product, e.currentTarget);
     },
     save() {
       toggleSaved(this, this.product);
