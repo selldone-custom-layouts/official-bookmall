@@ -139,7 +139,7 @@ export default {
       if (this.own)
         return this.faqs.map((x: any) => ({
           key: "f" + x.id,
-          group: (x.tags && x.tags[0]) || t("rr.read.general", "General"),
+          group: String(x.tag || (Array.isArray(x.tags) && x.tags[0]) || "").trim() || t("rr.read.general", "General"),
           q: x.question,
           a: x.answer || "",
           html: /<[a-z][\s\S]*>/i.test(String(x.answer || "")),
