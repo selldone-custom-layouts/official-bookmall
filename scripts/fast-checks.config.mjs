@@ -136,26 +136,26 @@ export default {
     shape: path.join(ROOT, "scripts/shape-check.cjs"),
     underline: path.join(ROOT, "scripts/underline-check.cjs"),
   },
-  box: { mega: "[aria-controls=dd-shop]", quick: ".rr-qv", category: CAT },
+  box: { mega: "[aria-controls=dd-shop]", quick: ".rr-cta-btn[aria-controls=qv]", category: CAT },
   shape: {
     states(label, w) {
       const s = [];
       if (w <= PHONE) s.push(["menu", ".menu-btn"]);
       else {
         s.push(["shop-menu", "[aria-controls=dd-shop]"]);
-        s.push(["region", ".rr-region"]);
+        s.push(["region", ".rr-hd-lang"]);
       }
       /* Depot: the search is always open in the header: focusing it is its state */
-      s.push(["search", "#rr-q"]);
+      s.push(["search", "#srch"]);
       if (label === "home" || label === "category") s.push(["bag", ".bag-btn"]);
       if (label === "category") {
-        if (w < 1200) s.push(["filter-sheet", ".fbtn"]);
-        s.push(["quick", ".rr-qv"]);
+        if (w <= 960) s.push(["filter-sheet", ".rr-lk-fbtn"]);
+        s.push(["quick", ".rr-cta-btn[aria-controls=qv]"]);
       }
       if (label === "account") s.push(["signin", "@signin"]);
       return s;
     },
-    scopes: { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".fp.panel", quick: "#qv", signin: "#loginm" },
+    scopes: { menu: "#menu", "shop-menu": "#dd-shop", region: "#rgp", search: "#srch", bag: "#drawer", "filter-sheet": ".rr-lk-sheet", quick: "#qv", signin: "#loginm" },
     signin: () => {
       const b = [...document.querySelectorAll(".acc-nav button, .ly button")].find((x) => /sign in/i.test(x.textContent));
       if (!b) return false;
