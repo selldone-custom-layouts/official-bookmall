@@ -27,3 +27,23 @@ html.ly-dark .ly .rr-card:hover .rr-card-plate { background: var(--ly-on-photo);
 .k-addr .k-addr__bubble { background: var(--ly-dark) !important; color: var(--ly-dark-ink) !important; }
 
 html.ly-dark:root { --plate: var(--ly-on-photo-hover); }
+
+/* ── from the 1.0.1 live run ── */
+/* a loaded logo: its (hidden) initials keep a readable pair, and take no room */
+.ly .rr-seller-logo.rr-is-loaded, .ly .rr-sell-logo.rr-is-loaded, .ly .rr-s-logo.rr-is-loaded { background: var(--paper) !important; color: var(--photo-ink) !important; font-size: 0 !important; line-height: 0 !important; }
+/* a seller's cover is a background under its logo */
+.ly .rr-sell-cover, .ly .rr-s-cover { isolation: isolate; }
+.ly .rr-sell-cover img, .ly .rr-s-cover img { position: absolute; inset: 0; z-index: -1; }
+/* the caption pill on a photo (an older rule tinted its words) */
+.ly .rr-ab-pic figcaption, .ly .rr-nf-pic figcaption, .ly .rr-spot-pic figcaption { background: var(--ly-dark) !important; color: var(--ly-dark-ink) !important; }
+/* a scene photo inside a panel is a rounded panel too (no square corner beside round ones) */
+.ly .rr-jr-feat .rr-scene, .ly .rr-ct-top > .rr-scene { border-radius: var(--r-panel); }
+/* dark mode: the gallery's thumbnails stay light when hovered or current, and every plate stays light */
+html.ly-dark .ly.rr-pdp .rr-gal-th, html.ly-dark .ly.rr-pdp .rr-gal-th:hover, html.ly-dark .ly.rr-pdp .rr-gal-th[aria-current="true"] { background: var(--ly-on-photo-hover) !important; }
+html.ly-dark .ly.rr-pdp .rr-gal-th:hover { background: var(--ly-on-photo) !important; }
+/* the phone buy bar, while away, is not there at all (it was still read under the page's own words) */
+.ly .rr-fbar.rr-is-away { visibility: hidden; }
+/* a format pill's icon is an icon, smaller than a picture area */
+.ly .rr-fopt-ic svg { width: 18px; height: 18px; }
+/* Selldone's payment window: a panel on every corner */
+.s--storefront-master-payment-dialog .v-overlay__content > .v-card, .s--storefront-master-payment-dialog .v-card { border-radius: var(--ly-r-pn) !important; overflow: hidden; }

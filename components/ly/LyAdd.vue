@@ -13,7 +13,7 @@
 -->
 <template>
   <p v-if="soldOut && !q" class="rr-cta-none">{{ t("rr.stock.out", "Out of stock") }}</p>
-  <button v-else-if="choose" aria-controls="qv" aria-haspopup="dialog" class="rr-cta-btn" type="button" @click.prevent.stop="options($event)">
+  <button v-else-if="choose || pick" aria-controls="qv" aria-haspopup="dialog" class="rr-cta-btn" type="button" @click.prevent.stop="options($event)">
     {{ t("rr.add.options", "See options") }}<rr-icon :size="16" name="arrowRight" />
   </button>
   <button
@@ -52,6 +52,10 @@ export default {
     label: { type: String, default: "" },
     alt: { type: Boolean, default: false },
     fill: { type: Boolean, default: false },
+    /* the seller whose page the card is on: the book is added from that seller's offer */
+    vendorId: { type: [Number, String], default: null },
+    /* always open the options sheet (a book that several sellers price, on one seller's page) */
+    pick: { type: Boolean, default: false },
   },
   computed: {
     q() {
@@ -76,7 +80,7 @@ export default {
     add() {
       this.hadFocus = this.$el?.contains?.(document.activeElement) || document.activeElement === this.$el;
       if (this.colours.length && this.variant) addVariant(this, this.product, this.variant);
-      else quickAdd(this, this.product, () => openQuick(this.product, null));
+      else quickAdd(this, this.product, () => openQuick(this.product, null), this.vendorId);
     },
     options(e) {
       openQuick(this.product, e?.currentTarget || null);

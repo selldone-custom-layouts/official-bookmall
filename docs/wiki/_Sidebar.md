@@ -1,4 +1,4 @@
-**[Regent Arcade Marketplace](Home)**
+**[Bookmall Reading Room](Home)**
 
 - [Install with AI](Install-with-AI)
 - [Manual Setup](Manual-Setup)
@@ -11,6 +11,6 @@
 
 ---
 
-- [Live shop](https://regent.selldone.shop)
-- [Repository](https://github.com/selldone-custom-layouts/official-regent)
+- [Live shop](https://bookmall.selldone.shop)
+- [Repository](https://github.com/selldone-custom-layouts/official-bookmall)
 - [All custom Layouts](https://github.com/selldone-custom-layouts)

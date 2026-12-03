@@ -70,7 +70,10 @@
         ><span v-if="pv.save > 0" class="rr-price-save">{{ t("rr.card.saveAmt", "Save {amount}", { amount: money(pv.save) }) }}</span>
       </p>
       <p class="rr-card-seller">
-        <template v-if="vendor"
+        <template v-if="vendor && shared"
+          ><router-link :to="vendorTo(vendor)" @click.stop><bdi>{{ vendor.name }}</bdi></router-link> {{ t("rr.card.moreSellers", "& more sellers") }}</template
+        >
+        <template v-else-if="vendor"
           >{{ t("rr.card.soldBy", "Sold by") }} <router-link :to="vendorTo(vendor)" @click.stop><bdi>{{ vendor.name }}</bdi></router-link></template
         >
         <template v-else-if="sellers.length > 1"
@@ -80,7 +83,7 @@
           >{{ t("rr.card.soldBy", "Sold by") }} <router-link :to="vendorTo(sellers[0])" @click.stop><bdi>{{ sellers[0].name }}</bdi></router-link></template
         >
       </p>
-      <div class="rr-cta"><ly-add :product="product" /></div>
+      <div class="rr-cta"><ly-add :pick="shared" :product="product" :vendor-id="vendor ? vendor.id : null" /></div>
     </div>
   </article>
 </template>
@@ -125,7 +128,7 @@ export default {
     },
     /* "From": a book with options, or one several sellers price */
     from() {
-      return (this.product.product_variants || this.product.variants || []).length > 1 || this.sellers.length > 1;
+      return (this.product.product_variants || this.product.variants || []).length > 1 || this.sellers.length > 1 || this.shared;
     },
     author() {
       return authorOf(this.product);
@@ -136,6 +139,11 @@ export default {
     sellers() {
       return this.vendor ? [] : sellersOf(this.product.id);
     },
+    /* on a seller's own page, a book that other sellers sell too: the list has one price (the lowest of all
+       sellers), so the card says "From" and opens the options sheet, where each seller's own price is */
+    shared() {
+      return !!this.vendor && sellersOf(this.product.id).length > 1;
+    },
     isSaved() {
       return saved[this.product.id] ?? !!this.product.wishlist;
     },
@@ -144,7 +152,7 @@ export default {
     },
   },
   created() {
-    if (!this.vendor && this.variant !== "row") loadSoldBy();
+    if (this.variant !== "row") loadSoldBy();
   },
   methods: {
     t,

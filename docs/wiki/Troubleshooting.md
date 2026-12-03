@@ -15,7 +15,7 @@ Nothing was uploaded, and the version number is not used up. The built bundle di
 | Message | Fix |
 | --- | --- |
 | `FAIL home`, then "the home did not draw; the bundle does not start" | The build itself is broken, typically a chunking change (code that runs before what it needs). Undo the last change to `vite.config.ts` or to what the entry imports, rebuild and run `scripts/prod-check.mjs dist/app` again. |
-| `FAIL category: no collection link on the home` / `FAIL product` / `FAIL post` | The page before it drew, but had nothing to follow: the shop in `SHOP_URL` has no collections, products or posts. Use a shop with data (the default `https://regent.selldone.shop` has them). |
+| `FAIL category: no collection link on the home` / `FAIL product` / `FAIL post` | The page before it drew, but had nothing to follow: the shop in `SHOP_URL` has no collections, products or posts. Use a shop with data (the default `https://bookmall.selldone.shop` has them). |
 | "has no private Layout release in its loader" | The `SHOP_URL` domain has no Layout pinned, so there is no loader to point at the build. Use the default, or a domain of yours with a Layout pinned. |
 | `Cannot find module` / an error naming Playwright | `PW` does not point at your Playwright: set `PW=<path>/node_modules/playwright/index.js`, and run `npx playwright install chromium` once. |
 | "no dist/app/shop.js" | Build first (`npm run build-production`, or run the whole `release.sh`). |
@@ -30,7 +30,7 @@ Selldone stores the MIME type it sniffs from each file. Every JS file must start
 
 | Message | Fix |
 | --- | --- |
-| `CHECK FAILED` from `release.sh`, with `files:` over 300 | Too many files. Regent's release refuses more than 300 (1.0.0 has 281; each photo in `skins/regent/photos/` adds one, and a new dependency can add many). Remove what you added, or group it with the code it travels with in `vite.config.ts`. |
+| `CHECK FAILED` from `release.sh`, with `files:` over 300 | Too many files. Bookmall's release refuses more than 300 (1.0.0 has 281; each photo in `skins/bookmall/photos/` adds one, and a new dependency can add many). Remove what you added, or group it with the code it travels with in `vite.config.ts`. |
 | "The manifest must be an array." | Upload with `scripts/kalio-deploy.mjs`, not the plain CLI. |
 | "Archive paths must be safe relative app/ paths." | Remove `dist/index.html`, and use no spaces or brackets in file names. |
 | "Active SVG attributes" / "only passive vector shapes" | Run `node scripts/kalio-svg-flatten.mjs dist/app`. |
@@ -55,7 +55,7 @@ Selldone keeps the description of the first upload; later uploads do not change 
 
 ## A product sits on a white or coloured square
 
-Its photo has its own ground. Regent sets every product on a tinted plate (the family's dark plate in dark mode), so the main photo must be a **transparent cut-out** (PNG or WebP). Replace the photo in Selldone; no release is needed. See [Shop Requirements](Shop-Requirements#products).
+Its photo has its own ground. Bookmall sets every product on a tinted plate (the family's dark plate in dark mode), so the main photo must be a **transparent cut-out** (PNG or WebP). Replace the photo in Selldone; no release is needed. See [Shop Requirements](Shop-Requirements#products).
 
 ## A product photo is blurry, or a small one does not load
 
@@ -63,11 +63,11 @@ Selldone's CDN keeps product photos only at their original size and as a 128 px 
 
 ## A photo slot shows a drawing or cut-outs instead of a photo
 
-That is the slot's designed fallback: the Layout has no file for it. Add `skins/regent/photos/<exact name>.webp` (`hero-back.webp`, `about.webp`…; for a collection, `col-<slug of its title>.webp`, as in `col-board-and-card-games.webp`), then build and release a new version: the files are listed at build time. See [Customize](Customize#photos).
+That is the slot's designed fallback: the Layout has no file for it. Add `skins/bookmall/photos/<exact name>.webp` (`hero-back.webp`, `about.webp`…; for a collection, `col-<slug of its title>.webp`, as in `col-board-and-card-games.webp`), then build and release a new version: the files are listed at build time. See [Customize](Customize#photos).
 
 ## A collection shows a photo that is not mine
 
-The repository ships the skin's collection photos (none yet in `skins/regent/photos/`). A collection of yours whose title (or address name) makes the same slug picks one up. Replace the file with your own photo, or delete it (the collection then shows its best sellers on a plate), and release a new version. The same goes for the eight slot photos: they were made for Royal Life, and you can replace or delete any of them.
+The repository ships the skin's collection photos (`col-biography-and-memoir`, `col-business-and-economics`, `col-children-s-books`, `col-fiction`, `col-history`, `col-mystery-and-thriller`, `col-romance`, `col-sci-fi-and-fantasy`, `col-science-and-technology`, `col-self-help` in `skins/bookmall/photos/`). A collection of yours whose title (or address name) makes the same slug picks one up. Replace the file with your own photo, or delete it (the collection then shows its best sellers on a plate), and release a new version. The same goes for the eight slot photos: they were made for Bookmall, and you can replace or delete any of them.
 
 ## A home section is missing
 
@@ -94,11 +94,11 @@ That is by design: the top bar's hours, way to pay and pickup street (and the ph
 
 ## On a very wide screen (or zoomed out) the page looks like a strip
 
-From 1.0.1 Regent draws one page frame, 1920 px wide and centred: every photo that runs to an edge (the hero's, How ordering works, the journal, the photo band, a collection's title band) stops at the frame's edge, so the hero and the sections below share the same left and right edges, and the content column grows a little (up to 1600 px) on big screens. Wider than the frame, the sides show the page's own ground. Nothing is sized from the window, so text never squeezes into a thin column. If you see a strip with a full-width hero, the shop still runs 1.0.0: attach 1.0.1 or newer ([Go Live](Go-Live)).
+From 1.0.1 Bookmall draws one page frame, 1920 px wide and centred: every photo that runs to an edge (the hero's, How ordering works, the journal, the photo band, a collection's title band) stops at the frame's edge, so the hero and the sections below share the same left and right edges, and the content column grows a little (up to 1600 px) on big screens. Wider than the frame, the sides show the page's own ground. Nothing is sized from the window, so text never squeezes into a thin column. If you see a strip with a full-width hero, the shop still runs 1.0.0: attach 1.0.1 or newer ([Go Live](Go-Live)).
 
 ## A loading picture stays for a moment after the page is ready
 
-On the first page load of a browser session Regent keeps its own loading picture (the same as the domain's loading screen) until the shop's data, the collections and the first page are in and the first photo has decoded, and at least 1.2 s after the visit began, so the ring turns once; it is always gone by 4 s and never shows again in that session. With reduced motion it has no minimum and no animation. It lives in `components/ly/shell/LySplash.vue`.
+On the first page load of a browser session Bookmall keeps its own loading picture (the same as the domain's loading screen) until the shop's data, the collections and the first page are in and the first photo has decoded, and at least 1.2 s after the visit began, so the ring turns once; it is always gone by 4 s and never shows again in that session. With reduced motion it has no minimum and no animation. It lives in `components/ly/shell/LySplash.vue`.
 
 ## Deals shows only some pieces
 
@@ -137,7 +137,7 @@ The product has variants. The quick view sends the shopper to the product page, 
 
 ## Checkout says "This shop is not taking payment right now"
 
-The shop has no payment method for this currency. Add one in the Selldone dashboard (cash on delivery is fine). Regent shows this line instead of a Place order button that opens an empty window; the bag is kept.
+The shop has no payment method for this currency. Add one in the Selldone dashboard (cash on delivery is fine). Bookmall shows this line instead of a Place order button that opens an empty window; the bag is kept.
 
 ## About, Terms, Privacy or FAQ say "Sample text"
 
@@ -157,15 +157,15 @@ That is by design: with `themeSwitcher: "showcase"` it shows only on the Layout'
 
 ## A palette changes the buttons but the page keeps the brand colours
 
-Every palette re-tints the whole page (bands, plates, lines, words, the dark top bar and footer) through `components/ly/ly-family.ts`, which builds the family from the palette's seed in `LY_SEEDS` (from `skins/regent/skin.json`). A palette is added in `skins/regent/skin.json` (`palettes.list`: an id, a name and a seed), then `node scripts/skin-apply.mjs` writes its action colours and the switcher shows it; a palette without a seed is refused there.
+Every palette re-tints the whole page (bands, plates, lines, words, the dark top bar and footer) through `components/ly/ly-family.ts`, which builds the family from the palette's seed in `LY_SEEDS` (from `skins/bookmall/skin.json`). A palette is added in `skins/bookmall/skin.json` (`palettes.list`: an id, a name and a seed), then `node scripts/skin-apply.mjs` writes its action colours and the switcher shows it; a palette without a seed is refused there.
 
 ## Selldone's default purple appears in some places
 
-Those are Selldone's own components using the theme colour. Regent's switcher writes the palette into `--ly-act*` and the inherited `--bk-act*` names, from which the shared tokens (`style/kalio-tokens.scss`) set `--v-theme-primary`, and `ly-family.ts` paints Vuetify's theme colours from the palette's family; if a part still shows Selldone's purple, make it read that variable rather than a fixed colour. To change the colours themselves, use the settings file, not the tokens.
+Those are Selldone's own components using the theme colour. Bookmall's switcher writes the palette into `--ly-act*` and the inherited `--bk-act*` names, from which the shared tokens (`style/kalio-tokens.scss`) set `--v-theme-primary`, and `ly-family.ts` paints Vuetify's theme colours from the palette's family; if a part still shows Selldone's purple, make it read that variable rather than a fixed colour. To change the colours themselves, use the settings file, not the tokens.
 
-## Selldone's header or footer shows instead of Regent's
+## Selldone's header or footer shows instead of Bookmall's
 
-The shop has custom header or footer code in Selldone. A shop with its own code keeps Selldone's header or footer (`layouts/StorefrontLayout.vue`). Remove the custom code to get Regent's.
+The shop has custom header or footer code in Selldone. A shop with its own code keeps Selldone's header or footer (`layouts/StorefrontLayout.vue`). Remove the custom code to get Bookmall's.
 
 ## I edited `style/ly/*.css` and my change was lost
 
@@ -173,7 +173,7 @@ Those files are generated from the mockup by `(the base's own stylesheets)`. Put
 
 ## A corner looks round next to a sharp one
 
-Regent keeps one shape language: a circle for round things, 8 px for panels and photos, 4 px for inner parts, square only where a band meets the window's edge. A part that breaks it is usually one of Selldone's own pieces, or a new rule of yours: map it onto `--ly-r-pn` or `--ly-r-in` in `style/ly-layout.scss`, and run `scripts/shape-check.cjs` (see [Theme and colours](Theme-and-colours#checks)).
+Bookmall keeps one shape language: a circle for round things, 8 px for panels and photos, 4 px for inner parts, square only where a band meets the window's edge. A part that breaks it is usually one of Selldone's own pieces, or a new rule of yours: map it onto `--ly-r-pn` or `--ly-r-in` in `style/ly-layout.scss`, and run `scripts/shape-check.cjs` (see [Theme and colours](Theme-and-colours#checks)).
 
 ## A product page shows a plain purple page in a headless test
 
@@ -193,12 +193,12 @@ Selldone's storefront history contains Selldone's **public** Mapbox browser key 
 
 ## A word stays in English after picking another language
 
-If it is your shop's data (a product, collection, unit, pros, spec or article), translate it in the Selldone dashboard. If Regent writes it, it is a string not yet wrapped in `t()`: wrap it with a new `regent.…` key, add the key to `ly.en.ts` and to each `regent.<code>.ts` (Arabic: `ly.ar.ts`), then build and release. See [Customize](Customize#languages).
+If it is your shop's data (a product, collection, unit, pros, spec or article), translate it in the Selldone dashboard. If Bookmall writes it, it is a string not yet wrapped in `t()`: wrap it with a new `bookmall.…` key, add the key to `ly.en.ts` and to each `bookmall.<code>.ts` (Arabic: `ly.ar.ts`), then build and release. See [Customize](Customize#languages).
 
 ## I can't see the Arabic pages on my dev server
 
-The language list is the shop's own. If your shop sells in English only, set `localStorage["regent-dev-languages"] = "ar"` in the browser's console on the dev server and reload: Arabic is then offered in the language and currency pill (dev build only).
+The language list is the shop's own. If your shop sells in English only, set `localStorage["bookmall-dev-languages"] = "ar"` in the browser's console on the dev server and reload: Arabic is then offered in the language and currency pill (dev build only).
 
 ## A red "429 Too Many Attempts" message, or a page that stays empty
 
-Selldone limits how many requests one address may send in a minute. Many test browsers at once (or several Layouts tested from one computer) reach it; shoppers do not. Regent tries its shared reads up to four times, pausing as Selldone's Retry-After says; wait a minute and reload. Run the checks one at a time.
+Selldone limits how many requests one address may send in a minute. Many test browsers at once (or several Layouts tested from one computer) reach it; shoppers do not. Bookmall tries its shared reads up to four times, pausing as Selldone's Retry-After says; wait a minute and reload. Run the checks one at a time.

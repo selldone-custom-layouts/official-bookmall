@@ -1,12 +1,12 @@
 # Go Live
 
-An uploaded version changes nothing until it is **attached** to your shop, or to one domain of it. Regent goes live on **one domain first**: you see it on a real address while your other addresses stay as they are. Move the whole shop over only when you are happy.
+An uploaded version changes nothing until it is **attached** to your shop, or to one domain of it. Bookmall goes live on **one domain first**: you see it on a real address while your other addresses stay as they are. Move the whole shop over only when you are happy.
 
 Before you go live, check that your shop's **OAuth client id** is set up (see [Shop Requirements](Shop-Requirements)). Without it, sign-in on the Layout leaves for Selldone and shows an error.
 
-## 1. Attach the version to one domain (how Regent runs)
+## 1. Attach the version to one domain (how Bookmall runs)
 
-A shop can show a different Layout on one of its domains. Regent runs on `regent.selldone.shop` alone: one domain of the shop Royal Life (839), pinned to its Layout with an exact version. The shop default (`my-sample.myselldone.com`) and Royal Life's other domains carry other Layouts and keep their own pins. Regent was put on its one domain only; it is not the shop default.
+A shop can show a different Layout on one of its domains. Bookmall runs on `bookmall.selldone.shop` alone: one domain of the shop Bookmall (16199), pinned to its Layout with an exact version. The shop default (`bookmall.myselldone.com`) and Bookmall's other domains carry other Layouts and keep their own pins. Bookmall was put on its one domain only; it is not the shop default.
 
 **In the dashboard:** shop › **Domains**, open the domain's settings and pick your Layout and the exact version for that domain.
 
@@ -45,7 +45,7 @@ A custom domain **keeps its own Layout selection**. It can stay on an old versio
 - Set each domain to **inherit**: `api.shops.domains.layout.set` with `{ "mode": "inherit" }`, or the same setting on the domain in the dashboard. This also ends the one-domain setup of step 1.
 - Check every address after a release: `name.myselldone.com`, your custom domain, and any sub-domain.
 
-Skip this for a domain that carries its own Layout on purpose, as Royal Life's `regent.selldone.shop` does.
+Skip this for a domain that carries its own Layout on purpose, as Bookmall's `bookmall.selldone.shop` does.
 
 Or keep the domain's own pin even when the same Layout is the shop default: the domain then survives if the default is ever switched back. The cost is that every release is pinned twice: on the shop default and on that domain, both with the same exact version.
 
@@ -71,12 +71,12 @@ A headless browser that opens a `/product/` link directly gets Selldone's SEO pa
 
 ## 5. Your own loading screen
 
-While Selldone loads the storefront it shows a loading screen. Regent comes with its own, in the same classic look, so the first thing a visitor sees already belongs to the shop: a white ground, a fine ring in the action colour that turns, the skin's line art drawing itself inside it, and your brand under it: your logo, or your shop's name and its sub line set exactly as the header draws them (Fraunces over a line of Manrope capitals), so the loader hands over to the header without a jump. Only the ring and the line art move; the brand never does, so any logo or name works. There is no made-up percentage; with reduced motion it is a still frame; it fades out when Selldone posts `selldone-app-loaded`.
+While Selldone loads the storefront it shows a loading screen. Bookmall comes with its own, in the same classic look, so the first thing a visitor sees already belongs to the shop: a white ground, a fine ring in the action colour that turns, the skin's line art drawing itself inside it, and your brand under it: your logo, or your shop's name and its sub line set exactly as the header draws them (Fraunces over a line of Inter capitals), so the loader hands over to the header without a jump. Only the ring and the line art move; the brand never does, so any logo or name works. There is no made-up percentage; with reduced motion it is a still frame; it fades out when Selldone posts `selldone-app-loaded`.
 
-![Regent's loading screen](https://raw.githubusercontent.com/selldone-custom-layouts/official-regent/main/docs/screenshots/loading.png)
+![Bookmall's loading screen](https://raw.githubusercontent.com/selldone-custom-layouts/official-bookmall/main/docs/screenshots/loading.png)
 
 1. Copy `scripts/loading/config.json` and set your brand in it:
-   - `name` and `sub`: the name as the header shows it (your shop's title, capitalised) and the line under it (Regent shows the city). A long name wraps to two lines and shrinks; a right-to-left name (Arabic, Persian, Hebrew) is set right to left.
+   - `name` and `sub`: the name as the header shows it (your shop's title, capitalised) and the line under it (Bookmall shows the city). A long name wraps to two lines and shrinks; a right-to-left name (Arabic, Persian, Hebrew) is set right to left.
    - `logo` (optional): an **https** URL of your logo, any shape; it is fitted inside a fixed box. Without it the name is drawn as text.
    - `art`: the line art in the ring: one of the line drawings by name (`croissant`, `cupcake`, `tart`, `whisk`: the skin's own drawings under those names), or leave it out for an empty ring.
    - the colours (`bg`, `ink`, `muted`, `accent` for the ring, `line`) and the two Google Fonts (`serif`, `sans` and their CSS stacks).
@@ -85,7 +85,7 @@ While Selldone loads the storefront it shows a loading screen. Regent comes with
    node scripts/loading/make-loading.cjs scripts/loading/configs/<yours>.json <out folder>
    ```
    It writes `loading.json` (`head` and `body`, with their sizes) and `loading-preview.html`, a full-page preview of the same code. Open the preview in a browser to see it. To prove another brand cannot break it, `node scripts/loading/test-loading.cjs scripts/loading/configs/<yours>.json <out folder>` renders it with your name, a very long name, an Arabic name, a wide logo and a tall logo at 1440 and 390, still and moving, and fails if the brand overflows, touches the ring or a logo is cut (it needs Playwright and sharp; `PW` and `SHARP` may point at them).
-3. In Selldone, open the domain's **custom loading** (each domain has its own; a domain without one shows Selldone's default), choose the mode **custom**, and paste `head` and `body` from `loading.json`. Selldone accepts a head of at most **15,360 bytes** and a body of at most **3,072 bytes**, and no data URIs; the script stops with an error if either rule is broken (Regent's is about 2.5 KB and 0.8 KB).
+3. In Selldone, open the domain's **custom loading** (each domain has its own; a domain without one shows Selldone's default), choose the mode **custom**, and paste `head` and `body` from `loading.json`. Selldone accepts a head of at most **15,360 bytes** and a body of at most **3,072 bytes**, and no data URIs; the script stops with an error if either rule is broken (Bookmall's is about 2.5 KB and 0.8 KB).
 4. Reload the domain: the loading screen shows first, then the shop.
 
 The loading screen is set per domain in Selldone, not in the Layout's build, so changing it never needs a new version.

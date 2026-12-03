@@ -1,16 +1,16 @@
 # Manual Setup
 
-Set Regent up on your shop yourself. Follow these steps in order, or let an agent do it: [Install with AI](Install-with-AI).
+Set Bookmall up on your shop yourself. Follow these steps in order, or let an agent do it: [Install with AI](Install-with-AI).
 
 ## 0. Before you start: sign-in
 
 Set up your shop's **OAuth client id** first (in the shop dashboard's login / OAuth client settings, or with the Selldone MCP connector's `selldone_shop_client_list` and `selldone_shop_client_create`). Without it, sign-in on the Layout leaves for Selldone and shows an error.
 
-Guest checkout, payment methods, delivery ways, pickup points, the checkout map and login modes are your settings. Regent handles each choice; see [Shop Requirements](Shop-Requirements).
+Guest checkout, payment methods, delivery ways, pickup points, the checkout map and login modes are your settings. Bookmall handles each choice; see [Shop Requirements](Shop-Requirements).
 
 ## 1. Get your own copy
 
-Fork **selldone-custom-layouts/official-regent** on GitHub (default branch `main`), then clone your fork and fetch Selldone's modules:
+Fork **selldone-custom-layouts/official-bookmall** on GitHub (default branch `main`), then clone your fork and fetch Selldone's modules:
 
 ```bash
 git clone https://github.com/<you>/<your-repo>.git
@@ -47,18 +47,18 @@ VITE_APP_SAMPLE_SHOP_CUSTOM_HOME=shop
 VITE_APP_SAMPLE_DEFAULT_CURRENCY=USD
 VITE_APP_SAMPLE_DEFAULT_COUNTRY=US
 VITE_APP_SAMPLE_DEFAULT_LANGUAGE=en
-VITE_APP_DEV_SERVER_PORT=9195
+VITE_APP_DEV_SERVER_PORT=9211
 ```
 
-The repository ships with `VITE_APP_SAMPLE_SHOP_NAME=my-sample`, the showcase shop. Leave the `VITE_APP_SAMPLE_THEME_COLOR_*` lines as they are: the Layout's colours come from its theme file (step 4).
+The repository ships with `VITE_APP_SAMPLE_SHOP_NAME=bookmall`, the showcase shop. Leave the `VITE_APP_SAMPLE_THEME_COLOR_*` lines as they are: the Layout's colours come from its theme file (step 4).
 
-`VITE_KALIO_ACCOUNT` (in `.env` and `.env.development.local`) is no longer read, whatever its comment says. Regent always builds the same account: Overview, Orders, Addresses and Profile in a side menu, with Selldone's other sections (saved, wallet, gift cards, returns, reviews) in a quieter list under them.
+`VITE_KALIO_ACCOUNT` (in `.env` and `.env.development.local`) is no longer read, whatever its comment says. Bookmall always builds the same account: Overview, Orders, Addresses and Profile in a side menu, with Selldone's other sections (saved, wallet, gift cards, returns, reviews) in a quieter list under them.
 
 ## 4. Your name, photos and theme
 
 - **Name:** the wordmark is your **shop's title**, drawn by `components/ly/LyLogo.vue` in Fraunces with its first letter in capitals, and your shop's **city** in small spaced capitals under it; a long title steps the size down so it never leaves the header. The hero's first line and the footer's name are the same title. Change the title in the Selldone dashboard and the Layout follows. `BRAND.name` in `components/kalio/kalio-brand.ts` is `null`; a string there replaces the shop's title everywhere the storefront names the shop.
 - **Mark:** the tab icon and the shop's avatar on order messages are drawn from the title's first letter, a capital in Fraunces on the family's dark (`markFor` in `components/kalio/kalio-brand.ts`, `components/ly/ui/LyMark.vue`). They are inline, so there is no image file to replace.
-- **Photos:** the eight photo slots read `skins/regent/photos/<slot>.webp`, and each collection's photo reads `skins/regent/photos/col-<slug of its title>.webp` (its address name is tried too). Without a file, a slot shows its designed fallback (the family tint with a line drawing, or your own products as cut-outs). The repository ships the photos made for Royal Life: the slots it fills, and the collection photos (none yet). Replace or remove them for your own. The names and sizes are in [Customize](Customize#photos).
+- **Photos:** the eight photo slots read `skins/bookmall/photos/<slot>.webp`, and each collection's photo reads `skins/bookmall/photos/col-<slug of its title>.webp` (its address name is tried too). Without a file, a slot shows its designed fallback (the family tint with a line drawing, or your own products as cut-outs). The repository ships the photos made for Bookmall: the slots it fills, and the collection photos (`col-biography-and-memoir`, `col-business-and-economics`, `col-children-s-books`, `col-fiction`, `col-history`, `col-mystery-and-thriller`, `col-romance`, `col-sci-fi-and-fantasy`, `col-science-and-technology`, `col-self-help`). Replace or remove them for your own. The names and sizes are in [Customize](Customize#photos).
 - **Theme:** `components/ly/ly-theme.settings.ts`, the one file for colours, dark or light and the visitor switcher. See [Theme and colours](Theme-and-colours).
 
 ## 5. Run it
@@ -67,7 +67,7 @@ The repository ships with `VITE_APP_SAMPLE_SHOP_NAME=my-sample`, the showcase sh
 npm run serve
 ```
 
-Open <http://localhost:9195>. Check the home, a collection, a product page, the bag, the checkout and the account against your shop. If a section is missing or a product sits on a square, see [Shop Requirements](Shop-Requirements).
+Open <http://localhost:9211>. Check the home, a collection, a product page, the bag, the checkout and the account against your shop. If a section is missing or a product sits on a square, see [Shop Requirements](Shop-Requirements).
 
 ## 6. Give the Layout your identity
 
@@ -106,7 +106,7 @@ git fetch upstream main --tags --prune
 git merge --no-ff upstream/main
 ```
 
-Resolve conflicts by keeping Regent's templates and Selldone's logic. Then re-apply the patches if the modules changed:
+Resolve conflicts by keeping Bookmall's templates and Selldone's logic. Then re-apply the patches if the modules changed:
 
 ```bash
 git -C modules/components apply ../../patches/modules-components.kalio.patch

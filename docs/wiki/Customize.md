@@ -1,6 +1,6 @@
 # Customize
 
-Regent's design lives in its own components and style sheets. Selldone's commerce logic underneath (basket, bill, checkout, variants, orders, payment) stays untouched. After any change in the code, or a new photo in `skins/regent/photos/`: build and upload a new version ([Build and Upload](Build-and-Upload)) and put it live ([Go Live](Go-Live)). A change in your shop's data (a title, a product photo, a delivery window, an article) needs no release: it shows on the next visit.
+Bookmall's design lives in its own components and style sheets. Selldone's commerce logic underneath (basket, bill, checkout, variants, orders, payment) stays untouched. After any change in the code, or a new photo in `skins/bookmall/photos/`: build and upload a new version ([Build and Upload](Build-and-Upload)) and put it live ([Go Live](Go-Live)). A change in your shop's data (a title, a product photo, a delivery window, an article) needs no release: it shows on the next visit.
 
 ## The name and the wordmark
 
@@ -18,12 +18,12 @@ One file: `components/ly/ly-theme.settings.ts`. See [Theme and colours](Theme-an
 
 | What | Where |
 | --- | --- |
-| Fonts (Fraunces for headings, the wordmark and numbers set large; Manrope for text, buttons and the nav; Material Symbols Rounded only for Selldone's own parts and the shared pieces; an Arabic face only when Arabic is picked) | `components/kalio/kalio-fonts.ts` |
+| Fonts (Fraunces for headings, the wordmark and numbers set large; Inter for text, buttons and the nav; Material Symbols Rounded only for Selldone's own parts and the shared pieces; an Arabic face only when Arabic is picked) | `components/kalio/kalio-fonts.ts` |
 | Icons (inline line icons, one stroke width) and the seven line drawings (under the names croissant, macaron, cupcake, cake, tart, cookie and whisk; a skin draws its own) | `components/ly/ly-icons.ts`, drawn by `LyIcon.vue` and `LyArt.vue` |
 | Type and shape tokens, and the brand palette's colours for the first paint (light in `:root`, dark in `html.ly-dark`), all generated from the skin | `style/ly-skin.gen.scss`, every name `--ly-…` |
 | Every colour after the first paint: the grounds, plates, lines, words, the dark top bar and footer of the palette on the page | `components/ly/ly-family.ts`, written inline on `<html>` |
 | "Bag" instead of basket in Selldone's own English strings | `components/kalio/kalio-brand.ts` (`bagWords()`) |
-| Regent's own words (every one through `t("regent.…", "English")`) | the components; the English in `components/kalio/i18n/ly.en.ts`, Arabic in `ly.ar.ts` (see [Languages](#languages)) |
+| Bookmall's own words (every one through `t("bookmall.…", "English")`) | the components; the English in `components/kalio/i18n/ly.en.ts`, Arabic in `ly.ar.ts` (see [Languages](#languages)) |
 
 ## Photos
 
@@ -31,18 +31,18 @@ One file: `components/ly/ly-theme.settings.ts`. See [Theme and colours](Theme-an
 | --- | --- |
 | Products on every card, the quick view, the product page, the bag and Today's selection | each product's main photo, a transparent cut-out (PNG or WebP); more photos make the gallery |
 | Collections in Shop ⌄ | the collection's best seller's cut-out; the feature card shows the photo of the most-ordered collection that has one |
-| Collection photos: the home's photo rows and gallery, the collection page's title band, the strip under a collection, About | `skins/regent/photos/col-<slug of its title>.webp` when the Layout has it, else its best sellers on a plate |
-| The photo slots: the hero (two), About, How ordering works, the offer card, the photo band, the journal, the footer's texture | `skins/regent/photos/<slot>.webp` when the Layout has it, else the slot's designed fallback (`components/ly/LyPhoto.vue`, `LyCuts.vue`) |
+| Collection photos: the home's photo rows and gallery, the collection page's title band, the strip under a collection, About | `skins/bookmall/photos/col-<slug of its title>.webp` when the Layout has it, else its best sellers on a plate |
+| The photo slots: the hero (two), About, How ordering works, the offer card, the photo band, the journal, the footer's texture | `skins/bookmall/photos/<slot>.webp` when the Layout has it, else the slot's designed fallback (`components/ly/LyPhoto.vue`, `LyCuts.vue`) |
 | The journal and each post | each article's cover image |
 | Contact | a static map of the shop's location (Selldone's map service: the dark style in dark mode, the street style in light) with the shop's pin |
 
 Product pictures are changed in the Selldone dashboard, not in the code. The cut-outs matter: the Layout sets every product on a tinted plate, and a photo with its own ground shows as a square. See [Shop Requirements](Shop-Requirements#products).
 
-The repository's 14 photos (the eight slots and six collection photos) were made for Royal Life. Photos generated with Magnific (Freepik) for Royal Life under the owner's Premium plan.
+The repository's 14 photos (the eight slots and six collection photos) were made for Bookmall. Photos generated with Magnific (Freepik) for Bookmall under the owner's Premium plan.
 
 ### The photo slots
 
-| Slot | File in `skins/regent/photos/` | Size | Without the file |
+| Slot | File in `skins/bookmall/photos/` | Size | Without the file |
 | --- | --- | --- | --- |
 | The hero's hero photo (it runs to the window's edge; the three most-ordered collections sit on its dark corner) | `hero-back.webp` | 2000 × 1250 | the best sellers of the three most-ordered collections as cut-outs, or the deep family surface with a line drawing |
 | The hero's framed photo across the seam | `hero-inset.webp` | 900 × 1100 | the most-ordered collection's second best seller as a cut-out |
@@ -54,10 +54,10 @@ The repository's 14 photos (the eight slots and six collection photos) were made
 | The footer's texture | `footer.webp` | 2400 × 900 | the plain family dark |
 | Each collection's photo | `col-<slug>.webp` | 1400 × 1050 | its best sellers on a plate |
 
-`<slug>` is made from the collection's title: lower case, `&` as "and", every other run of signs a hyphen ("Board & Card Games" → `board-and-card-games`). The collection's address name in Selldone is tried too. The repository ships the skin's collection photos (none yet); a collection whose title and address name match none of them shows its plate. To add a photo:
+`<slug>` is made from the collection's title: lower case, `&` as "and", every other run of signs a hyphen ("Board & Card Games" → `board-and-card-games`). The collection's address name in Selldone is tried too. The repository ships the skin's collection photos (`col-biography-and-memoir`, `col-business-and-economics`, `col-children-s-books`, `col-fiction`, `col-history`, `col-mystery-and-thriller`, `col-romance`, `col-sci-fi-and-fantasy`, `col-science-and-technology`, `col-self-help`); a collection whose title and address name match none of them shows its plate. To add a photo:
 
 1. Make it at the exact size, as WebP, with the exact name. No words, logos, price tags or people on it, and no product cut by the edge. Where the Layout's words sit over the photo (the hero's dark corner, the offer card's foot, the journal's word), leave that part calm and plain.
-2. Put it in `skins/regent/photos/`. `components/ly/pr-photos.ts` lists the files that exist at build time, so nothing else changes.
+2. Put it in `skins/bookmall/photos/`. `components/ly/pr-photos.ts` lists the files that exist at build time, so nothing else changes.
 3. Build and release a new version, and check that the file count stays at 300 or fewer.
 
 To drop a photo, delete its file and release: the slot shows its fallback. A slot never shows a caption, a file name or a size, with or without its file.
@@ -66,19 +66,19 @@ To drop a photo, delete its file and release: the slot shows its fallback. A slo
 
 | What | Where |
 | --- | --- |
-| Header (the top bar with the language and currency pill; the white bar with Shop ⌄, Deals, Journal, About, Contact, the wordmark, search with live suggestions, the account, the bag button and Order now; the phone menu and the language sheet) | `components/ly/shell/LyHeader.vue` |
-| Bag drawer (the lines, the receipt, Checkout and View bag, Often added) | `components/ly/shell/LyBagDrawer.vue` |
-| Footer (the shop's name and its line, Visit, Shop, Contact; the Theme row; the legal row) | `components/ly/shell/LyFooter.vue` |
+| Header (top strip, wordmark, search with the category select and live suggestions, account, wishlist, basket, the navigation row, the Browse panel, the phone menu) | `components/ly/shell/LyHeader.vue`, `components/ly/room/shell/` (`RrIcon.vue`, `rr-icons.ts`, `rr-shell.ts`) |
+| Basket drawer (lines grouped by seller, the receipt, Checkout and View basket) | `components/ly/shell/LyBagDrawer.vue` |
+| Footer (columns from live data, the Theme row, the legal row) | `components/ly/shell/LyFooter.vue` |
 | Wordmark | `components/ly/LyLogo.vue` |
-| Home (hero, the shop in numbers with About, the collections people order most, How ordering works, the courier's numbers with the offer card and the ways, gallery, Today's selection, photo band, marquee, journal) | `components/ly/home/ (LyHome.vue and sections/)`, inside `pages/products/StorefrontPageProducts.vue` |
-| Photo slots and drawings | `components/ly/LyPhoto.vue`, `LyCuts.vue`, `LyArt.vue`, `pr-photos.ts` |
-| Shared data and layers (the collections and catalogue read once, the shop's facts, one layer open at a time) | `components/ly/pr.ts` |
-| Words in circles (the `−%` roundel, the deals panel's "Save") fitted again when the window changes size | `components/ly/pr-fit.ts` |
-| Shared pieces (the title band, card, add box, quick view, modal, empty state, sample label, numerals, icon lines, the shop's mark) | `components/ly/ui/` (`LyPt.vue`, `LyCard.vue`, `LyQuickView.vue`, `LyModal.vue`, `LyEmpty.vue`, `LySampleTag.vue`, `LyNumeral.vue`, `LyIcLine.vue`, `LyMark.vue`), `components/ly/LyAdd.vue` |
-| Listings (a collection, search, deals, every product; the title band, the chips, the filter panel, sort, the grid, the strip under a collection) | `components/ly/shop/LyListing.vue`, `LyStrip.vue`, inside `pages/products/StorefrontPageProducts.vue` |
-| Product page (gallery, buy column, options, add box, the delivery lines, the tabs, Buy together, More <collection>, phone buy bar) | `pages/product/StorefrontPageProduct.vue`, `components/ly/product/` (`LyProductOverview.vue`, `LyPdAdd.vue`, `LyProductTabs.vue`, `LyTogether.vue`, `pd.ts`) |
+| The styled select used by every dropdown | `components/ly/room/ui/RrSelect.vue` |
+| Home (hero, categories, tag rows, deals, formats, sellers, spotlight, publishers, gift band, journal) | `components/ly/home/LyHome.vue`, `sections.json`, `components/ly/room/home/` |
+| Sellers and their shelves, categories that hold goods | `components/ly/room/rr-market.ts` |
+| Card, the basket control, the options sheet | `components/ly/ui/LyCard.vue`, `components/ly/LyAdd.vue`, `components/ly/ui/LyQuickView.vue` |
+| Listings (category, all books, search, deals, seller, publisher; the filter panel, sort, the grid) | `components/ly/shop/LyListing.vue`, `components/ly/room/list/` (`RrFilterPanel.vue`, `RrSellerHead.vue`, `rr-list.ts`), `pages/products/` |
+| Sellers, Publishers, Delivery and returns, Pickup point | `components/ly/room/pages/` |
+| Product page (gallery, story column, buy box with each seller's offer, the sections, the phone buy bar) | `pages/product/StorefrontPageProduct.vue`, `components/ly/product/`, `components/ly/room/RrSellerOffers.vue`, `components/ly/room/product/` |
 | Compare | `components/ly/compare/LyCompare.vue`, `pages/comparison/` |
-| Bag page and checkout (the lines, How it reaches you, the receipt, step pills, Contact, Delivery and its windows, address or pickup point, Billing, note) | `pages/basket/cart/StorefrontPageBasketCart.vue` (Selldone's script, Regent's markup), `components/ly/buy/ly-cart.ts`, `LyLineQb.vue` |
+| Bag page and checkout (the lines, How it reaches you, the receipt, step pills, Contact, Delivery and its windows, address or pickup point, Billing, note) | `pages/basket/cart/StorefrontPageBasketCart.vue` (Selldone's script, Bookmall's markup), `components/ly/buy/ly-cart.ts`, `LyLineQb.vue` |
 | Delivery ways and the delivery sheet | `pages/basket/cart/SCartShippingOptions.vue`, `components/ly/buy/LyShipSheet.vue` |
 | Address sheet and payment window | `components/kalio/checkout/KalioAddressSheet.vue` and Selldone's window, dressed by `style/ly-sd.scss` |
 | Order page (title band, progress, products, payment, receiver, chat) | `pages/basket/order/` (and `physical/dashbaord/`), `components/ly/order/` (`LyOrderPay.vue`, `LyOrderReceiver.vue`, `LyOrderChat.vue`, `od.ts`) |
@@ -88,50 +88,50 @@ To drop a photo, delete its file and release: the slot shows its fallback. A slo
 | About, Terms, Privacy, Contact, FAQ (with the sample text and its label) | `pages/official/`, `pages/faq/StorefrontPageFaq.vue`, `components/ly/read/` (`LyLegal.vue`, `LyMap.vue`, `rd.ts`) |
 | 404 | `pages/errors/404/StorefrontPageError404.vue` |
 
-Every page's markup is Regent's own; the scripts underneath are Selldone's and the Kalio base's (bag, checkout, order, account, sign-in, compare). A shop with its own custom header or footer code in Selldone keeps Selldone's header or footer (`layouts/StorefrontLayout.vue`).
+Every page's markup is Bookmall's own; the scripts underneath are Selldone's and the Kalio base's (bag, checkout, order, account, sign-in, compare). A shop with its own custom header or footer code in Selldone keeps Selldone's header or footer (`layouts/StorefrontLayout.vue`).
 
 ## Styles
 
 | File | Holds |
 | --- | --- |
-| `style/ly-skin.gen.scss` | Regent's tokens (`--ly-…`): type, the shape scale (`--ly-r-pn` 16 px for panels, `--ly-r-in` 8 px for inner parts, 50 % for round things), and the brand palette's colours of both modes for the first paint (`:root` light, `html.ly-dark` dark). |
+| `style/ly-skin.gen.scss` | Bookmall's tokens (`--ly-…`): type, the shape scale (`--ly-r-pn` 24 px for panels, `--ly-r-in` 12 px for inner parts, 50 % for round things), and the brand palette's colours of both modes for the first paint (`:root` light, `html.ly-dark` dark). |
 | `components/ly/ly-family.ts` | not a style sheet, but it writes every colour of the palette on the page inline on `<html>` after the first paint; the theme switcher writes only the action colour (`--ly-act`, `-deep`, `-on`, `-text`) and Vuetify's primary on top. |
 | `style/ly/base.css`, `pages.css`, `look.css`; `style/ly/variants.css` | the base's look (the first Layout's mockup stylesheets, now the base's own source): every rule scoped to the Layout's own markup (`:is(.ly, .ly *)`), custom properties `--ly-…`, dark mode `html.ly-dark`, keyframes `ly-*`; the section variants in `variants.css`. Change them in the base (`layout-base`) so every Layout gets the fix; a Layout's own touch goes in `style/ly-layout.scss`. |
-| `style/ly-layout.scss` | the Layout's own touches, loaded last: the shell and pages, Selldone's and Vuetify's parts inside Regent's pages mapped onto the same shape scale, and the places where the Vue markup differs from the mockup's. Change the look here. |
-| `style/ly-sd.scss` | the parts Regent borrows, in its dress: Kalio's address sheet (map on or off), Selldone's payment window, the scrim under the sheets |
+| `style/ly-layout.scss` | the Layout's own touches, loaded last: the shell and pages, Selldone's and Vuetify's parts inside Bookmall's pages mapped onto the same shape scale, and the places where the Vue markup differs from the mockup's. Change the look here. |
+| `style/ly-sd.scss` | the parts Bookmall borrows, in its dress: Kalio's address sheet (map on or off), Selldone's payment window, the scrim under the sheets |
 | `style/storefront.scss` and the shared `kalio-*.scss` / `bakini-*.scss` it loads | the Kalio base's skin for Selldone's own components; their `--bk-act*` colours follow the palette, so Vuetify's primary follows it too |
 
-All of them are loaded from `StorefrontApp.vue`: `storefront.scss` first, then `regent-theme.scss`, the generated files, `regent-sd.scss`, and `regent-layout.scss` last. Every Regent component wraps its markup in an element with the class `pr`, so these rules never touch Selldone's or Vuetify's parts outside it.
+All of them are loaded from `StorefrontApp.vue`: `storefront.scss` first, then `bookmall-theme.scss`, the generated files, `bookmall-sd.scss`, and `bookmall-layout.scss` last. Every Bookmall component wraps its markup in an element with the class `pr`, so these rules never touch Selldone's or Vuetify's parts outside it.
 
 ## Languages
 
-Every word Regent writes goes through `t("key", "English")` (`components/kalio/i18n/kalio-i18n.ts`). The English is the second argument at the call site; the dictionaries are files beside it:
+Every word Bookmall writes goes through `t("key", "English")` (`components/kalio/i18n/kalio-i18n.ts`). The English is the second argument at the call site; the dictionaries are files beside it:
 
 | File | Holds |
 | --- | --- |
 | `components/kalio/i18n/base/<code>.ts` | the shared Kalio words (bag, checkout, account, compare, theme…), the same in every Kalio-family Layout |
-| `components/kalio/i18n/regent.<code>.ts` | Regent's own words: `ly.*` |
+| `components/kalio/i18n/bookmall.<code>.ts` | Bookmall's own words: `ly.*` |
 | `components/kalio/i18n/bakini.<code>.ts` | the `bakini.*` words the shared Kalio and Bakini code still uses |
 | `components/kalio/i18n/lang-<code>.ts` | merges the three; loaded only when a visitor picks that language |
-| `components/kalio/i18n/index.ts` | `EN` (English, bundled) and `LOADERS`, the list of other languages Regent knows |
+| `components/kalio/i18n/index.ts` | `EN` (English, bundled) and `LOADERS`, the list of other languages Bookmall knows |
 
-Regent ships English and Arabic (`ar`, right to left: the whole page mirrors). The visitor picks one from the language and currency pill in the top bar (the phone menu's "Language & currency" row); the list is the shop's own languages (Selldone dashboard › Shop › Languages).
+Bookmall ships English and Arabic (`ar`, right to left: the whole page mirrors). The visitor picks one from the language and currency pill in the top bar (the phone menu's "Language & currency" row); the list is the shop's own languages (Selldone dashboard › Shop › Languages).
 
-On the dev server only, `localStorage["regent-dev-languages"] = "ar"` offers Arabic in your own browser even when the shop sells in English only, so you can see the Arabic pages before you switch the language on in the shop. The production build ignores it.
+On the dev server only, `localStorage["bookmall-dev-languages"] = "ar"` offers Arabic in your own browser even when the shop sells in English only, so you can see the Arabic pages before you switch the language on in the shop. The production build ignores it.
 
-To change a word: edit the English at the call site, and the same key's value in `ly.en.ts` and in each `regent.<code>.ts` (a `bakini.*` word lives in `bakini.en.ts` and `bakini.<code>.ts`; a shared Kalio word, one without a prefix such as `theme.title`, in `base/en.ts` and `base/<code>.ts`).
+To change a word: edit the English at the call site, and the same key's value in `ly.en.ts` and in each `bookmall.<code>.ts` (a `bakini.*` word lives in `bakini.en.ts` and `bakini.<code>.ts`; a shared Kalio word, one without a prefix such as `theme.title`, in `base/en.ts` and `base/<code>.ts`).
 
 To add a language your shop offers:
 
-1. Copy `ly.en.ts` to `regent.<code>.ts` and `bakini.en.ts` to `bakini.<code>.ts`, and translate every value (keep `{n}`, `{shop}` and the other `{…}` words; plural keys end in `.one` / `.other`, and a language with more forms adds `.zero`, `.two`, `.few`, `.many`).
+1. Copy `ly.en.ts` to `bookmall.<code>.ts` and `bakini.en.ts` to `bakini.<code>.ts`, and translate every value (keep `{n}`, `{shop}` and the other `{…}` words; plural keys end in `.one` / `.other`, and a language with more forms adds `.zero`, `.two`, `.few`, `.many`).
 2. Translate `base/en.ts` into `base/<code>.ts` the same way.
 3. Copy `lang-ar.ts` to `lang-<code>.ts` and change its three imports.
 4. Add one line to `LOADERS` in `index.ts`, next to `ar: () => import("./lang-ar")`.
-5. Build and check every page in that language. A word still in English is a string that is not wrapped in `t()` yet: wrap it with a new `regent.…` key.
+5. Build and check every page in that language. A word still in English is a string that is not wrapped in `t()` yet: wrap it with a new `bookmall.…` key.
 
 The words the shop writes (product names, collections, units, pros, spec, articles) are the shop's data: translate them in the Selldone dashboard.
 
-Right to left, Regent keeps these rules:
+Right to left, Bookmall keeps these rules:
 
 - logical CSS everywhere (`margin-inline`, `inset-inline`, `padding-inline`, `text-align: start`, logical corner radii), so the page mirrors: the hero's photo runs to the left edge with the words on the right, and the photo bands and title bands flip; the theme row's arrow keys follow the direction;
 - only the parts that slide with `translateX` (the drawer, the menu, the filter panel, centred toasts) keep physical directions;
@@ -142,7 +142,7 @@ Right to left, Regent keeps these rules:
 ## Rules the design keeps
 
 - **One colour family.** Every colour on the page comes from the palette's hue, plus white and the family's near-black: the page and its soft tint bands, the plates, the lines, the words, the dark top bar and footer, the chips and the map pin. A palette or a custom colour re-tints the whole page, never just the buttons. Two tint bands never sit side by side. Every colour is a token.
-- **One action colour.** Regent blue (or your palette) for every button, chosen state and link.
+- **One action colour.** Ink teal (or your palette) for every button, chosen state and link.
 - **One shape language.** A circle for round things, 8 px for panels and photos, 4 px for inner parts; square only where a band meets the window's edge; never sharp and round on neighbouring parts. Selldone's own sheets, windows and chips are mapped onto the same scale.
 - **Flat.** Buttons without shadows; hover changes the colour only; no line under any word or icon. The one exception: links inside a post's own text are underlined, so a reader can see them.
 - **Rings inside the box.** Every selection ring and card edge is an inset shadow, never an outline; a focus ring keeps the control's shape, and a field has one inset ring.

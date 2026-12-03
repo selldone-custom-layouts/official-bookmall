@@ -36,31 +36,31 @@ LAYOUT_ID=<your Layout id> PW=<path>/node_modules/playwright/index.js SELLDONE_C
   bash scripts/release.sh <new version> desk
 ```
 
-Regent Arcade Marketplace gets its Layout id on its first upload (note it in `LAYOUT.md`); every later upload passes it as `LAYOUT_ID`.
+Bookmall Reading Room gets its Layout id on its first upload (note it in `LAYOUT.md`); every later upload passes it as `LAYOUT_ID`.
 
 The arguments:
 - the **new version**, never used before;
-- `desk`, the account design argument of the shared script. Regent no longer reads it (`VITE_KALIO_ACCOUNT`): its account is the same either way.
+- `desk`, the account design argument of the shared script. Bookmall no longer reads it (`VITE_KALIO_ACCOUNT`): its account is the same either way.
 
 The variables:
 - `SELLDONE_CLI_SRC`: your clone of [selldone/cli](https://github.com/selldone/cli) (required);
 - `SELLDONE_CLI`: the installed CLI, by default `$(npm root -g)/selldone-cli`;
 - `LAYOUT_ID`: with it, the script also checks the upload on the server;
 - `PW`: the `index.js` of your Playwright install, for step 5b;
-- `SHOP_URL`: the shop address whose own HTML step 5b loads the build into, by default `https://regent.selldone.shop`. It must be a domain that already has a Layout pinned (any Layout); the showcase shop's address works for everyone, and so does your own domain once a Layout is live on it.
+- `SHOP_URL`: the shop address whose own HTML step 5b loads the build into, by default `https://bookmall.selldone.shop`. It must be a domain that already has a Layout pinned (any Layout); the showcase shop's address works for everyone, and so does your own domain once a Layout is live on it.
 
 ## What the script does, and why
 
 | Step | Why |
 | --- | --- |
 | 1. Bump `version` in `manifest.json` | A version number is used up even when an upload fails. Never reuse one. |
-| 2. `npm run build-production` | Outputs `dist/app/shop.js`, one stylesheet `dist/app/shop.css` and the chunks, with a **relative base**. Releases are served from `cdn.selldone.com/public/layouts/<id>/releases/<ULID>/app/`. The 14 photos in `skins/regent/photos/` ship as files of their own; product, collection and post pictures are the shop's own and come from Selldone. |
-| 3. `rm -f dist/index.html` | Every ZIP member must be under `app/`. In production the Layout runs inside Selldone's HTML, so `index.html` is never used. The fonts (Fraunces, Manrope) load from the app code (`components/kalio/kalio-fonts.ts`). |
+| 2. `npm run build-production` | Outputs `dist/app/shop.js`, one stylesheet `dist/app/shop.css` and the chunks, with a **relative base**. Releases are served from `cdn.selldone.com/public/layouts/<id>/releases/<ULID>/app/`. The 14 photos in `skins/bookmall/photos/` ship as files of their own; product, collection and post pictures are the shop's own and come from Selldone. |
+| 3. `rm -f dist/index.html` | Every ZIP member must be under `app/`. In production the Layout runs inside Selldone's HTML, so `index.html` is never used. The fonts (Fraunces, Inter) load from the app code (`components/kalio/kalio-fonts.ts`). |
 | 4. `scripts/kalio-svg-flatten.mjs` | Selldone accepts only passive SVG attributes. `style`, `<style>`, `xml:space`, `enable-background`, `display`, `fx/fy`, `data-*` and character references in values are refused. |
 | 5. MIME check (`file --mime-type`) | Selldone stores the MIME type it sniffs. A chunk starting with `import{` is stored as `text/x-java`, which browsers refuse. Every chunk starts with `"use strict";` (`sniffAsJavaScript` in `vite.config.ts`). |
 | 5. No `../shop.js` imports | Selldone's loader reaches `shop.js` through a redirect. A chunk importing `../shop.js` loads the app twice: an old page flashes, then the page goes blank. Shared code lives in a `core` chunk (`coreChunk` in `vite.config.ts`). |
-| 5. **At most 300 files** | The archive is extracted inside the upload request, behind a ~100 s limit; at 714 files it was cut off mid-way and the version was burned. `release.sh` refuses a build of more than 300 files; Regent 1.0.0 has **281**. `vite.config.ts` groups code only lazy routes use (Regent's own shared pieces in one chunk; Selldone's rare pages, such as community, Avocado, POS, hyper, Instagram, maps, vendor listings and other kinds of order, in one; Selldone's language packs four to a file), and only when everything a grouped module imports outside core is in the same group, so no common page loads a group's file. SVGs up to 16 KB and small PNG/JPG icons up to 12 KB ride inline, there is one stylesheet, fonts ship as WOFF2 only and country flags load from jsDelivr. Each photo added to `skins/regent/photos/` is one more file, and a new dependency can push it over. |
-| 5b. **Production-bundle check** (`scripts/prod-check.mjs`) | Dev checks never see chunking bugs, because the dev server does not bundle: a Layout can pass every dev check and still be blank live. This step serves the built `dist/app` locally and answers every page address with the live shop's own storefront HTML (`SHOP_URL`), with Selldone's loader pointed at the local `shop.js` and `shop.css`. Headless Chromium opens the home, then moves in the app to a collection, a product of it, the journal, a post, the bag with one piece and the checkout. Regent's root (`.ly`) must be drawn on every page with no page error, and `shop.js` must come from the build. It prints `PROD-CHECK OK`; on anything else the script stops with "PROD-CHECK FAILED: not uploading". Nothing is ordered: the piece sits in Selldone's guest basket, Selldone's `/buy/` calls are blocked, and the bag is emptied again. |
+| 5. **At most 300 files** | The archive is extracted inside the upload request, behind a ~100 s limit; at 714 files it was cut off mid-way and the version was burned. `release.sh` refuses a build of more than 300 files; Bookmall 1.0.0 has **281**. `vite.config.ts` groups code only lazy routes use (Bookmall's own shared pieces in one chunk; Selldone's rare pages, such as community, Avocado, POS, hyper, Instagram, maps, vendor listings and other kinds of order, in one; Selldone's language packs four to a file), and only when everything a grouped module imports outside core is in the same group, so no common page loads a group's file. SVGs up to 16 KB and small PNG/JPG icons up to 12 KB ride inline, there is one stylesheet, fonts ship as WOFF2 only and country flags load from jsDelivr. Each photo added to `skins/bookmall/photos/` is one more file, and a new dependency can push it over. |
+| 5b. **Production-bundle check** (`scripts/prod-check.mjs`) | Dev checks never see chunking bugs, because the dev server does not bundle: a Layout can pass every dev check and still be blank live. This step serves the built `dist/app` locally and answers every page address with the live shop's own storefront HTML (`SHOP_URL`), with Selldone's loader pointed at the local `shop.js` and `shop.css`. Headless Chromium opens the home, then moves in the app to a collection, a product of it, the journal, a post, the bag with one piece and the checkout. Bookmall's root (`.ly`) must be drawn on every page with no page error, and `shop.js` must come from the build. It prints `PROD-CHECK OK`; on anything else the script stops with "PROD-CHECK FAILED: not uploading". Nothing is ordered: the piece sits in Selldone's guest basket, Selldone's `/buy/` calls are blocked, and the bag is emptied again. |
 | 6. `package_layout.py … --force` | Without `--force`, an old `dist.zip` is kept and it still prints PASS. |
 | 6. `cmp` of `shop.js` | Proves the ZIP is this build. |
 | 7. `scripts/kalio-deploy.mjs` | Uploads with the official CLI's sign-in and checks, sending only the six manifest fields the server accepts. |
@@ -92,7 +92,7 @@ It prints the two newest deploys, each with its release path.
 
 ## Styles
 
-The look is `style/ly/*.css` (`base.css`, `pages.css`, `look.css`: the first Layout's mockup stylesheets, now the base's own source, every rule scoped to the Layout's markup `.ly`, custom properties `--ly-…`, dark mode `html.ly-dark`), `style/ly/variants.css` (the home's section variants), `style/ly-layout.scss` (the Layout's own touches) and `style/ly-sd.scss` (Selldone's sheets and windows in the Layout's dress). The skin's values (type, the radius scale, the wordmark, the brand palette's first paint) are `style/ly-skin.gen.scss`, written by `node scripts/skin-apply.mjs` from `skins/regent/skin.json`; edit the skin, never the generated file. Every colour after the first paint is written by `components/ly/ly-family.ts`. `release.sh` refuses to build when a generated file is out of date (step 0).
+The look is `style/ly/*.css` (`base.css`, `pages.css`, `look.css`: the first Layout's mockup stylesheets, now the base's own source, every rule scoped to the Layout's markup `.ly`, custom properties `--ly-…`, dark mode `html.ly-dark`), `style/ly/variants.css` (the home's section variants), `style/ly-layout.scss` (the Layout's own touches) and `style/ly-sd.scss` (Selldone's sheets and windows in the Layout's dress). The skin's values (type, the radius scale, the wordmark, the brand palette's first paint) are `style/ly-skin.gen.scss`, written by `node scripts/skin-apply.mjs` from `skins/bookmall/skin.json`; edit the skin, never the generated file. Every colour after the first paint is written by `components/ly/ly-family.ts`. `release.sh` refuses to build when a generated file is out of date (step 0).
 
 ## Preview a release before it is live
 

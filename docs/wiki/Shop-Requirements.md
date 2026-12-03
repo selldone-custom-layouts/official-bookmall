@@ -1,13 +1,13 @@
 # Shop Requirements
 
-The Layout reads everything from your shop. Nothing about Royal Life is hard-coded. Here is what your shop's data needs so that each part looks as it does on [regent.selldone.shop](https://regent.selldone.shop). A section with no data folds away or shrinks to what the shop has; it never shows an empty box, and no fact is invented to fill one.
+The Layout reads everything from your shop. Nothing about Bookmall is hard-coded. Here is what your shop's data needs so that each part looks as it does on [bookmall.selldone.shop](https://bookmall.selldone.shop). A section with no data folds away or shrinks to what the shop has; it never shows an empty box, and no fact is invented to fill one.
 
 ## Settings (yours to choose)
 
 | Setting | What to set | What the Layout does |
 | --- | --- | --- |
 | **OAuth client id** | Set it up for your shop first | Sign-in uses your shop's own sign-in. Without it, sign-in leaves for Selldone and shows an error. |
-| **Business model** | A normal shop with one seller | Regent is made for one shop. |
+| **Business model** | A normal shop with one seller | Bookmall is made for one shop. |
 | **Shop title** | The name you want read | It is drawn as the wordmark (with a capital first letter), the hero's first line, the footer's name, the tab icon's letter, the shop's mark and the page titles. |
 | **Guest checkout** | Your choice | When guests may buy, the sign-in sheet offers "Continue as guest", the checkout's Contact card says "Checkout does not need an account", and a guest's account shows the orders kept on that device; otherwise the shopper signs in to place the order. |
 | **Payment methods** | At least one, for your currency (cash on delivery is fine) | The top bar, About, How ordering works (the method's name and its own description), the strip under a collection, the product page's payment line, the bag ("Pay in cash when the order arrives"), the checkout ("Place order · pay $x on delivery", or "at pickup") and the order page name it. With cash on delivery, How ordering works says "pay when they arrive. Nothing is charged online." Without one, the checkout says "This shop is not taking payment right now" instead of showing Place order. |
@@ -15,7 +15,7 @@ The Layout reads everything from your shop. Nothing about Royal Life is hard-cod
 | **Pickup point** | If orders can be collected: a pickup point with an address and a note that holds the hours, e.g. "Open daily, 8:00-18:00" | The opening hours are read from that note (a time range like `8:00-18:00`, `8:00–18:00` or `8:00 to 18:00`), else from the shop info's own hours line. They show in the top bar ("Open every day 8:00–18:00"), the numbers, How ordering works, the footer's Visit column and Contact. The street shows as "Pickup at <street>" in the top bar. With no hours anywhere, the hours are left out. |
 | **Checkout map** | On or off | On: the address sheet has a map and a pin. Off: it is a short form with search. |
 | **Login modes** | Your choice | The sign-in sheet shows your shop's own ways in (social logins as you switch them on, an email code, phone). |
-| **Currency, country, language** | Your market | Prices, the address form, and the language and currency pill in the top bar (the phone menu's "Language & currency" row). The pill shows even with one currency and one language ("EN · USD"). Regent's own words are in English and Arabic; another language needs a few files (see [Customize](Customize#languages)). |
+| **Currency, country, language** | Your market | Prices, the address form, and the language and currency pill in the top bar (the phone menu's "Language & currency" row). The pill shows even with one currency and one language ("EN · USD"). Bookmall's own words are in English and Arabic; another language needs a few files (see [Customize](Customize#languages)). |
 | **Home of the domain** | The shop page | The designed home is the shop page. A Page Builder page set as Home replaces it on `/`. |
 
 ## Shop info
@@ -31,14 +31,14 @@ The facts on the home, the header, the footer, Contact and the sample pages come
 
 - Each **top-level category** is a collection: a link in **Shop ⌄** and the phone menu, a photo row or a gallery tile on the home, a word in the marquee, a chip on every collection page, a tab on search, a link in the footer's Shop column (the first eight), and its own collection page.
 - **Shop ⌄** shows each collection's **best seller's photo** and its lowest price ("From $2.81"); a product count is never shown.
-- Each collection's photo is `skins/regent/photos/col-<slug of its title>.webp` in the Layout (see [Photos](#photos-for-the-photo-slots)); without it, its best sellers on a plate. It shows on the home's photo rows and gallery, in the collection page's title band, in the strip under the collection, on About and in Shop ⌄'s feature card.
+- Each collection's photo is `skins/bookmall/photos/col-<slug of its title>.webp` in the Layout (see [Photos](#photos-for-the-photo-slots)); without it, its best sellers on a plate. It shows on the home's photo rows and gallery, in the collection page's title band, in the strip under the collection, on About and in Shop ⌄'s feature card.
 - Give each one a short **description**: it shows on the home's collection rows, in the collection page's title band and on About.
 - Order them in Selldone; collections with the same sales keep your order.
 - The hero names the three collections with the most pieces sold; **The collections people order most** shows the top four (or two, or one); the gallery puts the most-ordered collection in its centre; **Buy together** takes the best sellers of two other collections.
 
 ## Photos for the photo slots
 
-The home's hero (two), About, How ordering works, the offer card, the photo band, the journal and the footer's texture are **photo slots**, and each collection has a photo. Each reads one file from `skins/regent/photos/` in the repository. The repository ships all 14 for Royal Life (photos generated with Magnific (Freepik) for Royal Life under the owner's Premium plan):
+The home's hero (two), About, How ordering works, the offer card, the photo band, the journal and the footer's texture are **photo slots**, and each collection has a photo. Each reads one file from `skins/bookmall/photos/` in the repository. The repository ships all 14 for Bookmall (photos generated with Magnific (Freepik) for Bookmall under the owner's Premium plan):
 
 | File | Size |
 | --- | --- |
@@ -61,7 +61,7 @@ The home's hero (two), About, How ordering works, the offer card, the photo band
 - The **main photo** as a **transparent cut-out** (PNG or WebP, the product alone on no ground). Every card, the quick view, the product page, the bag and the photo slots' fallbacks set it on a tinted plate; a photo with its own ground shows as a square on the plate. More photos make the product page's gallery.
 - A **unit** (Selldone's `unit` field, for example "set"): "Per set" on every card, the quick view and the product page, "Sold as one set" in the Description tab, and the home's "an order can be as small as a single set". Without one, the Layout says "piece".
 - A **price**, and a **discount** for a saving: the struck was-price, the `−%` roundel, the saving line, "Save $X · n%" on the product page. The header's deals line, the hero's line, the numbers and the offer card say "25% off every piece" when every product has the same saving, else "Up to X% off".
-- **Deals** (in the header and the menus) lists the pieces that have a saving, biggest saving first. When every piece has one, as on Royal Life, that is every piece.
+- **Deals** (in the header and the menus) lists the pieces that have a saving, biggest saving first. When every piece has one, as on Bookmall, that is every piece.
 - **Discount dates:** a deal with a real end date gets a clock on the product page. Without an end date there is no clock; no date is ever invented.
 - **Pros** (Selldone's product pros, a title and a line each): "Why you'll love it" in the product page's Description tab; Compare's "Why pick it" lists the first two.
 - **Spec for the Description's lead:** when a product's spec has a "Visual Finish" (or "Surface") and a "Suggested Pairing" value, the Description tab opens with them (the finish, then "Sold as one <unit>, and good with <pairing>."). Without them the lead is shorter.
@@ -70,7 +70,7 @@ The home's hero (two), About, How ordering works, the offer card, the photo band
 - **Variants** only when the product really has options: tiles with their own photo on the product page; the quick view then says "Choose options" and opens the product.
 - A **product code** (SKU) shows in the Additional information tab.
 - **Sales:** the hero, the collection rows, the gallery, Today's selection, Shop ⌄'s photos, the 404's products and Buy together are ranked by Selldone's own sales count. With no sales yet, the shop's order comes first.
-- Regent reads up to **250 products** in one go; a larger catalogue shows its first 250 in the listings and on the home.
+- Bookmall reads up to **250 products** in one go; a larger catalogue shows its first 250 in the listings and on the home.
 
 ## Specs and filters
 
@@ -90,7 +90,7 @@ The filter panel, the product page's Additional information and Compare come fro
 - **FAQ** entries: the FAQ page, grouped by topic (each entry's first tag), with the topics as chips. Until you add some, it shows sample questions (ordering pieces, delivery windows, pickup, the way to pay, allergens) built from your shop's facts, under the sample label below.
 - **About us, Terms, Privacy, Contact us** pages (Selldone's shop profiles). Until you write them, About, Terms and Privacy show sample text built only from your shop's facts (no invented history, names or reviews), under a clear "Sample text — the shop has not written this page yet" label. Your own Terms and Privacy headings become the page's index. Contact always shows your real lines and the message form; your own Contact text shows above the form.
 - **Social links:** shown in the footer's legal row.
-- Regent's footer does not read a Selldone footer menu: its columns come from your shop's facts and collections, and its legal row links Privacy, Terms and FAQ.
+- Bookmall's footer does not read a Selldone footer menu: its columns come from your shop's facts and collections, and its legal row links Privacy, Terms and FAQ.
 
 ## Checklist
 
@@ -104,5 +104,5 @@ The filter panel, the product page's Additional information and Compare come fro
 - [ ] The shop info has an address, a location on the map, open days, a phone and an email
 - [ ] Five or more articles with covers, linking the products they talk about
 - [ ] FAQ entries, and your own About, Terms and Privacy
-- [ ] The photos in `skins/regent/photos/`: Royal Life's kept on purpose, replaced with yours, or removed for the fallbacks
+- [ ] The photos in `skins/bookmall/photos/`: Bookmall's kept on purpose, replaced with yours, or removed for the fallbacks
 - [ ] The domain's Home is the shop page

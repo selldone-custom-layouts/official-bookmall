@@ -1,6 +1,6 @@
 # Install with AI
 
-An AI coding agent (for example **Claude Code** or **OpenAI Codex**) can set Regent up on your Selldone shop. It copies the repository, puts your theme in, checks your shop's data, builds it, proves the built bundle starts, uploads it with the official CLI and puts it live on one domain, while you do the few steps that need you. This page gives you what to prepare, a prompt to paste, and what to expect.
+An AI coding agent (for example **Claude Code** or **OpenAI Codex**) can set Bookmall up on your Selldone shop. It copies the repository, puts your theme in, checks your shop's data, builds it, proves the built bundle starts, uploads it with the official CLI and puts it live on one domain, while you do the few steps that need you. This page gives you what to prepare, a prompt to paste, and what to expect.
 
 ## 1. Prepare (10 minutes)
 
@@ -10,14 +10,14 @@ An AI coding agent (for example **Claude Code** or **OpenAI Codex**) can set Reg
 | Your shop's **OAuth client id**, set up for the shop | Shopper sign-in. Without it, sign-in leaves for Selldone and shows an error. **Do this first.** | Shop dashboard (the shop's login / OAuth client settings), or the Selldone MCP connector (`selldone_shop_client_list`, `selldone_shop_client_create`) |
 | Your shop's **handle** (the name in `name.myselldone.com`) and **shop id** | The agent uses them in `.env` and when attaching | Shop dashboard |
 | Your shop's title and address | The title is drawn as the wordmark (with a capital first letter) and opens the hero; the city from your address sits under the wordmark | Shop dashboard |
-| Your theme | One file for the colours | You choose: a palette (`regent`, `emerald`, `garnet`, `graphite`) or a brand colour `#RRGGBB`, and light or dark. The whole page takes the colour's family, not only the buttons |
-| A domain to try it on | Regent goes live on one domain first; the whole shop only when you say | A domain of your shop, for example `shop.example.com` (see [Go Live](Go-Live)) |
+| Your theme | One file for the colours | You choose: a palette (`ink-teal`, `forest`, `oxblood`, `midnight`, `ochre`) or a brand colour `#RRGGBB`, and light or dark. The whole page takes the colour's family, not only the buttons |
+| A domain to try it on | Bookmall goes live on one domain first; the whole shop only when you say | A domain of your shop, for example `shop.example.com` (see [Go Live](Go-Live)) |
 | A GitHub account | Your own copy (fork) of this repository | [github.com](https://github.com) |
 | A computer with **Git**, **Node.js 22.15 or newer**, **Python 3** (as `python`) and **Bash** (Git Bash on Windows) | Building and packaging | — |
 | **Playwright** with its Chromium, installed anywhere on that computer | Every release loads the built bundle in a headless browser before it uploads (step 5b of `scripts/release.sh`); the checks use it too | `npm i playwright` and `npx playwright install chromium` in a folder of your choice |
 | An AI coding agent that can run terminal commands | Does the work | Claude Code, Codex… |
 | Optional: the **Selldone MCP connector** for your shop | Lets the agent attach the Layout and set your Home page for you | [selldone.com/mcp/connections](https://selldone.com/mcp/connections) |
-| Optional: your own **photos** for the photo slots | The repository ships the 14 photos made for Royal Life; you can replace them, or remove them to get each slot's designed fallback | Made by you, with the exact names and sizes in [Customize](Customize#photos) |
+| Optional: your own **photos** for the photo slots | The repository ships the 14 photos made for Bookmall; you can replace them, or remove them to get each slot's designed fallback | Made by you, with the exact names and sizes in [Customize](Customize#photos) |
 
 **Your part.** Only you should do these, and the agent will ask you when the time comes:
 
@@ -25,25 +25,25 @@ An AI coding agent (for example **Claude Code** or **OpenAI Codex**) can set Reg
 - **Approve the GitHub fork** (or create the repository yourself).
 - **Attach the Layout to your domain or shop,** unless the agent has the Selldone MCP connector.
 
-**Your settings stay yours.** Guest checkout, payment methods, delivery ways, pickup points, the checkout map and login modes are set by you in the dashboard. Regent works with whatever you choose (see [Shop Requirements](Shop-Requirements)); the agent must not change them.
+**Your settings stay yours.** Guest checkout, payment methods, delivery ways, pickup points, the checkout map and login modes are set by you in the dashboard. Bookmall works with whatever you choose (see [Shop Requirements](Shop-Requirements)); the agent must not change them.
 
 ## 2. Paste this prompt into your agent
 
 Fill in the values in braces first.
 
 ```text
-Set up the Selldone custom Layout "Regent Arcade Marketplace" on my Selldone shop.
+Set up the Selldone custom Layout "Bookmall Reading Room" on my Selldone shop.
 
 My shop handle: {SHOP_HANDLE}        (as in {SHOP_HANDLE}.myselldone.com)
 My shop id: {SHOP_ID}
 My GitHub account: {GITHUB_USER}
 New Layout package name (lowercase, permanent, unique to me): {PACKAGE}   e.g. myshop-classic
-My theme: {THEME}   e.g. palette "regent", light   or   brandColor "#F5C400", dark
+My theme: {THEME}   e.g. palette "ink-teal", light   or   brandColor "#F5C400", dark
 Where it goes live first: {DOMAIN}   one domain of my shop, e.g. shop.example.com
 (The whole shop only when I say so.)
 Playwright on this computer: {PLAYWRIGHT}   the folder that holds node_modules/playwright
 
-Source: https://github.com/selldone-custom-layouts/official-regent (branch main)
+Source: https://github.com/selldone-custom-layouts/official-bookmall (branch main)
 It is based on the official Vue 3 storefront, https://github.com/selldone/storefront.
 
 Before you change anything, read completely: README.md, LAYOUT.md, BASE.md, AGENTS.md (its "Theme"
@@ -58,20 +58,20 @@ Then:
    for p in components translate; do git -C modules/$p apply ../../patches/modules-$p.kalio.patch; done
    Keep https://github.com/selldone/storefront as a fetch-only "upstream".
 2. npm install --force. Put my shop in .env: VITE_APP_SAMPLE_SHOP_NAME={SHOP_HANDLE},
-   and my currency, country and language. Run the dev server (npm run serve, port 9195) and
+   and my currency, country and language. Run the dev server (npm run serve, port 9211) and
    check the home, a collection, a product page, the bag and the checkout against my shop.
    Compare my shop's data with docs/wiki/Shop-Requirements.md and tell me what is missing
    (cut-out photos, units, pros, flat spec, collection descriptions, delivery ways with their
    days and windows, the pickup note's hours, the shop's address, city, location and open days,
    articles with covers, FAQ, About/Terms/Privacy) instead of hard-coding anything. Do not
    change my shop's data without asking me.
-3. Name: Regent draws my shop's title as its wordmark, with my city under it. Keep BRAND.name
+3. Name: Bookmall draws my shop's title as its wordmark, with my city under it. Keep BRAND.name
    null in components/kalio/kalio-brand.ts unless I ask for a different name.
-   Photos: the photo slots read skins/regent/photos/<slot>.webp and each collection reads
-   skins/regent/photos/col-<slug of its title>.webp (names in components/ly/pr-photos.ts
+   Photos: the photo slots read skins/bookmall/photos/<slot>.webp and each collection reads
+   skins/bookmall/photos/col-<slug of its title>.webp (names in components/ly/pr-photos.ts
    and docs/wiki/Customize.md); a slot without its file shows its designed fallback. The 14
-   photos in the repository were made for Royal Life: the eight slot photos, and six collection
-   photos (none yet). Remove the six
+   photos in the repository were made for Bookmall: the eight slot photos, and six collection
+   photos (`col-biography-and-memoir`, `col-business-and-economics`, `col-children-s-books`, `col-fiction`, `col-history`, `col-mystery-and-thriller`, `col-romance`, `col-sci-fi-and-fantasy`, `col-science-and-technology`, `col-self-help`). Remove the six
    col-*.webp unless my collections have the same names and I want those photos. Ask
    me whether to keep, replace or remove the eight slot photos. Add only photos I give you,
    with the exact names and sizes.
@@ -91,7 +91,7 @@ Then:
    PW={PLAYWRIGHT}/node_modules/playwright/index.js SELLDONE_CLI_SRC=<cli clone> \
      bash scripts/release.sh 1.0.0 desk
    Step 5b of release.sh loads the built bundle through a live shop's own HTML
-   (SHOP_URL, by default https://regent.selldone.shop) and walks home, a collection, a
+   (SHOP_URL, by default https://bookmall.selldone.shop) and walks home, a collection, a
    product, the journal, a post, the bag and the checkout; it must print PROD-CHECK OK, or
    nothing is uploaded. Read my new Layout id (printed after this first upload), then verify
    with node --use-system-ca scripts/kalio-verify-deploy.mjs <cli root> <layout id> dist/app:
@@ -118,10 +118,10 @@ login modes). Do not place real orders. Run browser checks one at a time.
 
 1. **Checks sign-in:** the shop's OAuth client, before anything else.
 2. **Forks and clones** the repository, fetches Selldone's six modules (`npm run setup`, into `modules/`) and applies the two patches in `patches/`.
-3. **Installs and configures** `.env` for your shop, then runs the dev server on port 9195. In development the Layout reads your shop's public data from Selldone.
+3. **Installs and configures** `.env` for your shop, then runs the dev server on port 9211. In development the Layout reads your shop's public data from Selldone.
 4. **Checks your data** against [Shop Requirements](Shop-Requirements): cut-out product photos, units, pros, flat specs, collection descriptions, delivery ways with their days and windows, the pickup note's hours, the shop's address, city, location and open days, a payment method, articles with covers, FAQ and the shop's pages.
 5. **Leaves the name to your shop:** the wordmark, the hero's first line, the footer's name, the tab icon and the page titles come from your shop's title (`BRAND.name` stays `null` in `components/kalio/kalio-brand.ts`).
-6. **Sorts out the photos** in `skins/regent/photos/`: keeps, replaces or removes Royal Life's 14 as you say, and adds yours with the exact names (see [Customize](Customize#photos)).
+6. **Sorts out the photos** in `skins/bookmall/photos/`: keeps, replaces or removes Bookmall's 14 as you say, and adds yours with the exact names (see [Customize](Customize#photos)).
 7. **Sets your theme** in `components/ly/ly-theme.settings.ts` (see [Theme and colours](Theme-and-colours)).
 8. **Sets your identity** in `manifest.json`: the package name, a display name, a description and a first version.
 9. **Releases** with `scripts/release.sh`: build, SVG flattening, safety checks, the production-bundle check, packaging, upload with the official CLI and a server check. See [Build and Upload](Build-and-Upload).

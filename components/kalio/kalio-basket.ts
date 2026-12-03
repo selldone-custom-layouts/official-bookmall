@@ -94,11 +94,15 @@ export function mayBuy(vm: any): boolean {
   return false;
 }
 
-/** The cheapest enabled offer with stock, for a product sold without sizes. */
-export function cheapestOffer(product: any): any {
-  const offers = (product?.vendor_products || []).filter(
+/** The cheapest enabled offer with stock, for a product sold without sizes. vendorId: on a seller's own page the
+ *  book goes into the basket from THAT seller (Bookmall: a card on Robert D's page added the other seller's cheaper
+ *  offer); if that seller has no stock of it, the cheapest of the others. */
+export function cheapestOffer(product: any, vendorId: any = null): any {
+  const all = (product?.vendor_products || []).filter(
     (offer: any) => !offer.variant_id && offer.enable !== false && offer.quantity > 0,
   );
+  const own = vendorId ? all.filter((offer: any) => String(offer.vendor_id) === String(vendorId)) : [];
+  const offers = own.length ? own : all;
   if (!offers.length) return null;
   return offers.reduce((best: any, offer: any) =>
     offer.price - (offer.discount || 0) < best.price - (best.discount || 0) ? offer : best,
@@ -198,7 +202,7 @@ export function full(product: any): Promise<any> {
 /** A card's "+": straight into the basket, or the sheet for a sized product.
  *  The card shows "1 in basket" at once; taps on it meanwhile add up and
  *  go with the first request or right after it. */
-export function quickAdd(vm: any, product: any, openSheet: (product: any) => void): Promise<any> {
+export function quickAdd(vm: any, product: any, openSheet: (product: any) => void, vendorId: any = null): Promise<any> {
   if (hasSizes(product)) {
     openSheet(product);
     return Promise.resolve(null);
@@ -228,7 +232,7 @@ export function quickAdd(vm: any, product: any, openSheet: (product: any) => voi
         const existing = basketLine(vm, loaded);
         const request = existing
           ? setCount(vm, loaded, existing, target)
-          : add(vm, loaded, null, target, cheapestOffer(loaded));
+          : add(vm, loaded, null, target, cheapestOffer(loaded, vendorId));
         return request.finally(() => {
           if (wanted[key] === target) delete wanted[key];
         });
